@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>南华老仙</title>
+<style>
+  :root{
+    --bg:#101014;
+    --panel:#1d1a22;
+    --panel-2:#272230;
+    --line:#403852;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --jade:#7fbfa8;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+    --card:#f6efe3;
+    --card-line:#b8935f;
+    --ink:#33251a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 520px at 50% -8%, #241f2e 0%, transparent 62%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:820px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:16px;}
+  .title{
+    font-size:1.75rem;letter-spacing:.28em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.28em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:13px 13px 15px;margin-bottom:13px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:11px;}
+  .sec-title{font-size:.95rem;letter-spacing:.1em;color:var(--gold);font-weight:600;}
+  .sec-num{font-size:.7rem;color:var(--muted);margin-left:auto;letter-spacing:.04em;}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .btn{
+    border:1px solid var(--line);background:#211c29;color:var(--text);
+    border-radius:10px;padding:8px 13px;font-size:.76rem;letter-spacing:.05em;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:hover{border-color:var(--gold-dim);}
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2433;}
+  .btn.ghost{color:var(--muted);}
+  .btn:disabled{opacity:.35;pointer-events:none;}
+
+  .draw-main{
+    flex:0 0 auto;
+    border:1px solid var(--gold);background:#332b3d;color:var(--gold);
+    border-radius:12px;padding:11px 20px;font-size:.86rem;letter-spacing:.1em;cursor:pointer;
+    box-shadow:0 4px 0 #0d0b10;white-space:nowrap;
+  }
+  .draw-main:active{transform:translateY(3px);box-shadow:0 1px 0 #0d0b10;}
+
+  /* 天书册 */
+  .books{display:flex;flex-direction:column;gap:9px;}
+  .book{
+    border:1px solid var(--line);border-radius:12px;background:#16131c;
+    padding:10px 46px 10px 11px;position:relative;
+  }
+  .book.armed{border-color:var(--red-soft);box-shadow:0 0 0 1px rgba(198,81,90,.4) inset;}
+  .mask-btn{
+    position:absolute;right:8px;top:50%;transform:translateY(-50%);
+    width:30px;height:44px;border-radius:9px;cursor:pointer;
+    border:1px solid var(--line);background:#1d1826;color:#7b6d80;
+    font-size:.62rem;letter-spacing:.02em;line-height:1.15;
+  }
+  .mask-btn.on{color:var(--gold);border-color:var(--gold-dim);background:#2a2233;}
+  .book.masked .book-line{color:#6f6470;}
+  .book.masked .book-line.eff{color:#6f6470;}
+  .book.plain{padding-right:46px;}
+  .seats{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center;}
+  .seat{
+    width:34px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:#211c29;color:var(--text);font-size:.74rem;cursor:pointer;
+  }
+  .seat:active{background:#332b3d;}
+  .seats .tip{font-size:.68rem;color:var(--muted);margin-right:2px;}
+  .seat-cancel{
+    height:30px;border-radius:8px;border:1px solid var(--line);background:transparent;
+    color:var(--muted);font-size:.68rem;padding:0 10px;cursor:pointer;
+  }
+  .book-head{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+  .book-no{font-size:.72rem;color:var(--gold);letter-spacing:.08em;}
+  .uses{
+    margin-left:auto;font-size:.68rem;color:var(--jade);border:1px solid rgba(127,191,168,.5);
+    border-radius:999px;padding:1px 8px;
+  }
+  .uses.one{color:var(--gold);border-color:rgba(216,176,113,.5);}
+  .book-line{font-size:.78rem;line-height:1.55;}
+  .book-line .lb{color:var(--muted);font-size:.68rem;margin-right:5px;}
+  .book-line.eff{margin-top:3px;color:#e2d5c8;}
+  .book-ctl{display:flex;gap:7px;margin-top:8px;}
+  .book-ctl .btn{padding:5px 10px;font-size:.7rem;}
+
+  .empty{
+    font-size:.74rem;color:#7b6d66;border:1px dashed var(--line);border-radius:10px;
+    padding:12px;text-align:center;
+  }
+
+  /* 候选卡 */
+  .opts{display:flex;flex-direction:column;gap:8px;}
+  .opt{
+    border:1px solid var(--card-line);background:var(--card);color:var(--ink);
+    border-radius:12px;padding:10px 12px;font-size:.82rem;line-height:1.45;
+    cursor:pointer;transition:.12s;box-shadow:0 4px 12px rgba(0,0,0,.28);
+  }
+  .opt:active{transform:translateY(1px);}
+  .opt .idx{color:#8a7455;font-size:.68rem;margin-right:5px;}
+  .opt.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(158,47,56,.35);}
+  .opt.tag{background:#2a2331;color:var(--text);border-color:var(--line);}
+  .opt.tag .idx{color:var(--gold-dim);}
+
+  .hint{font-size:.7rem;color:var(--muted);margin-top:8px;line-height:1.5;}
+  .sub{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);}
+  .sub-t{font-size:.72rem;color:var(--muted);letter-spacing:.06em;margin-bottom:7px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b2431;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.45rem;}
+    .book-line{font-size:.75rem;}
+    .opt{font-size:.78rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">南华老仙</div>
+  </header>
+
+  <!-- 天书册管理 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖青书〗天书</div>
+      <div class="sec-num" id="capLabel">上限 2</div>
+    </div>
+
+    <div class="books" id="books"></div>
+
+    <div class="btn-row" style="margin-top:11px;">
+      <button class="btn gold" id="dyingBtn">首次濒死已结算</button>
+      <button class="btn ghost" id="undoBtn" disabled>撤回</button>
+      <button class="btn ghost" id="clearBooks">清空</button>
+    </div>
+  </section>
+
+  <!-- 书写 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">书写一册</div>
+      <div class="sec-num" id="stepLabel"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="draw-main" id="writeBtn">随机抽取</button>
+      <button class="btn ghost" id="cancelBtn">取消</button>
+    </div>
+
+    <div class="sub" id="trigWrap" style="display:none;">
+      <div class="sub-t">选择一个时机</div>
+      <div class="opts" id="trigOpts"></div>
+    </div>
+
+    <div class="sub" id="effWrap" style="display:none;">
+      <div class="sub-t">选择一个效果</div>
+      <div class="opts" id="effOpts"></div>
+    </div>
+  </section>
+
+  <!-- 授术记录 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖授术〗已给出</div>
+    </div>
+    <div class="books" id="given"></div>
+    <div class="hint" id="givenHint">给出一册「未翻开」的天书，剩余次数变为 1。</div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- 数据 ---------------- */
+const TRIGGERS = [
+  "你使用牌后",
+  "其他角色对你使用牌后",
+  "出牌阶段开始时",
+  "你受到伤害后",
+  "准备阶段",
+  "结束阶段",
+  "你造成伤害后",
+  "你成为【杀】的目标时",
+  "一名角色进入濒死时",
+  "你失去装备牌后",
+  "你使用或打出【闪】时",
+  "当一张判定牌生效前",
+  "你失去手牌后",
+  "你使用的牌被抵消后",
+  "一名其他角色死亡后",
+  "当一张判定牌生效后",
+  "【南蛮入侵】或【万箭齐发】结算后",
+  "你使用【杀】造成伤害后",
+  "你于回合外失去红色牌后",
+  "弃牌阶段开始时",
+  "一名角色受到【杀】的伤害后",
+  "摸牌阶段开始时",
+  "你成为普通锦囊牌的目标后",
+  "一名角色进入连环状态后",
+  "一名角色受到属性伤害后",
+  "一名角色失去最后的手牌后",
+  "你的体力值变化后",
+  "每轮开始时",
+  "一名角色造成伤害时",
+  "一名角色受到伤害时"
+];
+
+const EFFECTS = [
+  "你可以摸一张牌",
+  "你可以弃置一名角色区域内的一张牌",
+  "你可以观看牌堆顶的3张牌，以任意顺序置于牌堆顶或牌堆底",
+  "你可以弃置任意张牌，摸等量张牌",
+  "你可以获得造成伤害的牌",
+  "你可以视为使用一张无距离次数限制的【杀】",
+  "你可以获得一名角色区域内的一张牌",
+  "你可以回复1点体力",
+  "你可以摸3张牌，弃置1张牌",
+  "你可以摸牌至体力上限（至多摸5张）",
+  "你可以令一名角色非锁定技失效直到其下回合开始",
+  "你可以令一名角色摸2张牌并翻面",
+  "你可以令此牌对你无效",
+  "你可以令一名其他角色判定，若结果为♠，你对其造成2点雷电伤害",
+  "你可以用一张手牌替换判定牌",
+  "你可以获得此判定牌",
+  "若你不是体力上限最高的角色，你可以增加1点体力上限",
+  "你可以与一名已受伤角色拼点，若你赢，你获得其两张牌",
+  "你可以令至多两名角色各摸一张牌",
+  "你可以令一名角色的手牌上限+2直到其回合结束",
+  "你可以获得两张非基本牌",
+  "你可以获得两张锦囊牌",
+  "你可以摸3张牌并翻面",
+  "你可以令你对一名角色使用牌无距离次数限制直到你的回合结束",
+  "你可以弃置两张牌，令你和一名其他角色各回复1点体力",
+  "你可以令此伤害值+1",
+  "你可以失去1点体力，摸3张牌",
+  "你可以交换两名角色装备区的牌",
+  "你可以交换两名角色手牌区的牌",
+  "你可以防止此伤害，令伤害来源摸3张牌"
+];
+
+/* 与时机绑定的效果：不满足时从效果池中剔除（索引为 1 基） */
+function legalEffects(t){
+  const bad = new Set();
+  if(![4,7,18,21,25,29,30].includes(t)) bad.add(5);   // 获得造成伤害的牌
+  if(![8,23].includes(t)) bad.add(13);                // 令此牌对你无效
+  if(![12,16].includes(t)){ bad.add(15); bad.add(16); } // 改判 / 获得判定牌
+  if(![29,30].includes(t)){ bad.add(26); bad.add(30); } // 伤害+1 / 防止伤害
+  const pool = [];
+  for(let i=1;i<=30;i++) if(!bad.has(i)) pool.push(i);
+  return pool;
+}
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  max: 2,
+  dying: false,
+  books: [],      // {t,e,uses,masked}
+  given: [],      // {t,e,seat,masked}
+  candT: [],      // 3 个时机索引
+  candE: [],
+  pickT: 0,
+  pickE: 0,
+  seatFor: -1     // 正在为哪一册选择授术目标号位
+};
+
+/* 超出上限：所有天书一起变红，点任意一册「就此替换」 */
+function overCap(){ return S.books.length > S.max; }
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1700);
+}
+function save(){
+  try{ localStorage.setItem('nanhua-tool', JSON.stringify({max:S.max, dying:S.dying, books:S.books, given:S.given})); }catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem('nanhua-tool') || 'null');
+    if(!d) return;
+    S.dying = !!d.dying;
+    S.max = S.dying ? 3 : 2;
+    if(Array.isArray(d.books)) S.books = d.books;
+    if(Array.isArray(d.given)) S.given = d.given;
+  }catch(e){}
+}
+
+/* ---------------- 撤回（误触保护） ---------------- */
+const UNDO = [];
+function snapshot(){
+  return JSON.stringify({max:S.max, dying:S.dying, books:S.books, given:S.given});
+}
+function pushUndo(){
+  try{ UNDO.push(snapshot()); }catch(e){}
+  if(UNDO.length > 30) UNDO.shift();
+  updateUndoBtn();
+}
+function updateUndoBtn(){
+  const b = $('undoBtn');
+  if(b) b.disabled = UNDO.length === 0;
+}
+function undo(){
+  if(!UNDO.length){ toast('没有可撤回的操作'); return; }
+  try{
+    const d = JSON.parse(UNDO.pop());
+    S.max = d.max; S.dying = d.dying;
+    S.books = Array.isArray(d.books) ? d.books : [];
+    S.given = Array.isArray(d.given) ? d.given : [];
+  }catch(e){}
+  S.seatFor = -1; S.candT = []; S.candE = []; S.pickT = 0;
+  $('trigWrap').style.display = 'none'; $('effWrap').style.display = 'none';
+  $('stepLabel').textContent = '';
+  save(); renderBooks(); renderGiven(); updateUndoBtn();
+  toast('已撤回上一步');
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function sample(arr, n){ return shuffle(arr.slice()).slice(0, n); }
+
+/* ---------------- 渲染：天书册 ---------------- */
+const CN = ['一','二','三','四','五','六','七','八'];
+function renderBooks(){
+  const box = $('books');
+  box.innerHTML = '';
+  $('capLabel').textContent = '上限 ' + S.max;
+  $('dyingBtn').textContent = S.dying ? '已结算 · 点此撤销' : '首次濒死已结算';
+  updateUndoBtn();
+
+  if(!S.books.length){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '暂无天书';
+    box.appendChild(e);
+    return;
+  }
+  S.books.forEach((b, i)=>{
+    const d = document.createElement('div');
+    d.className = 'book' + (overCap() ? ' armed' : '') + (b.masked ? ' masked' : '');
+
+    const h = document.createElement('div');
+    h.className = 'book-head';
+    const no = document.createElement('div');
+    no.className = 'book-no';
+    no.textContent = '天书·' + (CN[i] || (i+1));
+    const u = document.createElement('span');
+    u.className = 'uses' + (b.uses <= 1 ? ' one' : '');
+    u.textContent = '剩 ' + b.uses + ' 次';
+    h.appendChild(no); h.appendChild(u);
+    d.appendChild(h);
+
+    const l1 = document.createElement('div');
+    l1.className = 'book-line';
+    l1.innerHTML = b.masked
+      ? '<span class="lb">未翻开</span>'
+      : '<span class="lb">时机</span>' + TRIGGERS[b.t-1];
+    const l2 = document.createElement('div');
+    l2.className = 'book-line eff';
+    l2.innerHTML = b.masked
+      ? '<span class="lb">对方不可见</span>'
+      : '<span class="lb">效果</span>' + EFFECTS[b.e-1];
+    d.appendChild(l1); d.appendChild(l2);
+
+    /* 遮掩按钮：给别人看时隐藏天书内容 */
+    const maskBtn = document.createElement('button');
+    maskBtn.className = 'mask-btn' + (b.masked ? ' on' : '');
+    maskBtn.textContent = b.masked ? '显示' : '遮掩';
+    maskBtn.addEventListener('click', ()=>{
+      pushUndo();
+      b.masked = !b.masked;
+      save(); renderBooks();
+    });
+    d.appendChild(maskBtn);
+
+    const ctl = document.createElement('div');
+    ctl.className = 'book-ctl';
+
+    const useBtn = document.createElement('button');
+    useBtn.className = 'btn';
+    useBtn.textContent = '发动一次';
+    useBtn.addEventListener('click', ()=>{
+      if(overCap()){ toast('已超上限，请先点任意一册「就此替换」'); return; }
+      pushUndo();
+      b.uses -= 1;
+      if(b.uses <= 0){
+        S.books.splice(i,1);
+        toast('天书已用尽，销毁');
+      }
+      save(); renderBooks();
+    });
+
+    const giveBtn = document.createElement('button');
+    giveBtn.className = 'btn';
+    giveBtn.textContent = '授术';
+    giveBtn.disabled = b.uses !== 2;
+    giveBtn.addEventListener('click', ()=>{
+      if(overCap()){ toast('已超上限，请先点任意一册「就此替换」'); return; }
+      if(b.uses !== 2){ toast('已翻开的天书不能授术'); return; }
+      S.seatFor = (S.seatFor === i ? -1 : i);
+      renderBooks();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn ghost';
+    delBtn.textContent = overCap() ? '就此替换' : '销毁';
+    delBtn.addEventListener('click', ()=>{
+      pushUndo();
+      S.books.splice(i,1);
+      S.seatFor = -1;
+      save(); renderBooks(); toast('已销毁一册');
+    });
+
+    ctl.appendChild(useBtn); ctl.appendChild(giveBtn); ctl.appendChild(delBtn);
+    d.appendChild(ctl);
+
+    /* 授术：选 1~10 号位 */
+    if(S.seatFor === i){
+      const row = document.createElement('div');
+      row.className = 'seats';
+      const tip = document.createElement('span');
+      tip.className = 'tip';
+      tip.textContent = '交给：';
+      row.appendChild(tip);
+      for(let n = 1; n <= 10; n++){
+        const sb = document.createElement('button');
+        sb.className = 'seat';
+        sb.textContent = String(n);
+        sb.addEventListener('click', ()=>{
+          pushUndo();
+          S.books.splice(i,1);
+          S.given.push({t:b.t, e:b.e, seat:n, masked:false});
+          S.seatFor = -1;
+          save(); renderBooks(); renderGiven();
+          toast('已交给 ' + n + ' 号位，对方可用 1 次');
+        });
+        row.appendChild(sb);
+      }
+      const c = document.createElement('button');
+      c.className = 'seat-cancel';
+      c.textContent = '取消';
+      c.addEventListener('click', ()=>{ S.seatFor = -1; renderBooks(); });
+      row.appendChild(c);
+      d.appendChild(row);
+    }
+
+    box.appendChild(d);
+  });
+}
+
+function renderGiven(){
+  const box = $('given');
+  box.innerHTML = '';
+  if(!S.given.length){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '暂无';
+    box.appendChild(e);
+    return;
+  }
+  S.given.forEach((b, i)=>{
+    const d = document.createElement('div');
+    d.className = 'book plain' + (b.masked ? ' masked' : '');
+    const h = document.createElement('div');
+    h.className = 'book-head';
+    const no = document.createElement('div');
+    no.className = 'book-no';
+    no.textContent = '第 ' + (i+1) + ' 册' + (b.seat ? '　→ ' + b.seat + ' 号位' : '');
+    const u = document.createElement('span');
+    u.className = 'uses one';
+    u.textContent = '剩 1 次';
+    h.appendChild(no); h.appendChild(u);
+    d.appendChild(h);
+
+    const l1 = document.createElement('div');
+    l1.className = 'book-line';
+    l1.innerHTML = b.masked
+      ? '<span class="lb">未翻开</span>'
+      : '<span class="lb">时机</span>' + TRIGGERS[b.t-1];
+    const l2 = document.createElement('div');
+    l2.className = 'book-line eff';
+    l2.innerHTML = b.masked
+      ? '<span class="lb">对方不可见</span>'
+      : '<span class="lb">效果</span>' + EFFECTS[b.e-1];
+    d.appendChild(l1); d.appendChild(l2);
+
+    const maskBtn = document.createElement('button');
+    maskBtn.className = 'mask-btn' + (b.masked ? ' on' : '');
+    maskBtn.textContent = b.masked ? '显示' : '遮掩';
+    maskBtn.addEventListener('click', ()=>{
+      pushUndo();
+      b.masked = !b.masked;
+      save(); renderGiven();
+    });
+    d.appendChild(maskBtn);
+
+    const ctl = document.createElement('div');
+    ctl.className = 'book-ctl';
+    const b2 = document.createElement('button');
+    b2.className = 'btn ghost';
+    b2.textContent = '移除记录';
+    b2.addEventListener('click', ()=>{ pushUndo(); S.given.splice(i,1); save(); renderGiven(); updateUndoBtn(); });
+    ctl.appendChild(b2);
+    d.appendChild(ctl);
+    box.appendChild(d);
+  });
+}
+
+/* ---------------- 书写流程 ---------------- */
+function startWrite(){
+  if(overCap()){ toast('已超上限，请先点任意一册「就此替换」'); return; }
+  S.candT = sample([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30], 3);
+  S.candE = []; S.pickT = 0;
+  renderTrig(); $('trigWrap').style.display = ''; $('effWrap').style.display = 'none';
+  $('stepLabel').textContent = '选时机';
+}
+
+function renderTrig(){
+  const box = $('trigOpts'); box.innerHTML = '';
+  S.candT.forEach(t=>{
+    const d = document.createElement('div');
+    d.className = 'opt tag' + (S.pickT === t ? ' on' : '');
+    d.textContent = TRIGGERS[t-1];
+    d.addEventListener('click', ()=>{
+      S.pickT = t;
+      S.candE = sample(legalEffects(t), 3);
+      S.pickE = 0;
+      renderTrig(); renderEff();
+      $('effWrap').style.display = '';
+      $('stepLabel').textContent = '选效果';
+    });
+    box.appendChild(d);
+  });
+}
+
+function renderEff(){
+  const box = $('effOpts'); box.innerHTML = '';
+  S.candE.forEach(e=>{
+    const d = document.createElement('div');
+    d.className = 'opt';
+    d.textContent = EFFECTS[e-1];
+    d.addEventListener('click', ()=>commit(e));
+    box.appendChild(d);
+  });
+}
+
+function commit(e){
+  const book = {t:S.pickT, e, uses:2};
+  pushUndo();
+  S.books.push(book);
+  S.candT = []; S.candE = [];
+  $('trigWrap').style.display = 'none'; $('effWrap').style.display = 'none';
+  $('stepLabel').textContent = '';
+  save(); renderBooks();
+  if(overCap()) toast('已超出上限，点任意一册「就此替换」销毁一册旧的');
+  else toast('已写入一册天书（2 次）');
+}
+
+/* ---------------- 事件 ---------------- */
+$('writeBtn').addEventListener('click', startWrite);
+$('cancelBtn').addEventListener('click', ()=>{
+  S.candT = []; S.candE = [];
+  $('trigWrap').style.display = 'none'; $('effWrap').style.display = 'none';
+  $('stepLabel').textContent = '';
+});
+$('dyingBtn').addEventListener('click', ()=>{
+  pushUndo();
+  S.dying = !S.dying;
+  S.max = S.dying ? 3 : 2;
+  save(); renderBooks();
+  toast(S.dying ? '首次濒死结算后，上限提升为 3' : '已撤销濒死结算，上限恢复为 2');
+});
+$('undoBtn').addEventListener('click', undo);
+$('clearBooks').addEventListener('click', ()=>{
+  pushUndo();
+  S.books = []; S.given = []; S.max = 2; S.dying = false; S.seatFor = -1;
+  save(); renderBooks(); renderGiven();
+  toast('已复位');
+});
+
+load();
+renderBooks();
+renderGiven();
+</script>
+</body>
+</html>

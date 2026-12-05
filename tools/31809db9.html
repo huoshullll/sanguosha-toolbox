@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>魔司马懿 · 辅助记录</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23a8322a'/%3E%3Crect x='3' y='3' width='26' height='26' rx='3' fill='none' stroke='%23f3e3c2' stroke-width='1.4'/%3E%3Ctext x='16' y='23' font-size='17' text-anchor='middle' fill='%23f7e9cf' font-family='serif'%3E魔%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink-950:#ffffff;
+  --ink-900:#fcf8f0;
+  --ink-800:#fbf6ea;
+  --ink-700:#f2ebdc;
+  --gold:#96702f;
+  --gold-hi:#7e5a22;
+  --gold-line:rgba(150,112,47,.24);
+  --gold-dim:rgba(150,112,47,.12);
+  --cinnabar:#a8322a;
+  --cinnabar-hi:#c4453a;
+  --cinnabar-deep:#74201a;
+  --paper:#faf1dc;
+  --paper-2:#eadab6;
+  --paper-ink:#352719;
+  --txt:#3a3128;
+  --txt-dim:#8b8175;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Noto Serif CJK SC","Songti SC",serif;
+  --song:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --ui:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  min-height:100svh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:clamp(14px,3vw,28px) clamp(12px,2.6vw,20px);
+  font-family:var(--ui);
+  color:var(--txt);
+  background:
+    radial-gradient(110% 70% at 50% -8%, #fff5e2 0%, transparent 58%),
+    radial-gradient(95% 62% at 50% 108%, #f8efe0 0%, transparent 62%),
+    linear-gradient(180deg,#ffffff 0%,#fffdf9 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* 纸纹噪点层 */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.13;
+  mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  z-index:0;
+}
+
+.wrap{
+  width:min(100%,470px);
+  position:relative;
+  z-index:1;
+}
+
+/* ===== 主面板 ===== */
+.panel{
+  position:relative;
+  border-radius:20px;
+  padding:18px 16px 16px;
+  background:
+    linear-gradient(168deg,#fffefa 0%,#fbf5e9 62%,#f6efdf 100%);
+  border:1px solid rgba(150,112,47,.34);
+  box-shadow:
+    0 16px 38px rgba(92,70,38,.14),
+    0 2px 6px rgba(92,70,38,.05),
+    inset 0 1px 0 rgba(255,255,255,.95);
+}
+/* 四角金线 */
+.corner{position:absolute;width:18px;height:18px;border:1px solid var(--gold);opacity:.5;pointer-events:none}
+.corner.tl{top:8px;left:8px;border-right:0;border-bottom:0;border-radius:4px 0 0 0}
+.corner.tr{top:8px;right:8px;border-left:0;border-bottom:0;border-radius:0 4px 0 0}
+.corner.bl{bottom:8px;left:8px;border-right:0;border-top:0;border-radius:0 0 0 4px}
+.corner.br{bottom:8px;right:8px;border-left:0;border-top:0;border-radius:0 0 4px 0}
+
+/* ===== 题头 ===== */
+.brand{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  padding:2px 4px 14px;
+}
+/* 魔框 + 火焰环绕 */
+.seal-wrap{
+  position:relative;
+  flex:0 0 auto;
+  width:60px;height:60px;
+  display:grid;place-items:center;
+  isolation:isolate;
+}
+
+.seal-glow{
+  position:absolute;
+  left:50%;top:50%;
+  width:88px;height:88px;
+  margin:-44px 0 0 -44px;
+  border-radius:50%;
+  z-index:0;
+  pointer-events:none;
+  background:radial-gradient(circle,
+    rgba(232,115,27,.24) 0%,
+    rgba(201,59,27,.15) 38%,
+    rgba(224,122,44,.08) 58%,
+    transparent 72%);
+  animation:emberPulse 3.4s ease-in-out infinite;
+}
+
+.flame{
+  position:absolute;
+  left:50%;top:50%;
+  width:84px;height:84px;
+  margin:-42px 0 0 -42px;
+  z-index:1;
+  pointer-events:none;
+}
+.flame .tongue{
+  transform-box:fill-box;
+  transform-origin:50% 100%;
+  animation:flameFlicker 1.2s ease-in-out infinite;
+}
+
+@keyframes flameFlicker{
+  0%,100%{transform:scaleY(1) scaleX(1);opacity:.9}
+  25%{transform:scaleY(1.16) scaleX(.9);opacity:1}
+  50%{transform:scaleY(.92) scaleX(1.08);opacity:.82}
+  75%{transform:scaleY(1.09) scaleX(.95);opacity:.96}
+}
+@keyframes emberPulse{
+  0%,100%{opacity:.72;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.06)}
+}
+
+/* 火星 */
+.ember{
+  position:absolute;
+  left:50%;top:50%;
+  width:6px;height:6px;
+  margin:-3px 0 0 -3px;
+  border-radius:50%;
+  z-index:0;
+  pointer-events:none;
+  background:radial-gradient(circle,#ffe2a6 0%,rgba(243,150,52,.85) 45%,rgba(201,59,27,0) 72%);
+  opacity:0;
+  animation:emberRise 3.4s linear infinite;
+}
+@keyframes emberRise{
+  0%{transform:translate(var(--x,0),6px) scale(.6);opacity:0}
+  12%{opacity:1}
+  70%{opacity:.55}
+  100%{transform:translate(calc(var(--x,0px) + var(--dx,0px)),-46px) scale(.3);opacity:0}
+}
+
+.seal{
+  position:relative;
+  z-index:2;
+  width:48px;height:48px;
+  border-radius:7px;
+  display:grid;place-items:center;
+  font-family:var(--kai);
+  font-size:25px;
+  line-height:1;
+  color:#fdf0d4;
+  background:linear-gradient(160deg,var(--cinnabar-hi),var(--cinnabar-deep));
+  border:1px solid rgba(243,227,194,.5);
+  box-shadow:
+    0 3px 14px rgba(146,38,26,.5),
+    0 0 12px rgba(224,122,44,.35),
+    inset 0 1px 0 rgba(255,255,255,.24),
+    inset 0 -7px 12px rgba(236,140,52,.28);
+  transform:rotate(-2.5deg);
+}
+.seal::after{
+  content:"";
+  position:absolute;
+  width:38px;height:38px;
+  border:1px solid rgba(248,236,212,.35);
+  border-radius:4px;
+  pointer-events:none;
+}
+
+.brand-text{min-width:0}
+.brand-name{
+  font-family:var(--kai);
+  font-size:26px;
+  font-weight:700;
+  letter-spacing:.14em;
+  color:#2f2620;
+  line-height:1.15;
+}
+.brand-sub{
+  margin-top:6px;
+  font-family:var(--kai);
+  font-size:12.5px;
+  line-height:1.5;
+  letter-spacing:.08em;
+  color:#8a6531;
+  transition:opacity .18s ease, filter .18s ease;
+}
+.brand-sub.swap{opacity:0;filter:blur(2px)}
+
+/* 分隔线 */
+.rule{
+  position:relative;
+  height:1px;
+  margin:2px 0 16px;
+  background:linear-gradient(90deg,transparent,var(--gold-line) 18%,rgba(150,112,47,.42) 50%,var(--gold-line) 82%,transparent);
+}
+.rule::after{
+  content:"";
+  position:absolute;left:50%;top:50%;
+  width:6px;height:6px;
+  transform:translate(-50%,-50%) rotate(45deg);
+  background:var(--gold);
+  opacity:.6;
+}
+
+/* ===== 区块标题 ===== */
+.sec-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:9px;
+}
+.sec-title{
+  font-family:var(--kai);
+  font-size:14px;
+  letter-spacing:.24em;
+  color:var(--gold-hi);
+  opacity:.92;
+}
+.counter{
+  font-family:var(--ui);
+  font-size:12px;
+  letter-spacing:.06em;
+  color:var(--txt-dim);
+  font-variant-numeric:tabular-nums;
+}
+.counter b{color:var(--gold-hi);font-weight:600}
+
+/* ===== 牌位网格 ===== */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+
+.cell{
+  position:relative;
+  aspect-ratio:1/0.92;
+  border-radius:9px;
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding:0 4px;
+  cursor:pointer;
+  font-family:var(--song);
+  font-size:13px;
+  line-height:1.24;
+  font-weight:700;
+  word-break:break-word;
+  transition:transform .1s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+  border:1px dashed rgba(150,112,47,.42);
+  background:linear-gradient(180deg,#fffefa 0%,#faf5e9 100%);
+  color:transparent;
+}
+.cell .idx{
+  position:absolute;
+  top:4px;left:5px;
+  font-family:var(--ui);
+  font-size:9px;
+  font-weight:500;
+  letter-spacing:.02em;
+  color:rgba(150,112,47,.5);
+  font-variant-numeric:tabular-nums;
+  pointer-events:none;
+}
+.cell .dot{
+  width:7px;height:7px;
+  border:1px solid rgba(150,112,47,.46);
+  transform:rotate(45deg);
+}
+.cell:hover{border-color:rgba(150,112,47,.55);background:linear-gradient(180deg,#fffdf6,#f7efdf)}
+
+.cell.filled{
+  border:1px solid #b39149;
+  border-style:solid;
+  background:linear-gradient(165deg,var(--paper) 0%,var(--paper-2) 100%);
+  color:var(--paper-ink);
+  box-shadow:
+    0 2px 6px rgba(96,72,38,.18),
+    inset 0 1px 0 rgba(255,255,255,.7),
+    inset 0 -8px 14px rgba(140,110,60,.10);
+  animation:stamp .22s ease-out;
+}
+@keyframes stamp{
+  0%{transform:scale(1.08);opacity:.35}
+  100%{transform:scale(1);opacity:1}
+}
+.cell.filled .idx{color:rgba(90,66,32,.55)}
+.cell.filled:hover{box-shadow:0 5px 12px rgba(96,72,38,.22), inset 0 1px 0 rgba(255,255,255,.75)}
+
+/* 已填牌位的清除角标 */
+.cell .x{
+  position:absolute;
+  top:3px;right:3px;
+  width:16px;height:16px;
+  display:grid;place-items:center;
+  border-radius:50%;
+  background:rgba(53,39,25,.14);
+  color:rgba(53,39,25,.7);
+  font-size:11px;
+  line-height:1;
+  font-family:var(--ui);
+  font-weight:700;
+  pointer-events:none;
+}
+
+/* ===== 骤袭 ===== */
+.assault-zone{margin-top:18px}
+
+.assault-btn{
+  position:relative;
+  width:100%;
+  padding:16px 0 15px;
+  border-radius:13px;
+  cursor:pointer;
+  border:1px solid rgba(216,186,109,.75);
+  background:linear-gradient(180deg,var(--cinnabar-hi) 0%,var(--cinnabar) 48%,var(--cinnabar-deep) 100%);
+  color:#fbf0d2;
+  font-family:var(--kai);
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:.42em;
+  text-indent:.42em;
+  text-shadow:0 2px 6px rgba(0,0,0,.45);
+  box-shadow:
+    0 8px 20px rgba(0,0,0,.5),
+    0 0 0 1px rgba(0,0,0,.2),
+    inset 0 1px 0 rgba(255,255,255,.2);
+  transition:transform .1s ease, box-shadow .15s ease, filter .15s ease;
+}
+.assault-btn::after{
+  content:"";
+  position:absolute;
+  inset:4px;
+  border:1px solid rgba(251,240,210,.3);
+  border-radius:9px;
+  pointer-events:none;
+}
+.assault-btn:active{
+  transform:translateY(1px) scale(.985);
+  box-shadow:0 3px 10px rgba(0,0,0,.5), inset 0 2px 8px rgba(0,0,0,.35);
+}
+
+/* 技能槽 */
+.slot-wrap{margin-top:12px}
+.slot{
+  position:relative;
+  min-height:96px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  padding:12px;
+  border:1px dashed rgba(150,112,47,.34);
+  background:linear-gradient(180deg,#fffefa,#faf4e7);
+  transition:border-color .2s ease, background .2s ease;
+}
+.slot.empty-txt{
+  font-family:var(--kai);
+  font-size:13px;
+  letter-spacing:.28em;
+  color:rgba(150,112,47,.55);
+  text-indent:.28em;
+}
+.slot.filled{
+  border:1px solid #b39149;
+  border-style:solid;
+  align-content:start;
+  background:linear-gradient(165deg,var(--paper) 0%,var(--paper-2) 100%);
+  box-shadow:
+    0 4px 12px rgba(96,72,38,.2),
+    inset 0 1px 0 rgba(255,255,255,.75);
+  animation:stamp .22s ease-out;
+}
+.skill-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:7px;
+}
+.skill-name{
+  font-family:var(--kai);
+  font-size:19px;
+  font-weight:700;
+  letter-spacing:.12em;
+  color:#7d2419;
+}
+.skill-desc{
+  font-family:var(--song);
+  font-size:12.5px;
+  line-height:1.62;
+  color:#3d2d1c;
+  text-align:justify;
+  max-height:150px;
+  overflow-y:auto;
+  width:100%;
+  padding-right:2px;
+}
+
+/* ===== 底部 ===== */
+.footer{margin-top:16px}
+.reset-btn{
+  width:100%;
+  padding:11px 0;
+  border-radius:10px;
+  cursor:pointer;
+  font-family:var(--ui);
+  font-size:13px;
+  letter-spacing:.2em;
+  text-indent:.2em;
+  font-weight:500;
+  color:#6b6154;
+  background:transparent;
+  border:1px solid rgba(150,112,47,.3);
+  transition:color .15s, border-color .15s, background .15s;
+}
+.reset-btn:hover{
+  color:var(--gold-hi);
+  border-color:rgba(150,112,47,.55);
+  background:rgba(150,112,47,.09);
+}
+.reset-btn:active{transform:scale(.99)}
+
+/* ===== 通用遮罩 ===== */
+.mask{
+  position:fixed;
+  inset:0;
+  z-index:100;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  background:rgba(58,46,32,.4);
+  -webkit-backdrop-filter:blur(3px);
+  backdrop-filter:blur(3px);
+}
+.mask.show{display:flex;animation:fade .16s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ===== 选项弹层（牌名/座次） ===== */
+.sheet{
+  width:min(100%,420px);
+  max-height:82svh;
+  overflow-y:auto;
+  border-radius:18px;
+  padding:16px 14px 14px;
+  background:linear-gradient(170deg,#fffefa 0%,#f9f2e3 100%);
+  border:1px solid rgba(150,112,47,.35);
+  box-shadow:0 20px 46px rgba(70,52,28,.22);
+  animation:rise .2s ease-out;
+}
+@keyframes rise{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+
+.sheet-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+.sheet-title{
+  font-family:var(--kai);
+  font-size:17px;
+  letter-spacing:.2em;
+  color:var(--gold-hi);
+}
+.icon-btn{
+  width:32px;height:32px;
+  border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid rgba(150,112,47,.28);
+  background:transparent;
+  color:#6f6455;
+  cursor:pointer;
+  font-size:15px;
+  line-height:1;
+  transition:.15s;
+}
+.icon-btn:hover{color:var(--gold-hi);border-color:rgba(150,112,47,.6);background:rgba(150,112,47,.1)}
+
+.group{margin-bottom:16px}
+.group:last-child{margin-bottom:4px}
+.group-label{
+  font-family:var(--kai);
+  font-size:12px;
+  letter-spacing:.26em;
+  color:var(--gold);
+  opacity:.8;
+  margin-bottom:9px;
+  padding-left:2px;
+}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chips.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chip{
+  min-height:44px;
+  border-radius:9px;
+  cursor:pointer;
+  font-family:var(--song);
+  font-size:13px;
+  font-weight:700;
+  color:#3d332a;
+  background:linear-gradient(180deg,#fffefb,#f9f3e6);
+  border:1px solid rgba(150,112,47,.3);
+  padding:6px 4px;
+  line-height:1.2;
+  word-break:break-word;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  transition:transform .1s, border-color .15s, background .15s, color .15s, opacity .15s;
+}
+.chip:not(:disabled):hover{
+  border-color:rgba(150,112,47,.62);
+  background:linear-gradient(180deg,#fdf4e2,#f6e7c9);
+  color:#2f2620;
+}
+.chip:active{transform:scale(.97)}
+.chip:disabled{
+  cursor:not-allowed;
+  color:#a8a094;
+  background:linear-gradient(180deg,#f7f3ea,#f1ebe0);
+  border-color:rgba(150,112,47,.16);
+  opacity:.72;
+}
+.chip:disabled:active{transform:none}
+.chip-label{white-space:nowrap}
+.chip-tag{
+  font-family:var(--ui);
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:0;
+  color:#a4823f;
+  white-space:nowrap;
+}
+.chip:disabled .chip-tag{color:#b3a591}
+
+/* ===== 骤袭技能选择卡 ===== */
+.skill-list{display:flex;flex-direction:column;gap:10px}
+.skill-opt{
+  position:relative;
+  text-align:left;
+  border-radius:12px;
+  padding:12px 12px 11px;
+  cursor:pointer;
+  background:linear-gradient(165deg,var(--paper) 0%,var(--paper-2) 100%);
+  border:1px solid #b39149;
+  box-shadow:0 5px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.5);
+  transition:transform .1s, box-shadow .15s;
+}
+.skill-opt:hover{box-shadow:0 8px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.6)}
+.skill-opt:active{transform:scale(.985)}
+.opt-name{
+  display:inline-block;
+  font-family:var(--kai);
+  font-size:16px;
+  font-weight:700;
+  letter-spacing:.1em;
+  color:#fdf2d8;
+  background:linear-gradient(160deg,var(--cinnabar-hi),var(--cinnabar-deep));
+  border:1px solid rgba(243,227,194,.4);
+  padding:3px 12px;
+  border-radius:4px;
+  margin-bottom:9px;
+}
+.opt-desc{
+  font-family:var(--song);
+  font-size:12.5px;
+  line-height:1.62;
+  color:#3a2b1b;
+  text-align:justify;
+}
+
+/* toast */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:5%;
+  transform:translate(-50%,14px);
+  z-index:200;
+  padding:9px 18px;
+  border-radius:999px;
+  width:max-content;
+  max-width:calc(100vw - 40px);
+  text-align:center;
+  font-family:var(--ui);
+  font-size:13px;
+  letter-spacing:.06em;
+  color:#f6ecd6;
+  background:#3a3027;
+  border:1px solid rgba(150,112,47,.5);
+  box-shadow:0 10px 26px rgba(70,52,28,.28);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s, transform .2s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ===== 响应式 ===== */
+@media (max-width:400px){
+  .grid{gap:6px}
+  .cell{font-size:12px;border-radius:8px}
+  .brand-name{font-size:23px}
+  .seal{width:42px;height:42px;font-size:22px}
+  .assault-btn{font-size:20px;padding:14px 0 13px}
+  .chips{gap:6px}
+  .chip{font-size:12.5px}
+}
+@media (min-width:768px){
+  body{align-items:center}
+  .panel{padding:24px 22px 20px}
+  .grid{gap:10px}
+  .cell{font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="panel">
+    <span class="corner tl"></span><span class="corner tr"></span>
+    <span class="corner bl"></span><span class="corner br"></span>
+
+    <header class="brand">
+      <div class="seal-wrap">
+        <span class="seal-glow" aria-hidden="true"></span>
+        <svg class="flame" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="fireGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#8a1d0c"/>
+              <stop offset=".34" stop-color="#c93b1b"/>
+              <stop offset=".64" stop-color="#e8731b"/>
+              <stop offset=".86" stop-color="#f7a93b"/>
+              <stop offset="1" stop-color="#ffe7ab"/>
+            </linearGradient>
+          </defs>
+          <g fill="url(#fireGrad)">
+            <g transform="translate(23 82) scale(1.35) rotate(-10)"><g class="tongue" style="animation-delay:-0.2s;animation-duration:1.14s;opacity:1"><path d="M0 0C-4-6-5-13-2-21C-1-15 1-15 2-19C4-13 3-6 0 0Z"/></g></g>
+            <g transform="translate(21 62) scale(1.0) rotate(8)"><g class="tongue" style="animation-delay:-0.66s;animation-duration:0.96s;opacity:0.92"><path d="M0 0C-5-5-7-11-4-17C-2-12 1-13 3-16C4-10 3-5 0 0Z"/></g></g>
+            <g transform="translate(24 44) scale(0.7) rotate(-6)"><g class="tongue" style="animation-delay:-0.35s;animation-duration:1.3s;opacity:0.78"><path d="M0 0C-4-6-5-13-2-21C-1-15 1-15 2-19C4-13 3-6 0 0Z"/></g></g>
+            <g transform="translate(97 82) scale(1.3) rotate(10)"><g class="tongue" style="animation-delay:-0.48s;animation-duration:1.22s;opacity:1"><path d="M0 0C-4-6-5-13-2-21C-1-15 1-15 2-19C4-13 3-6 0 0Z"/></g></g>
+            <g transform="translate(99 60) scale(0.95) rotate(-9)"><g class="tongue" style="animation-delay:-0.88s;animation-duration:0.98s;opacity:0.9"><path d="M0 0C-5-5-7-11-4-17C-2-12 1-13 3-16C4-10 3-5 0 0Z"/></g></g>
+            <g transform="translate(96 42) scale(0.66) rotate(7)"><g class="tongue" style="animation-delay:-0.12s;animation-duration:1.36s;opacity:0.76"><path d="M0 0C-4-6-5-13-2-21C-1-15 1-15 2-19C4-13 3-6 0 0Z"/></g></g>
+            <g transform="translate(30 41) scale(0.84) rotate(-30)"><g class="tongue" style="animation-delay:-0.74s;animation-duration:1.08s;opacity:0.95"><path d="M0 0C-5-5-7-11-4-17C-2-12 1-13 3-16C4-10 3-5 0 0Z"/></g></g>
+            <g transform="translate(90 39) scale(0.80) rotate(32)"><g class="tongue" style="animation-delay:-0.3s;animation-duration:1.28s;opacity:0.88"><path d="M0 0C-4-6-5-13-2-21C-1-15 1-15 2-19C4-13 3-6 0 0Z"/></g></g>
+          </g>
+        </svg>
+        <span class="ember" style="--x:17px;--dx:6px;animation-delay:-.5s;animation-duration:3.2s"></span>
+        <span class="ember" style="--x:-15px;--dx:-7px;animation-delay:-1.6s;animation-duration:3.6s"></span>
+        <span class="ember" style="--x:9px;--dx:3px;animation-delay:-2.4s;animation-duration:4s"></span>
+        <span class="ember" style="--x:-8px;--dx:-4px;animation-delay:-3s;animation-duration:3.8s"></span>
+        <span class="ember" style="--x:22px;--dx:9px;animation-delay:-3.6s;animation-duration:4.4s"></span>
+        <div class="seal">魔</div>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">司马懿</div>
+        <div class="brand-sub" id="tagline">天命在我，何须急于一时。</div>
+      </div>
+    </header>
+
+    <div class="rule"></div>
+
+    <!-- 牌位区 -->
+    <section>
+      <div class="sec-head">
+        <span class="sec-title">牌位</span>
+        <span class="counter">已记 <b id="counterNum">0</b> / 16</span>
+      </div>
+      <div class="grid" id="magicGrid"></div>
+    </section>
+
+    <!-- 骤袭区 -->
+    <section class="assault-zone">
+      <button class="assault-btn" id="suddenAssaultBtn" aria-label="发动骤袭，随机抽取三个技能">骤袭</button>
+      <div class="slot-wrap">
+        <div class="sec-head" style="margin:12px 0 8px">
+          <span class="sec-title">所得技能</span>
+        </div>
+        <div class="slot empty-txt" id="slotDisplay">尚 未 抽 取</div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <button class="reset-btn" id="resetAllBtn">重置全部</button>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 选项弹层 ===== -->
+<div class="mask" id="optionModal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="选择牌位内容">
+    <div class="sheet-head">
+      <span class="sheet-title">择牌入位</span>
+      <button class="icon-btn" id="modalCloseBtn" aria-label="关闭">✕</button>
+    </div>
+    <div class="group">
+      <div class="group-label">牌名</div>
+      <div class="chips" id="cardChips"></div>
+    </div>
+    <div class="group">
+      <div class="group-label">座次</div>
+      <div class="chips two" id="seatChips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 骤袭技能弹层 ===== -->
+<div class="mask" id="assaultSkillModal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="骤袭技能选择">
+    <div class="sheet-head">
+      <span class="sheet-title">骤袭 · 择一</span>
+      <button class="icon-btn" id="closeSkillModalBtn" aria-label="关闭">✕</button>
+    </div>
+    <div class="skill-list" id="skillsChoiceContainer"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+const CARD_ITEMS = ["杀","决斗","火攻","闪电","南蛮入侵","万箭齐发"];
+const SEAT_ITEMS = ["一号位","二号位","三号位","四号位","五号位","六号位","七号位","八号位","九号位","十号位"];
+
+const SKILL_LIBRARY = [
+  { name:"束辎", desc:"出牌阶段限一次，你可以交给一名其他角色两张牌，然后其交给你一张手牌。若你交给其的牌中有与之牌名相同的牌，你可以选择一项：1.对其造成1点伤害；2.将场上的一张牌移动至其区域内。" },
+  { name:"天劫", desc:"每回合结束，若本回合牌堆洗过牌，你可以令至多3名角色依次展示手牌并分别受到X点雷电伤害（X为其手牌中【闪】的数量且至少为1）。" },
+  { name:"鸩毒", desc:"一名角色的出牌阶段开始时，你可以弃置一张手牌。若如此做，该角色视为使用一张【酒】，然后若该角色不为你，你对其造成1点伤害。" },
+  { name:"雷击", desc:"当你使用或打出【闪】，或使用【闪电】时，你可以进行判定。当你的判定牌生效后，若结果为：♠，你可以对一名角色造成2点雷电伤害；♣，你回复1点体力并可以对一名角色造成1点雷电伤害。" },
+  { name:"刚烈", desc:"当你受到1点伤害后，你可以进行判定，若结果为：红色，你对伤害来源造成1点伤害；黑色，你弃置其一张牌。" },
+  { name:"哲妇", desc:"当你于回合外使用或打出牌后，你可以令一名有手牌的其他角色选择一项：1.弃置一张与之牌名相同的牌；2.受到你造成的1点伤害。" },
+  { name:"强袭", desc:"出牌阶段限两次，你可以受到1点伤害或弃置一张武器牌，对一名本回合未以此法指定过的其他角色造成1点伤害。" },
+  { name:"烈誓", desc:"出牌阶段，你可以选择一项：1.废除判定区并受到你的1点火焰伤害；2.弃置所有【闪】；3.弃置所有【杀】。然后令一名其他角色选择其他两项中的一项。" },
+  { name:"散谣", desc:"出牌阶段各限一次，你可以弃置一张牌，然后对体力值/手牌数最大的一名角色造成1点伤害。" },
+  { name:"剑合", desc:"出牌阶段每名角色限一次，你可以重铸至少两张同名牌或至少两张装备牌，然后令一名角色选择一项：1.重铸等量同类别的牌；2.受到你造成的1点雷电伤害。" },
+  { name:"黩武", desc:"出牌阶段，你可以弃置X张牌，对你攻击范围内的一名其他角色造成1点伤害（X为该角色的体力值）。若其因此进入濒死状态，其脱离濒死状态后，你失去1点体力且本回合此技能失效。" },
+  { name:"绝策", desc:"结束阶段，你可以对一名手牌数小于等于你的其他角色造成1点伤害。" },
+  { name:"溃诛", desc:"弃牌阶段结束后，你可以选择一项：1.令至多X名角色各摸一张牌；2.对任意名体力值之和为X的角色造成1点伤害（X为你此阶段弃置的牌数）。" },
+  { name:"雪恨", desc:"出牌阶段限一次，你可以弃置一张红色牌并选择至多X名角色（X为你已损失的体力值且至少为1），然后你横置这些角色，并对其中一名角色造成1点火焰伤害。" },
+  { name:"盗书", desc:"出牌阶段限一次，你可以选择一种花色，获得其他角色的一张手牌。若此牌与你选择的花色：相同，你对其造成1点伤害且此技能视为未发动过；不同，你交给该角色一张其他花色的手牌（若没有需展示所有手牌）。" },
+  { name:"驱虎", desc:"出牌阶段限一次，你可以与一名体力值大于你的角色拼点。若你：赢，其对其攻击范围内你指定的另一名角色造成1点伤害；没赢，你对其造成1点伤害。" }
+];
+
+const GRID_SIZE = 16;
+let cellsData = new Array(GRID_SIZE).fill("");
+let currentAssaultSkill = null;
+let pendingCellClickIndex = null;
+
+/* ================= DOM ================= */
+const gridContainer = document.getElementById("magicGrid");
+const modal = document.getElementById("optionModal");
+const cardChips = document.getElementById("cardChips");
+const seatChips = document.getElementById("seatChips");
+const closeModalBtn = document.getElementById("modalCloseBtn");
+const resetBtn = document.getElementById("resetAllBtn");
+const suddenBtn = document.getElementById("suddenAssaultBtn");
+const slotDisplayDiv = document.getElementById("slotDisplay");
+const assaultSkillModal = document.getElementById("assaultSkillModal");
+const skillsChoiceContainer = document.getElementById("skillsChoiceContainer");
+const closeSkillModalBtn = document.getElementById("closeSkillModalBtn");
+const counterNum = document.getElementById("counterNum");
+const toastEl = document.getElementById("toast");
+const taglineEl = document.getElementById("tagline");
+
+/* ================= 台词 ================= */
+const QUOTES = [
+  "天命在我，何须急于一时。",
+  "天数已定，如渊潜龙。",
+  "我这把剑，该见见血了！",
+  "无天无界，我就是天命！",
+  "你降，不降，都得死！",
+  "就像这夜，终将吞噬一切！"
+];
+let quoteIdx = 0;
+let quoteTimer = null;
+
+function pickQuoteIndex(){
+  if (QUOTES.length < 2) return 0;
+  let i;
+  do { i = Math.floor(Math.random() * QUOTES.length); } while (i === quoteIdx);
+  return i;
+}
+
+function setQuote(idx, animate){
+  quoteIdx = idx;
+  if (!animate) {
+    taglineEl.textContent = QUOTES[idx];
+    return;
+  }
+  taglineEl.classList.add("swap");
+  clearTimeout(quoteTimer);
+  quoteTimer = setTimeout(() => {
+    taglineEl.textContent = QUOTES[idx];
+    taglineEl.classList.remove("swap");
+  }, 180);
+}
+
+function maybeSwapQuote(chance){
+  if (Math.random() < chance) setQuote(pickQuoteIndex(), true);
+}
+
+/* ================= 工具 ================= */
+let toastTimer = null;
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1400);
+}
+
+/* ================= 牌位渲染 ================= */
+function updateCounter(){
+  const n = cellsData.filter(v => v && v.trim() !== "").length;
+  counterNum.textContent = n;
+}
+
+/* 重复记录的座次用带圈数字标记：① ② ③ … */
+const CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮","⑯"];
+
+/* 依据当前数据生成牌面文字：座次从第 1 次起就带 ①②… 记号 */
+function labelFor(index){
+  const base = cellsData[index];
+  if (!base) return "";
+  if (!SEAT_ITEMS.includes(base)) return base;
+  let k = 0;
+  for (let j = 0; j <= index; j++) {
+    if (cellsData[j] === base) k++;
+  }
+  return base + CIRCLED[Math.min(k - 1, CIRCLED.length - 1)];
+}
+
+function renderGrid(){
+  gridContainer.innerHTML = "";
+  for (let i = 0; i < GRID_SIZE; i++) {
+    const content = cellsData[i];
+    const label = labelFor(i);
+    const cell = document.createElement("div");
+    cell.className = "cell";
+    cell.setAttribute("role","button");
+    cell.setAttribute("aria-label", `第${i+1}个牌位${content ? "：" + label : "，空位"}`);
+
+    const idx = document.createElement("span");
+    idx.className = "idx";
+    idx.textContent = String(i + 1).padStart(2, "0");
+    cell.appendChild(idx);
+
+    if (content && content.trim() !== "") {
+      cell.classList.add("filled");
+      cell.insertAdjacentText("beforeend", label);
+      const x = document.createElement("span");
+      x.className = "x";
+      x.textContent = "✕";
+      cell.appendChild(x);
+    } else {
+      const dot = document.createElement("div");
+      dot.className = "dot";
+      cell.appendChild(dot);
+    }
+
+    cell.addEventListener("click", ((i) => () => handleCellClick(i))(i));
+    gridContainer.appendChild(cell);
+  }
+  updateCounter();
+  refreshChips();
+}
+
+/* ================= 骤袭技能槽 ================= */
+function escapeHtml(str){
+  if (!str) return "";
+  return str.replace(/[&<>"]/g, m => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[m]));
+}
+
+function renderAssaultSlot(){
+  if (!slotDisplayDiv) return;
+  if (!currentAssaultSkill) {
+    slotDisplayDiv.className = "slot empty-txt";
+    slotDisplayDiv.textContent = "尚 未 抽 取";
+  } else {
+    slotDisplayDiv.className = "slot filled";
+    slotDisplayDiv.innerHTML = `
+      <div class="skill-head">
+        <span class="skill-name">${escapeHtml(currentAssaultSkill.name)}</span>
+      </div>
+      <div class="skill-desc">${escapeHtml(currentAssaultSkill.desc)}</div>
+    `;
+  }
+}
+
+/* ================= 进位规则 =================
+   1. 填入：内容进到「所点格子及其前方」最靠左的空位（与原先一致）
+   2. 删除：删掉任意一个已填格后，其后方所有格子整体前移一位（进位），末尾补一个空位
+*/
+function getLeftmostEmptyIndexWithinRange(clickedIdx){
+  for (let i = 0; i <= clickedIdx; i++) {
+    if (cellsData[i] === "") return i;
+  }
+  return clickedIdx;
+}
+
+/* ================= 自动排序 =================
+   牌名归牌名（按牌库顺序：杀→决斗→火攻→闪电→南蛮入侵→万箭齐发），
+   座次归座次（按一号位→十号位），同一座次的多次记录相邻排列。
+*/
+function sortRank(v){
+  const ci = CARD_ITEMS.indexOf(v);
+  if (ci >= 0) return [0, ci];
+  const si = SEAT_ITEMS.indexOf(v);
+  if (si >= 0) return [1, si];
+  return [2, 0];
+}
+
+function cmpRank(a, b){
+  const ra = sortRank(a), rb = sortRank(b);
+  return ra[0] - rb[0] || ra[1] - rb[1];
+}
+
+function sortCells(){
+  const filled = cellsData.filter(v => v !== "");
+  filled.sort(cmpRank);                       // 稳定排序，同座次保持先后
+  cellsData = filled.concat(new Array(GRID_SIZE - filled.length).fill(""));
+}
+
+/* 排序后，新记入的那一条（同组内排在最后）落在第几格 */
+function indexOfNewEntry(value){
+  let before = 0, same = 0;
+  cellsData.forEach(v => {
+    if (!v) return;
+    const r = cmpRank(v, value);
+    if (r < 0) before++;
+    else if (r === 0) same++;
+  });
+  return before + same - 1;
+}
+
+function fillWithLeftmostRule(clickedIdx, value){
+  // 牌名只能记录一次
+  if (CARD_ITEMS.includes(value) && cellsData.includes(value)) {
+    showToast(`【${value}】已记过，不能重复`);
+    return false;
+  }
+
+  const targetIdx = getLeftmostEmptyIndexWithinRange(clickedIdx);
+  let putAt = targetIdx;
+  if (cellsData[targetIdx] !== "") {
+    if (cellsData[clickedIdx] === "") putAt = clickedIdx;
+    else return false;
+  }
+
+  const filledBefore = cellsData.filter(v => v !== "").length;
+  cellsData[putAt] = value;
+  sortCells();
+
+  const newIdx = indexOfNewEntry(value);
+  const placed = labelFor(newIdx);
+  const wasReordered = newIdx !== filledBefore;   // 没排在末尾，说明插进了中间
+  renderGrid();
+
+  showToast(`已记入第 ${newIdx + 1} 位 · ${placed}${wasReordered ? "（已自动排序）" : ""}`);
+  return true;
+}
+
+function clearCell(index){
+  if (cellsData[index] === "") return null;
+  const removed = cellsData[index];
+  // 统计后方还有几张已记的牌，用于提示进位数量
+  const shifted = cellsData.slice(index + 1).filter(v => v !== "").length;
+  // 删除该格，其后所有格子整体前移一位，末尾补空位，保持 16 格
+  cellsData.splice(index, 1);
+  cellsData.push("");
+  renderGrid();
+  return { removed, shifted };
+}
+
+function handleCellClick(idx){
+  // 每次点击任意格子，都有几率换一句台词
+  maybeSwapQuote(0.5);
+  if (cellsData[idx] === "") {
+    pendingCellClickIndex = idx;
+    openModal();
+  } else {
+    const res = clearCell(idx);
+    if (res) {
+      if (res.shifted > 0) {
+        showToast(`已撤【${res.removed}】，后方 ${res.shifted} 位前移`);
+      } else {
+        showToast(`已清除第 ${idx + 1} 位`);
+      }
+    }
+  }
+}
+
+/* ================= 选项弹层 ================= */
+function buildChips(container, items){
+  container.innerHTML = "";
+  items.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.type = "button";
+    btn.dataset.value = item;
+
+    const label = document.createElement("span");
+    label.className = "chip-label";
+    label.textContent = item;
+
+    const tag = document.createElement("span");
+    tag.className = "chip-tag";
+
+    btn.appendChild(label);
+    btn.appendChild(tag);
+
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+      if (pendingCellClickIndex !== null) {
+        fillWithLeftmostRule(pendingCellClickIndex, item);
+      }
+      closeModal();
+    });
+    container.appendChild(btn);
+  });
+}
+
+/* 选项状态：牌名记过就黯淡禁用；座次显示已记次数 */
+function refreshChips(){
+  if (cardChips) {
+    [...cardChips.children].forEach(btn => {
+      const used = cellsData.includes(btn.dataset.value);
+      btn.disabled = used;
+      btn.classList.toggle("used", used);
+      btn.querySelector(".chip-tag").textContent = used ? "已记" : "";
+    });
+  }
+  if (seatChips) {
+    [...seatChips.children].forEach(btn => {
+      const n = cellsData.filter(v => v === btn.dataset.value).length;
+      btn.querySelector(".chip-tag").textContent = n > 0 ? `×${n}` : "";
+    });
+  }
+}
+
+function openModal(){ modal.classList.add("show"); }
+function closeModal(){
+  modal.classList.remove("show");
+  pendingCellClickIndex = null;
+}
+
+/* ================= 骤袭技能选择 ================= */
+function getRandomThreeDistinctSkills(){
+  const shuffled = [...SKILL_LIBRARY];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, 3);
+}
+
+function buildSkillModal(skillsArray){
+  skillsChoiceContainer.innerHTML = "";
+  skillsArray.forEach(skill => {
+    const card = document.createElement("div");
+    card.className = "skill-opt";
+    card.setAttribute("role","button");
+    card.setAttribute("aria-label", `选择技能${skill.name}`);
+
+    const nameSpan = document.createElement("div");
+    nameSpan.className = "opt-name";
+    nameSpan.textContent = skill.name;
+
+    const descSpan = document.createElement("div");
+    descSpan.className = "opt-desc";
+    descSpan.textContent = skill.desc;
+
+    card.appendChild(nameSpan);
+    card.appendChild(descSpan);
+    card.addEventListener("click", () => {
+      currentAssaultSkill = { name: skill.name, desc: skill.desc };
+      renderAssaultSlot();
+      closeSkillModal();
+      showToast(`已获得【${skill.name}】`);
+    });
+    skillsChoiceContainer.appendChild(card);
+  });
+}
+
+function openSkillModal(){
+  buildSkillModal(getRandomThreeDistinctSkills());
+  assaultSkillModal.classList.add("show");
+}
+function closeSkillModal(){ assaultSkillModal.classList.remove("show"); }
+
+/* ================= 重置 ================= */
+function resetAll(){
+  cellsData = new Array(GRID_SIZE).fill("");
+  renderGrid();
+  closeModal();
+  currentAssaultSkill = null;
+  renderAssaultSlot();
+  closeSkillModal();
+  showToast("已重置全部");
+}
+
+/* ================= 初始化 ================= */
+function init(){
+  setQuote(Math.floor(Math.random() * QUOTES.length), false);
+  buildChips(cardChips, CARD_ITEMS);
+  buildChips(seatChips, SEAT_ITEMS);
+  renderGrid();
+  renderAssaultSlot();
+
+  modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+  closeModalBtn.addEventListener("click", closeModal);
+
+  assaultSkillModal.addEventListener("click", e => { if (e.target === assaultSkillModal) closeSkillModal(); });
+  closeSkillModalBtn.addEventListener("click", closeSkillModal);
+
+  resetBtn.addEventListener("click", resetAll);
+  suddenBtn.addEventListener("click", e => { e.stopPropagation(); openSkillModal(); });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (modal.classList.contains("show")) closeModal();
+    if (assaultSkillModal.classList.contains("show")) closeSkillModal();
+  });
+}
+
+init();
+</script>
+</body>
+</html>

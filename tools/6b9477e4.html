@@ -1,0 +1,1724 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="%232b211a"/><path d="M16 6 L26 16 L16 26 L6 16 Z" fill="%23e8b64c"/></svg>' />
+    <title>裴秀 · 十六州</title>
+    <style>
+        :root {
+            --bg: #15100c;
+            --bg-glow: #241a12;
+            --panel: #2b211a;
+            --panel-2: #372a21;
+            --line: #55402f;
+            --line-soft: #3f2f25;
+            --ink: #efe0c6;
+            --ink-2: #c4a888;
+            --ink-3: #8f7761;
+            --gold: #e8b64c;
+            --gold-2: #f5d97a;
+            --green: #7fa65c;
+            --red: #d9574a;
+            --jade: #6ba8a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(1200px 700px at 50% -10%, var(--bg-glow), transparent 60%),
+                var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+            padding: 14px;
+            color: var(--ink);
+        }
+
+        .game-container {
+            background: linear-gradient(180deg, var(--panel-2), var(--panel));
+            padding: 22px 20px 24px;
+            border-radius: 26px;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75), inset 0 1px 0 #5f483a;
+            border: 1px solid var(--line);
+            max-width: 500px;
+            width: 100%;
+            position: relative;
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding: 0 4px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .title {
+            color: var(--ink);
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-shadow: 0 2px 0 #0f0b09;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+        .title::before {
+            content: '';
+            width: 8px;
+            height: 22px;
+            border-radius: 3px;
+            background: var(--gold);
+            box-shadow: 0 0 10px #e8b64c80;
+            align-self: center;
+        }
+        .title small {
+            font-size: 13px;
+            letter-spacing: 2px;
+            color: var(--gold-2);
+            margin-left: 4px;
+            font-weight: 600;
+        }
+
+        .status-badges {
+            display: flex;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--ink-2);
+            flex-wrap: wrap;
+        }
+        .status-badges span {
+            background: var(--bg-glow);
+            padding: 4px 11px;
+            border-radius: 20px;
+            border: 1px solid var(--line-soft);
+            font-size: 12px;
+            color: var(--ink-2);
+            white-space: nowrap;
+        }
+        .status-badges .highlight {
+            color: var(--gold-2);
+            border-color: var(--gold);
+            background: #3a2d18;
+        }
+
+        /* ===== 棋盘 ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            background: var(--line-soft);
+            padding: 8px;
+            border-radius: 18px;
+            box-shadow: inset 0 4px 12px #0f0b09;
+            aspect-ratio: 1 / 1;
+        }
+
+        .cell {
+            background: var(--bg-glow);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: var(--ink);
+            transition: background 0.15s, transform 0.1s;
+            box-shadow: inset 0 -2px 0 var(--line-soft);
+            position: relative;
+            aspect-ratio: 1 / 1;
+            padding: 2px;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .cell.empty {
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .cell.floor {
+            background: #47352a;
+            background-image: radial-gradient(circle at 30% 25%, #6b503e 1px, transparent 1px),
+                radial-gradient(circle at 70% 75%, #6b503e 1px, transparent 1px);
+            background-size: 30px 30px;
+            box-shadow: inset 0 -3px 0 #332519, 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .cell.start {
+            background: var(--green);
+            background-image: radial-gradient(circle at 30% 25%, #93bd72 1px, transparent 1px),
+                radial-gradient(circle at 70% 75%, #93bd72 1px, transparent 1px);
+            box-shadow: inset 0 -3px 0 #45632f, 0 0 14px #7fa65c55;
+        }
+
+        .cell.player {
+            background: radial-gradient(circle at 35% 30%, #f7d27a, #d99c38);
+            box-shadow: inset 0 -3px 0 #9e732a, 0 0 22px #f5c542aa;
+            transform: scale(1.04);
+            z-index: 2;
+        }
+
+        /* 特殊格类型色码：牌=金 血=朱 位移=青 */
+        .cell.sp-card {
+            background: #3a2f1c;
+            border: 1px solid #8a6a30;
+            box-shadow: inset 0 -3px 0 #2a2113;
+        }
+        .cell.sp-hp {
+            background: #3a2220;
+            border: 1px solid #9e443b;
+            box-shadow: inset 0 -3px 0 #2a1715;
+        }
+        .cell.sp-dir {
+            background: #22303a;
+            border: 1px solid #4a7d78;
+            box-shadow: inset 0 -3px 0 #162229;
+        }
+
+        .cell-main {
+            font-size: clamp(16px, 3.5vw, 26px);
+            line-height: 1.1;
+            text-align: center;
+            z-index: 1;
+            pointer-events: none;
+        }
+        .cell-name {
+            font-size: clamp(7px, 1.3vw, 11px);
+            color: var(--ink-2);
+            opacity: 0.95;
+            position: absolute;
+            bottom: 3px;
+            left: 4px;
+            pointer-events: none;
+            line-height: 1.1;
+            font-weight: 400;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+        .cell-sub {
+            font-size: clamp(8px, 1.5vw, 13px);
+            color: var(--gold-2);
+            position: absolute;
+            bottom: 3px;
+            right: 4px;
+            text-align: center;
+            line-height: 1.1;
+            pointer-events: none;
+            font-weight: 600;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+        }
+        .cell.sp-hp .cell-sub { color: #ff8d80; }
+        .cell.sp-dir .cell-sub { color: #9fd6d0; }
+        .cell.player .cell-main {
+            font-size: clamp(20px, 4vw, 34px);
+            color: #2d1f14;
+            text-shadow: 0 0 12px #ffe28a;
+        }
+        .cell.start .cell-main {
+            color: #f6ffd0;
+        }
+
+        .cell.triggered {
+            opacity: 0.45;
+            filter: grayscale(0.65);
+        }
+        .cell.triggered .cell-main,
+        .cell.triggered .cell-name,
+        .cell.triggered .cell-sub {
+            opacity: 0.6;
+        }
+
+        /* ===== 图例 ===== */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin: 12px 2px 0;
+            font-size: 12px;
+            color: var(--ink-2);
+        }
+        .legend .lg {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend .dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 4px;
+            display: inline-block;
+            box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.35);
+        }
+        .legend .dot.start { background: var(--green); }
+        .legend .dot.player { background: var(--gold); }
+        .legend .dot.card { background: #3a2f1c; border: 1px solid #8a6a30; }
+        .legend .dot.hp { background: #3a2220; border: 1px solid #9e443b; }
+        .legend .dot.dir { background: #22303a; border: 1px solid #4a7d78; }
+
+        /* ===== 方向键 ===== */
+        .controls {
+            margin-top: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .controls-row-center {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .controls-spacer {
+            width: 62px;
+            height: 62px;
+            flex-shrink: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .btn {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            border: 1px solid var(--line);
+            background: radial-gradient(circle at 40% 35%, #5f483a, #2a1e18);
+            box-shadow: 0 5px 0 #110d0a, 0 8px 16px rgba(0, 0, 0, 0.6);
+            color: var(--ink);
+            font-size: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.06s linear, box-shadow 0.06s linear, background 0.15s;
+            touch-action: manipulation;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #110d0a, 0 8px 16px rgba(0, 0, 0, 0.6);
+        }
+        .btn .suit {
+            font-size: 32px;
+            line-height: 1;
+        }
+
+        .suit-heart { color: #ef6a5e; }
+        .suit-diamond { color: #ef6a5e; }
+        .suit-club { color: #d8c8b4; }
+        .suit-spade { color: #d8c8b4; }
+
+        /* ===== 底栏 ===== */
+        .bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .step-display {
+            color: var(--gold-2);
+            font-size: 13px;
+            padding: 8px 14px;
+            background: #3a2d18;
+            border-radius: 20px;
+            border: 1px solid var(--gold);
+            cursor: pointer;
+            font-family: inherit;
+            max-width: 46%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .step-display:hover {
+            background: #4a3a20;
+        }
+        .step-display:focus-visible {
+            outline: 2px solid var(--gold-2);
+            outline-offset: 2px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .btn-action {
+            background: #8a5a3a;
+            border: 1px solid #6e4528;
+            color: #f6edd0;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #5a3a24, 0 4px 12px rgba(0, 0, 0, 0.4);
+            transition: transform 0.06s linear, box-shadow 0.06s linear, background 0.15s;
+            letter-spacing: 1px;
+            font-family: inherit;
+        }
+        .btn-action:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #5a3a24, 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+        .btn-action:disabled {
+            opacity: 0.4;
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #5a3a24;
+            cursor: not-allowed;
+        }
+        .btn-action.secondary {
+            background: #3a2a20;
+            border-color: #2a1c14;
+            box-shadow: 0 4px 0 #1f140e;
+        }
+        .btn-action.secondary:active {
+            box-shadow: 0 1px 0 #1f140e;
+        }
+        .btn-action.back {
+            background: #3a4a5a;
+            border-color: #2a3846;
+            box-shadow: 0 4px 0 #1a2a3a;
+        }
+        .btn-action.back:active {
+            box-shadow: 0 1px 0 #1a2a3a;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 26px 22px 22px;
+            max-width: 420px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.9);
+        }
+        .modal-title {
+            color: var(--ink);
+            font-size: 20px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 16px;
+            letter-spacing: 2px;
+        }
+        .modal-body {
+            color: var(--ink-2);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        .modal-body .skill-item {
+            background: var(--bg-glow);
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid var(--gold);
+        }
+        .modal-body .skill-item .skill-name {
+            color: var(--gold-2);
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .modal-body .skill-item .skill-desc {
+            color: #c4b09a;
+            font-size: 14px;
+            margin-top: 2px;
+        }
+        .modal-body .skill-item.bonus {
+            border-left-color: var(--gold);
+            background: #2a1f18;
+        }
+        .modal-body .skill-choice {
+            width: 100%;
+            border: 1px solid transparent;
+            border-left: 3px solid var(--gold);
+            color: inherit;
+            text-align: left;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.12s, border-color 0.12s;
+        }
+        .modal-body .skill-choice:hover { background: #332820; }
+        .modal-body .skill-choice.selected {
+            background: #3a2d1c;
+            border-left-color: var(--gold-2);
+            box-shadow: inset 0 0 0 1px var(--gold);
+        }
+        .modal-body .skill-choice:focus-visible {
+            outline: 2px solid var(--gold-2);
+            outline-offset: 2px;
+        }
+        .modal-body .draw-result {
+            text-align: center;
+            padding: 8px 0;
+        }
+        .modal-body .draw-result .count {
+            font-size: 28px;
+            color: var(--gold-2);
+            font-weight: 700;
+        }
+        .modal-body .draw-result .hint {
+            font-size: 13px;
+            color: var(--ink-3);
+            margin-top: 4px;
+        }
+        .modal-body .center-text {
+            text-align: center;
+            padding: 12px 0;
+            font-size: 18px;
+            color: var(--gold-2);
+        }
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .modal-btn {
+            background: #5a4032;
+            border: 1px solid #4a3428;
+            color: var(--ink);
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 500;
+            box-shadow: 0 3px 0 #2d1f14;
+            transition: transform 0.06s linear, box-shadow 0.06s linear;
+            min-width: 80px;
+            font-family: inherit;
+        }
+        .modal-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #2d1f14;
+        }
+        .modal-btn.primary {
+            background: #8a6a3a;
+            border-color: #6e5328;
+            box-shadow: 0 3px 0 #5a4020;
+        }
+        .modal-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            box-shadow: none;
+        }
+        .modal-btn:disabled:active {
+            transform: none;
+        }
+
+        .modal::-webkit-scrollbar { width: 4px; }
+        .modal::-webkit-scrollbar-track { background: var(--bg-glow); border-radius: 10px; }
+        .modal::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; }
+
+        @media (max-width: 440px) {
+            .game-container { padding: 16px 12px 18px; }
+            .grid { gap: 4px; padding: 6px; }
+            .btn { width: 52px; height: 52px; }
+            .btn .suit { font-size: 26px; }
+            
+            .controls-spacer { width: 52px; height: 52px; }
+            .modal { padding: 20px 16px; }
+            .cell-main { font-size: clamp(13px, 3vw, 20px); }
+            .cell-name { font-size: clamp(6px, 1.1vw, 9px); }
+            .cell-sub { font-size: clamp(7px, 1.2vw, 10px); }
+            .btn-action { font-size: 12px; padding: 6px 12px; }
+            .title { font-size: 17px; }
+            .status-badges span { font-size: 10px; padding: 3px 8px; }
+            .controls-row { gap: 8px; }
+            .controls-row-center { gap: 8px; }
+            .legend { gap: 9px; font-size: 11px; }
+        }
+        @media (max-width: 360px) {
+            .grid { gap: 3px; padding: 4px; }
+            .btn { width: 44px; height: 44px; }
+            .btn .suit { font-size: 20px; }
+            
+            .controls-spacer { width: 44px; height: 44px; }
+            .controls-row { gap: 6px; }
+            .controls-row-center { gap: 6px; }
+            .cell { border-radius: 8px; }
+            .bottom-bar { gap: 6px; }
+        }
+</style>
+</head>
+<body>
+
+<div class="game-container">
+    <div class="header">
+        <div class="title">裴秀 · 十六州 <small id="mapNameDisplay">?</small></div>
+        <div class="status-badges">
+            <span id="visitedBadge">已访 0/0</span>
+            <span id="doneBadge">已完成 0/16</span>
+        </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="legend">
+        <span class="lg"><i class="dot start"></i>起点</span>
+        <span class="lg"><i class="dot player"></i>玩家</span>
+        <span class="lg"><i class="dot card"></i>牌格</span>
+        <span class="lg"><i class="dot hp"></i>血格</span>
+        <span class="lg"><i class="dot dir"></i>位移格</span>
+    </div>
+
+    <!-- 方向键 - 菱形十字布局（左右之间有空白占位） -->
+    <div class="controls">
+        <div class="controls-row">
+            <button class="btn" id="btnUp"><span class="suit suit-heart">♥</span></button>
+        </div>
+        <div class="controls-row-center">
+            <button class="btn" id="btnLeft"><span class="suit suit-club">♣</span></button>
+            <div class="controls-spacer"></div>
+            <button class="btn" id="btnRight"><span class="suit suit-spade">♠</span></button>
+        </div>
+        <div class="controls-row">
+            <button class="btn" id="btnDown"><span class="suit suit-diamond">♦</span></button>
+        </div>
+    </div>
+
+    <div class="bottom-bar">
+        <button type="button" class="step-display" id="stepDisplay">技能</button>
+        <div class="btn-group">
+            <button class="btn-action back" id="btnBack">回合开始</button>
+            <button class="btn-action secondary" id="btnReset">↺ 悔牌</button>
+            <button class="btn-action" id="btnEnd">回合结束</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modalContent">
+        <div class="modal-title" id="modalTitle">提示</div>
+        <div class="modal-body" id="modalBody"></div>
+        <div class="modal-footer" id="modalFooter"></div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+//  JavaScript - 完整游戏逻辑
+// ============================================================
+(function() {
+    // ============================================================
+    //  16州地图数据
+    // ============================================================
+    const MAPS_DATA = [
+        // 1. 并州
+        {
+            id: 'bingzhou',
+            name: '并州',
+            bonusSkill: '并州',
+            specialNames: ['雁门', '九原', '祁县', '武乡'],
+            startRow: 4,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'special',specialType:'down',value:2,name:'雁门'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'floor'},{type:'floor'},{type:'empty'}],
+                [{type:'floor'},{type:'special',specialType:'card',value:1,name:'九原'},{type:'floor'},{type:'empty'},{type:'empty'}],
+                [{type:'special',specialType:'card',value:1,name:'祁县'},{type:'floor'},{type:'floor'},{type:'special',specialType:'card',value:1,name:'武乡'},{type:'empty'}],
+                [{type:'empty'},{type:'empty'},{type:'start'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '祁县': '可重铸一张装备视为使用一张【杀】或【过河拆桥】（每回合限一）',
+                '雁门': '从弃牌堆或牌堆中获得一张武器和进攻坐骑牌',
+                '九原': '使用【杀】可额外指定任意名目标',
+                '武乡': '从弃牌堆或牌堆中获得一张【火攻】',
+                '并州': '可视为使用一张【决斗】'
+            }
+        },
+        // 2. 冀州
+        {
+            id: 'jizhou',
+            name: '冀州',
+            bonusSkill: '冀州',
+            specialNames: ['渤海', '常山', '巨鹿', '平原'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'floor'},{type:'special',specialType:'card',value:2,name:'渤海'},{type:'empty'}],
+                [{type:'special',specialType:'card',value:1,name:'常山'},{type:'floor'},{type:'start'},{type:'floor'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'up',value:1,name:'巨鹿'},{type:'floor'},{type:'special',specialType:'hp',value:1,name:'平原'},{type:'floor'}],
+                [{type:'empty'},{type:'empty'},{type:'floor'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '常山': '从弃牌堆或牌堆中获得两张【闪】',
+                '平原': '失去最后的手牌后，摸一张牌（每回合限一）',
+                '渤海': '可弃置一张武器牌，然后摸两张牌',
+                '巨鹿': '失去黑桃2~9的牌后，摸一张牌（每回合限一）',
+                '冀州': '从弃牌堆或牌堆中获得一张【万箭齐发】'
+            }
+        },
+        // 3. 荆州
+        {
+            id: 'jingzhou',
+            name: '荆州',
+            bonusSkill: '荆州',
+            specialNames: ['南阳', '上庸', '襄阳', '江夏'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'floor'},{type:'special',specialType:'hp',value:1,name:'南阳'},{type:'empty'}],
+                [{type:'special',specialType:'card',value:2,name:'上庸'},{type:'floor'},{type:'start'},{type:'floor'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'up',value:1,name:'襄阳'},{type:'floor'},{type:'floor'},{type:'special',specialType:'card',value:1,name:'江夏'}],
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '南阳': '可重铸一张锦囊牌，与一名角色各回复1点体力',
+                '襄阳': '可移动场上一张牌',
+                '江夏': '可令一名其他角色摸两张牌，然后交给你一张牌',
+                '上庸': '可与一名其他角色各摸一张牌',
+                '荆州': '可交给一名角色任意张手牌'
+            }
+        },
+        // 4. 凉州
+        {
+            id: 'liangzhou',
+            name: '凉州',
+            bonusSkill: '凉州',
+            specialNames: ['居延', '敦煌', '玉门', '武威'],
+            startRow: 4,
+            startCol: 4,
+            grid: [
+                [{type:'floor'},{type:'floor'},{type:'special',specialType:'left',value:1,name:'居延'},{type:'empty'},{type:'empty'}],
+                [{type:'special',specialType:'card',value:3,name:'敦煌'},{type:'floor'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'up',value:2,name:'玉门'},{type:'floor'},{type:'special',specialType:'card',value:2,name:'武威'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'empty'},{type:'floor'},{type:'floor'}],
+                [{type:'empty'},{type:'floor'},{type:'empty'},{type:'empty'},{type:'start'}]
+            ],
+            skills: {
+                '玉门': '已连环的角色不能响应你的牌',
+                '武威': '使用伤害牌可以额外指定一个目标（每回合限一）',
+                '居延': '从牌堆中获得三张攻击范围各不相同的武器牌',
+                '敦煌': '【杀】被抵消后，摸一张牌',
+                '凉州': '可将一张黑色牌当【杀】使用'
+            }
+        },
+        // 5. 梁州
+        {
+            id: 'liangzhou2',
+            name: '梁州',
+            bonusSkill: '梁州',
+            specialNames: ['汉中', '巴西', '绵竹', '涪陵'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'floor'},{type:'special',specialType:'down',value:3,name:'汉中'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'special',specialType:'card',value:1,name:'巴西'},{type:'floor'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'hp',value:1,name:'绵竹'},{type:'start'},{type:'floor'},{type:'empty'}],
+                [{type:'empty'},{type:'empty'},{type:'floor'},{type:'floor'},{type:'special',specialType:'card',value:1,name:'涪陵'}],
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'floor'},{type:'empty'}]
+            ],
+            skills: {
+                '绵竹': '结束阶段，观看牌堆顶三张牌，然后可获得其中类型不同的牌各一张',
+                '涪陵': '装备牌不能被其他角色弃置',
+                '巴西': '可指定一名其他角色，其当前手牌无次数限制',
+                '汉中': '可与一名其他角色交换手牌',
+                '梁州': '成为【杀】的目标后，使用者弃置一张牌'
+            }
+        },
+        // 6. 宁州
+        {
+            id: 'ningzhou',
+            name: '宁州',
+            bonusSkill: '宁州',
+            specialNames: ['滇池', '哀牢', '句町', '南涪'],
+            startRow: 1,
+            startCol: 0,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'start'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'special',specialType:'hp',value:1,name:'滇池'},{type:'empty'},{type:'empty'}],
+                [{type:'special',specialType:'card',value:3,name:'哀牢'},{type:'floor'},{type:'floor'},{type:'special',specialType:'left',value:2,name:'句町'},{type:'floor'}],
+                [{type:'empty'},{type:'special',specialType:'hp',value:1,name:'南涪'},{type:'floor'},{type:'floor'},{type:'empty'}]
+            ],
+            skills: {
+                '南涪': '可失去1点体力，视为使用一张【杀】',
+                '句町': '可失去1点体力，然后摸三张牌',
+                '哀牢': '可令一名角色选择：其弃置两张牌，或失去1点体力',
+                '滇池': '一名角色受到火焰伤害后，可令其失去1点体力（每回合限一）',
+                '宁州': '你使用的【杀】不能被抵消，且造成的伤害均视为体力流失'
+            }
+        },
+        // 7. 秦州
+        {
+            id: 'qinzhou',
+            name: '秦州',
+            bonusSkill: '秦州',
+            specialNames: ['陇西', '天水', '武都', '阴平'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'floor'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'floor'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'right',value:1,name:'陇西'},{type:'start'},{type:'special',specialType:'card',value:1,name:'天水'},{type:'floor'}],
+                [{type:'empty'},{type:'empty'},{type:'floor'},{type:'floor'},{type:'special',specialType:'hp',value:1,name:'武都'}],
+                [{type:'empty'},{type:'special',specialType:'card',value:1,name:'阴平'},{type:'floor'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '武都': '使用牌无次数限制',
+                '陇西': '从弃牌堆或牌堆中获得一张防御坐骑牌',
+                '阴平': '其他角色计算与你的距离+1',
+                '天水': '可弃置一名角色一张手牌，若不为【杀】，你摸两张牌',
+                '秦州': '可选择一名其他角色，其使用的下一张牌对你无效'
+            }
+        },
+        // 8. 青州
+        {
+            id: 'qingzhou',
+            name: '青州',
+            bonusSkill: '青州',
+            specialNames: ['乐安', '东莱', '临淄', '北海'],
+            startRow: 3,
+            startCol: 1,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'floor'},{type:'empty'}],
+                [{type:'special',specialType:'card',value:2,name:'乐安'},{type:'floor'},{type:'empty'},{type:'special',specialType:'card',value:2,name:'东莱'},{type:'floor'}],
+                [{type:'floor'},{type:'special',specialType:'card',value:1,name:'临淄'},{type:'floor'},{type:'floor'},{type:'empty'}],
+                [{type:'empty'},{type:'start'},{type:'special',specialType:'up',value:1,name:'北海'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'empty'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '乐安': '从弃牌堆或牌堆中获得一张属性【杀】和一张【铁索连环】',
+                '东莱': '可令一名角色使用的下一张牌无次数和距离限制',
+                '临淄': '获得弃牌堆中三张随机梅花牌',
+                '北海': '你将手牌摸至体力上限',
+                '青州': '可弃置所有手牌，然后摸等量的牌'
+            }
+        },
+        // 9. 司州
+        {
+            id: 'sizhou',
+            name: '司州',
+            bonusSkill: '司州',
+            specialNames: ['闻喜', '邯郸', '弘农', '温县'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'down',value:1,name:'闻喜'},{type:'empty'},{type:'floor'},{type:'special',specialType:'card',value:2,name:'邯郸'}],
+                [{type:'empty'},{type:'floor'},{type:'start'},{type:'floor'},{type:'empty'}],
+                [{type:'floor'},{type:'special',specialType:'card',value:1,name:'弘农'},{type:'floor'},{type:'empty'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'special',specialType:'left',value:1,name:'温县'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '邯郸': '使用一张非伤害普通锦囊牌后，令一名角色获得此牌（每回合限一）',
+                '温县': '加1点体力上限并回复1点体力：摸牌阶段多摸两张牌，手牌上限-1',
+                '闻喜': '每回合首次使用一个花色的牌后，你摸一张牌',
+                '弘农': '可重铸任意张装备牌并回复1点体力',
+                '司州': '可获得一名角色一张手牌'
+            }
+        },
+        // 10. 徐州
+        {
+            id: 'xuzhou',
+            name: '徐州',
+            bonusSkill: '徐州',
+            specialNames: ['琅琊', '彭城', '东海', '广陵'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'floor'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'empty'},{type:'special',specialType:'card',value:1,name:'琅琊'},{type:'empty'},{type:'empty'}],
+                [{type:'special',specialType:'card',value:2,name:'彭城'},{type:'floor'},{type:'start'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'floor'},{type:'special',specialType:'hp',value:1,name:'东海'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'special',specialType:'right',value:1,name:'广陵'},{type:'floor'},{type:'floor'}]
+            ],
+            skills: {
+                '广陵': '可将两张牌当一张【五谷丰登】使用',
+                '彭城': '可令一名其他角色交给你一张牌，然后其回复1点体力',
+                '东海': '令一名角色下个摸牌阶段多摸一张牌',
+                '琅琊': '观看牌堆顶的五张牌，然后以任意顺序置于牌堆顶或底',
+                '徐州': '可指定一名其他角色，其于其回合外使用牌后摸一张牌'
+            }
+        },
+        // 11. 兖州
+        {
+            id: 'yanzhou',
+            name: '兖州',
+            bonusSkill: '兖州',
+            specialNames: ['泰山', '鄄城', '陈留', '任城'],
+            startRow: 3,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'special',specialType:'down',value:3,name:'泰山'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'card',value:2,name:'鄄城'},{type:'floor'},{type:'floor'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'start'},{type:'floor'},{type:'empty'}],
+                [{type:'special',specialType:'right',value:1,name:'陈留'},{type:'floor'},{type:'special',specialType:'hp',value:1,name:'任城'},{type:'floor'},{type:'empty'}]
+            ],
+            skills: {
+                '任城': '你每有一张【杀】，手牌上限+1',
+                '泰山': '获得一名角色一张手牌；出牌阶段结束时回1点体力；摸牌阶段若未受伤，多摸两张牌',
+                '陈留': '你跳过弃牌阶段',
+                '鄄城': '你判定，若为黑色，获得判定牌并重复此流程',
+                '兖州': '你回复体力后，摸一张牌（每回合限一）'
+            }
+        },
+        // 12. 扬州
+        {
+            id: 'yangzhou',
+            name: '扬州',
+            bonusSkill: '扬州',
+            specialNames: ['寿春', '合肥', '庐江', '居巢'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'hp',value:1,name:'寿春'},{type:'floor'},{type:'empty'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'start'},{type:'floor'},{type:'empty'}],
+                [{type:'floor'},{type:'special',specialType:'card',value:4,name:'合肥'},{type:'floor'},{type:'special',specialType:'left',value:1,name:'居巢'},{type:'empty'}],
+                [{type:'special',specialType:'up',value:1,name:'庐江'},{type:'floor'},{type:'empty'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '合肥': '可弃置至多两张牌，然后摸等量的牌',
+                '寿春': '可令一名角色加1点体力上限',
+                '庐江': '可拼点，赢的角色摸两张牌',
+                '居巢': '可弃置你与一名角色各一张牌',
+                '扬州': '可令一名其他角色回复1点体力'
+            }
+        },
+        // 13. 益州
+        {
+            id: 'yizhou',
+            name: '益州',
+            bonusSkill: '益州',
+            specialNames: ['成都', '临邛', '朱提', '牂牁'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'floor'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'down',value:2,name:'成都'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'start'},{type:'empty'},{type:'empty'}],
+                [{type:'special',specialType:'hp',value:2,name:'临邛'},{type:'floor'},{type:'floor'},{type:'special',specialType:'card',value:1,name:'牂牁'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'card',value:1,name:'朱提'},{type:'floor'},{type:'floor'},{type:'empty'}]
+            ],
+            skills: {
+                '牂牁': '受到伤害后，你可以弃置你与伤害来源各一张牌',
+                '临邛': '可令任意名角色同时弃置一张牌',
+                '朱提': '你受到属性伤害改为回复等量体力（每回合限一）',
+                '成都': '你对自己使用牌后，摸一张牌（每回合限一）',
+                '益州': '你不能成为延时锦囊牌的目标'
+            }
+        },
+        // 14. 雍州
+        {
+            id: 'yongzhou',
+            name: '雍州',
+            bonusSkill: '雍州',
+            specialNames: ['安定', '扶风', '冯翊', '京兆'],
+            startRow: 3,
+            startCol: 2,
+            grid: [
+                [{type:'floor'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'floor'},{type:'special',specialType:'hp',value:1,name:'安定'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'empty'},{type:'floor'},{type:'special',specialType:'card',value:2,name:'冯翊'}],
+                [{type:'empty'},{type:'special',specialType:'card',value:1,name:'扶风'},{type:'start'},{type:'floor'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'floor'},{type:'special',specialType:'left',value:2,name:'京兆'},{type:'empty'}]
+            ],
+            skills: {
+                '京兆': '有角色本回合对你使用过【杀】/伤害锦囊牌，伤害锦囊牌/【杀】对你无效',
+                '冯翊': '你可以回复1点体力',
+                '扶风': '展示手牌，从弃牌堆或牌堆中获得一张你手牌中未拥有类型的牌',
+                '安定': '防止你因传导受到的属性伤害',
+                '雍州': '可以摸两张牌，然后将手牌弃至手牌上限'
+            }
+        },
+        // 15. 幽州
+        {
+            id: 'youzhou',
+            name: '幽州',
+            bonusSkill: '幽州',
+            specialNames: ['玄菟', '北平', '范阳', '带方'],
+            startRow: 4,
+            startCol: 0,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'special',specialType:'card',value:1,name:'玄菟'},{type:'empty'}],
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'floor'},{type:'empty'}],
+                [{type:'empty'},{type:'special',specialType:'card',value:1,name:'北平'},{type:'floor'},{type:'floor'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'empty'},{type:'floor'},{type:'floor'}],
+                [{type:'start'},{type:'special',specialType:'card',value:1,name:'范阳'},{type:'empty'},{type:'empty'},{type:'special',specialType:'card',value:2,name:'带方'}]
+            ],
+            skills: {
+                '范阳': '可对攻击范围内的一名角色造成1点伤害',
+                '北平': '从弃牌堆或牌堆中获得两张【杀】',
+                '玄菟': '有角色进入濒死状态时，你获得使其进入此濒死的牌（每回合限一）',
+                '带方': '你的属性【杀】不能被响应',
+                '幽州': '加1点体力上限'
+            }
+        },
+        // 16. 豫州
+        {
+            id: 'yuzhou',
+            name: '豫州',
+            bonusSkill: '豫州',
+            specialNames: ['许昌', '沛县', '谯县', '汝南'],
+            startRow: 2,
+            startCol: 2,
+            grid: [
+                [{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'},{type:'empty'}],
+                [{type:'special',specialType:'right',value:1,name:'许昌'},{type:'floor'},{type:'special',specialType:'card',value:1,name:'沛县'},{type:'floor'},{type:'empty'}],
+                [{type:'floor'},{type:'floor'},{type:'start'},{type:'special',specialType:'card',value:2,name:'谯县'},{type:'floor'}],
+                [{type:'empty'},{type:'special',specialType:'up',value:3,name:'汝南'},{type:'floor'},{type:'empty'},{type:'empty'}],
+                [{type:'empty'},{type:'floor'},{type:'empty'},{type:'empty'},{type:'empty'}]
+            ],
+            skills: {
+                '许昌': '可令一名其他角色攻击范围增加至与你相同',
+                '沛县': '你的普通锦囊牌不能被响应',
+                '谯县': '你受到伤害后，可摸一张牌',
+                '汝南': '可令一名角色摸等同于你手牌上限的牌',
+                '豫州': '可进入连环状态，令一名体力值小于你的角色回复1点体力'
+            }
+        }
+    ];
+
+    // ============================================================
+    //  全局状态
+    // ============================================================
+    let allMaps = [];
+    let availableMapIds = [];
+    let availableMapIdsAtMapStart = [];
+    let currentMap = null;
+
+    let playerRow = 0;
+    let playerCol = 0;
+    let steps = 0;
+    let triggeredNames = new Set();
+    let isProcessing = false;
+    let isMapCompleted = false;
+
+    let journeySkills = new Set();
+    let journeySkillsAtMapStart = new Set();
+    let journeyBonusAdded = false;
+    let completedMapIds = new Set();
+    let completedMapIdsAtMapStart = new Set();
+    let lastSelectedSkill = null;
+
+    const gridEl = document.getElementById('grid');
+    const stepDisplay = document.getElementById('stepDisplay');
+    const visitedBadge = document.getElementById('visitedBadge');
+    const doneBadge = document.getElementById('doneBadge');
+    const mapNameDisplay = document.getElementById('mapNameDisplay');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalFooter = document.getElementById('modalFooter');
+
+    // ============================================================
+    //  工具
+    // ============================================================
+    function deepCopy(arr) {
+        return arr.map(row => row.map(cell => ({ ...cell })));
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function getCell(grid, row, col) {
+        if (row < 0 || row > 4 || col < 0 || col > 4) return null;
+        return grid[row][col];
+    }
+
+    function isWalkable(grid, row, col) {
+        if (row < 0 || row > 4 || col < 0 || col > 4) return false;
+        const cell = grid[row][col];
+        return cell.type === 'floor' || cell.type === 'start' || cell.type === 'special';
+    }
+
+    function getAllSkills() {
+        const all = {};
+        allMaps.forEach(m => {
+            if (m.skills) {
+                Object.assign(all, m.skills);
+            }
+        });
+        return all;
+    }
+
+    // ============================================================
+    //  核心行走逻辑
+    // ============================================================
+    function tryMove(dRow, dCol) {
+        if (isProcessing || isMapCompleted) return;
+        if (!currentMap) return;
+
+        const grid = currentMap.grid;
+
+        const firstRow = playerRow + dRow;
+        const firstCol = playerCol + dCol;
+        if (!isWalkable(grid, firstRow, firstCol)) return;
+
+        isProcessing = true;
+
+        // 阶段1：计算完整路径
+        let path = [];
+        let currentR = playerRow;
+        let currentC = playerCol;
+
+        while (true) {
+            const nextR = currentR + dRow;
+            const nextC = currentC + dCol;
+            if (!isWalkable(grid, nextR, nextC)) break;
+            currentR = nextR;
+            currentC = nextC;
+            path.push({ row: currentR, col: currentC });
+        }
+
+        if (path.length === 0) {
+            isProcessing = false;
+            return;
+        }
+
+        const endR = currentR;
+        const endC = currentC;
+
+        // 阶段2：收集路径上的特殊格
+        let specialsOnPath = [];
+        for (let p of path) {
+            const cell = getCell(grid, p.row, p.col);
+            if (cell && cell.type === 'special' && !triggeredNames.has(cell.name)) {
+                specialsOnPath.push({
+                    row: p.row,
+                    col: p.col,
+                    cell: cell
+                });
+            }
+        }
+
+        // 阶段3：移动到终点
+        playerRow = endR;
+        playerCol = endC;
+        steps += path.length;
+        render();
+        updateBadges();
+
+        // 阶段4：依次触发特殊格
+        if (specialsOnPath.length === 0) {
+            isProcessing = false;
+            checkMapCompletion();
+            return;
+        }
+
+        processSpecialQueue(specialsOnPath, 0);
+    }
+
+    // ============================================================
+    //  逐个触发特殊格队列
+    // ============================================================
+    function processSpecialQueue(specials, index) {
+        if (!currentMap) {
+            isProcessing = false;
+            return;
+        }
+
+        if (index >= specials.length) {
+            isProcessing = false;
+            render();
+            updateBadges();
+            checkMapCompletion();
+            return;
+        }
+
+        const item = specials[index];
+        const cell = item.cell;
+
+        if (triggeredNames.has(cell.name)) {
+            processSpecialQueue(specials, index + 1);
+            return;
+        }
+
+        triggerSpecial(cell, specials, index);
+    }
+
+    // ============================================================
+    //  触发单个特殊格
+    // ============================================================
+    function triggerSpecial(cell, specials, index) {
+        const name = cell.name;
+        const type = cell.specialType;
+        const value = cell.value;
+
+        triggeredNames.add(name);
+        journeySkills.add(name);
+        updateBadges();
+
+        switch (type) {
+            case 'up':
+            case 'down':
+            case 'left':
+            case 'right': {
+                let dRow = 0, dCol = 0;
+                if (type === 'up') dRow = -value;
+                else if (type === 'down') dRow = value;
+                else if (type === 'left') dCol = -value;
+                else if (type === 'right') dCol = value;
+
+                const targetRow = playerRow + dRow;
+                const targetCol = playerCol + dCol;
+
+                if (isWalkable(currentMap.grid, targetRow, targetCol)) {
+                    playerRow = targetRow;
+                    playerCol = targetCol;
+                    steps++;
+                    render();
+                    updateBadges();
+                }
+
+                if (checkMapCompletion()) {
+                    isProcessing = false;
+                    return;
+                }
+
+                processSpecialQueue(specials, index + 1);
+                break;
+            }
+            case 'card':
+            case 'hp': {
+                const msg = type === 'card' ? `摸 ${value} 张牌` : `回 ${value} 点血`;
+                showModal(
+                    `⚡ ${name}`,
+                    `<div style="text-align:center;font-size:22px;padding:12px 0;">${msg}</div>`,
+                    [
+                        { text: '确认', class: 'primary', action: () => {
+                            closeModal();
+                            render();
+                            updateBadges();
+                            if (checkMapCompletion()) {
+                                isProcessing = false;
+                                return;
+                            }
+                            processSpecialQueue(specials, index + 1);
+                        }}
+                    ]
+                );
+                break;
+            }
+            default: {
+                processSpecialQueue(specials, index + 1);
+                break;
+            }
+        }
+    }
+
+    // ============================================================
+    //  检查地图完成
+    // ============================================================
+    function checkMapCompletion() {
+        if (!currentMap) return false;
+        if (isMapCompleted) return true;
+
+        const allNames = currentMap.specialNames;
+        const allVisited = allNames.every(name => triggeredNames.has(name));
+
+        if (allVisited) {
+            isMapCompleted = true;
+            if (!journeyBonusAdded) {
+                journeySkills.add(currentMap.bonusSkill);
+                journeyBonusAdded = true;
+            }
+            completedMapIds.add(currentMap.id);
+            const idx = availableMapIds.indexOf(currentMap.id);
+            if (idx !== -1) {
+                availableMapIds.splice(idx, 1);
+            }
+            updateBadges();
+
+            showModal(
+                `${currentMap.name} 完成！`,
+                `<div style="text-align:center;padding:12px 0;">
+                    <p style="font-size:20px;color:#f5d97a;">将手牌补充至四花色</p>
+                    <p style="color:#8a7a6a;font-size:14px;margin-top:8px;">州专属技能已加入本次旅程</p>
+                    <p style="color:#8a7a6a;font-size:13px;">剩余地图：${availableMapIds.length} 个</p>
+                </div>`,
+                [
+                    { text: '继续', class: 'primary', action: () => {
+                        closeModal();
+                        isProcessing = false;
+                        if (availableMapIds.length > 0) {
+                            pickRandomMap();
+                        } else {
+                            showModal(
+                                '全部完成！',
+                                '<div class="center-text">你已经走完了所有州！<br>太强了！</div>',
+                                [{ text: '太棒了', class: 'primary', action: closeModal }]
+                            );
+                        }
+                    }}
+                ]
+            );
+            return true;
+        }
+        return false;
+    }
+
+    // ============================================================
+    //  加载 / 随机地图
+    // ============================================================
+    function loadMap(mapData) {
+        currentMap = {
+            id: mapData.id,
+            name: mapData.name,
+            bonusSkill: mapData.bonusSkill,
+            specialNames: [...mapData.specialNames],
+            grid: deepCopy(mapData.grid),
+            startRow: mapData.startRow,
+            startCol: mapData.startCol,
+            skills: { ...mapData.skills }
+        };
+        playerRow = currentMap.startRow;
+        playerCol = currentMap.startCol;
+        steps = 0;
+        triggeredNames = new Set();
+        journeySkillsAtMapStart = new Set(journeySkills);
+        availableMapIdsAtMapStart = [...availableMapIds];
+        completedMapIdsAtMapStart = new Set(completedMapIds);
+        isMapCompleted = false;
+        isProcessing = false;
+        journeyBonusAdded = false;
+        render();
+        updateBadges();
+        mapNameDisplay.textContent = currentMap.name;
+    }
+
+    function pickRandomMap() {
+        if (availableMapIds.length === 0) {
+            showModal(
+                '全部完成！',
+                '<div class="center-text">你已经走完了所有州！<br>太强了！</div>',
+                [{ text: '太棒了', class: 'primary', action: closeModal }]
+            );
+            return false;
+        }
+
+        const idx = Math.floor(Math.random() * availableMapIds.length);
+        const mapId = availableMapIds[idx];
+        const mapData = allMaps.find(m => m.id === mapId);
+        if (!mapData) {
+            availableMapIds.splice(idx, 1);
+            return pickRandomMap();
+        }
+        loadMap(mapData);
+        return true;
+    }
+
+    // ============================================================
+    //  结束
+    // ============================================================
+    function handleEnd() {
+        if (isProcessing) return;
+        if (!currentMap) return;
+
+        const pool = Array.from(journeySkills);
+        if (pool.length === 0) {
+            showModal(
+                '本次旅程无技能',
+                '<p style="text-align:center;color:#8a7a6a;padding:12px 0;">这次旅程还没有走过任何特殊格子</p>',
+                [
+                    { text: '继续', class: 'primary', action: () => {
+                        closeModal();
+                        if (availableMapIds.length > 0) {
+                            pickRandomMap();
+                        } else {
+                            showModal(
+                                '全部完成！',
+                                '<div class="center-text">你已经走完了所有州！<br>太强了！</div>',
+                                [{ text: '太棒了', class: 'primary', action: closeModal }]
+                            );
+                        }
+                    }}
+                ]
+            );
+            return;
+        }
+
+        const allSkills = getAllSkills();
+        const shuffled = shuffleArray([...pool]);
+        const drawn = shuffled.slice(0, 3);
+
+        let html = `<div class="draw-result">
+            <div class="count">${drawn.length}</div>
+            <div class="hint">从本次旅程的 ${pool.length} 个技能中抽取</div>
+        </div>`;
+
+        drawn.forEach((name, index) => {
+            const desc = allSkills[name] || '未知技能';
+            const isBonus = allMaps.some(m => m.bonusSkill === name);
+            html += `
+                <button type="button" class="skill-item skill-choice ${isBonus ? 'bonus' : ''}" data-skill-index="${index}" aria-pressed="false">
+                    <div class="skill-name">${name} ${isBonus ? '州专属' : ''}</div>
+                    <div class="skill-desc">${desc}</div>
+                </button>
+            `;
+        });
+
+        let selectedSkill = null;
+        showModal(
+            '抽取结果',
+            html,
+            [
+                { text: '收下并继续', class: 'primary', action: () => {
+                    if (!selectedSkill) return;
+                    lastSelectedSkill = selectedSkill;
+                    stepDisplay.textContent = lastSelectedSkill.name;
+                    closeModal();
+                    journeySkills = new Set();
+                    journeyBonusAdded = false;
+                    if (availableMapIds.length > 0) {
+                        pickRandomMap();
+                    } else {
+                        showModal(
+                            '全部完成！',
+                            '<div class="center-text">你已经走完了所有州！<br>太强了！</div>',
+                            [{ text: '太棒了', class: 'primary', action: closeModal }]
+                        );
+                    }
+                }}
+            ]
+        );
+        const confirmButton = modalFooter.querySelector('.primary');
+        confirmButton.disabled = true;
+        modalBody.querySelectorAll('.skill-choice').forEach((choice) => {
+            choice.addEventListener('click', () => {
+                const index = Number(choice.dataset.skillIndex);
+                const name = drawn[index];
+                if (name === undefined) return;
+                const desc = allSkills[name] || '未知技能';
+                const isBonus = allMaps.some(m => m.bonusSkill === name);
+                selectedSkill = { name, desc, isBonus };
+                modalBody.querySelectorAll('.skill-choice').forEach((item) => {
+                    const isSelected = item === choice;
+                    item.classList.toggle('selected', isSelected);
+                    item.setAttribute('aria-pressed', String(isSelected));
+                });
+                confirmButton.disabled = false;
+            });
+        });
+    }
+
+    // ============================================================
+    //  渲染
+    // ============================================================
+    function render() {
+        if (!currentMap) {
+            gridEl.innerHTML = '<div style="grid-column:1/6;display:flex;justify-content:center;align-items:center;color:#8a7a6a;">请开始游戏</div>';
+            return;
+        }
+
+        gridEl.innerHTML = '';
+        const grid = currentMap.grid;
+
+        for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+
+                const data = grid[r][c];
+                const isPlayer = (r === playerRow && c === playerCol);
+
+                if (data.type === 'empty') {
+                    cell.classList.add('empty');
+                } else {
+                    cell.classList.add('floor');
+
+                    if (data.type === 'start') {
+                        cell.classList.add('start');
+                        if (!isPlayer) {
+                            const main = document.createElement('span');
+                            main.className = 'cell-main';
+                            main.textContent = '起';
+                            cell.appendChild(main);
+                        }
+                    }
+
+                    if (data.type === 'special') {
+                        const isTriggered = triggeredNames.has(data.name);
+                        if (isTriggered) {
+                            cell.classList.add('triggered');
+                        }
+                        const st = data.specialType;
+                        if (st === 'card') cell.classList.add('sp-card');
+                        else if (st === 'hp') cell.classList.add('sp-hp');
+                        else cell.classList.add('sp-dir');
+                        const main = document.createElement('span');
+                        main.className = 'cell-main';
+                        if (st === 'up') main.textContent = '上';
+                        else if (st === 'down') main.textContent = '下';
+                        else if (st === 'left') main.textContent = '左';
+                        else if (st === 'right') main.textContent = '右';
+                        else if (st === 'card') main.textContent = '牌';
+                        else if (st === 'hp') main.textContent = '血';
+                        cell.appendChild(main);
+
+                        const sub = document.createElement('span');
+                        sub.className = 'cell-sub';
+                        if (st === 'card') sub.textContent = `摸${data.value}`;
+                        else if (st === 'hp') sub.textContent = `回${data.value}`;
+                        else sub.textContent = `${data.value}格`;
+                        cell.appendChild(sub);
+
+                        const nameEl = document.createElement('span');
+                        nameEl.className = 'cell-name';
+                        nameEl.textContent = data.name;
+                        cell.appendChild(nameEl);
+                    }
+
+                    if (isPlayer) {
+                        cell.classList.remove('floor', 'start', 'triggered');
+                        cell.classList.add('player');
+                        cell.innerHTML = '';
+                        const main = document.createElement('span');
+                        main.className = 'cell-main';
+                        main.textContent = '★';
+                        cell.appendChild(main);
+                    }
+
+                    if (isMapCompleted && data.type === 'special') {
+                        cell.classList.add('triggered');
+                    }
+                }
+
+                gridEl.appendChild(cell);
+            }
+        }
+
+        mapNameDisplay.textContent = currentMap.name || '?';
+        updateBadges();
+    }
+
+    function updateBadges() {
+        const total = currentMap ? currentMap.specialNames.length : 0;
+        const visited = triggeredNames.size;
+        const doneCount = completedMapIds.size;
+        const totalMaps = allMaps.length;
+        const journeyCount = journeySkills.size;
+
+        visitedBadge.textContent = `已访 ${visited}/${total} | 技能 ${journeyCount}`;
+        visitedBadge.className = (visited === total && total > 0) ? 'highlight' : '';
+        doneBadge.textContent = `已完成 ${doneCount}/${totalMaps}`;
+    }
+
+    // ============================================================
+    //  对话框
+    // ============================================================
+    function showModal(title, bodyHTML, buttons) {
+        modalTitle.textContent = title;
+        modalBody.innerHTML = bodyHTML;
+        modalFooter.innerHTML = '';
+        buttons.forEach((btn) => {
+            const el = document.createElement('button');
+            el.className = `modal-btn ${btn.class || ''}`;
+            el.textContent = btn.text;
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (btn.action) btn.action();
+            });
+            modalFooter.appendChild(el);
+        });
+        modalOverlay.classList.add('active');
+    }
+
+    function closeModal() {
+        modalOverlay.classList.remove('active');
+    }
+
+    modalOverlay.addEventListener('click', (e) => {
+        if (e.target === modalOverlay) {
+            const hasPrimary = modalFooter.querySelector('.primary');
+            if (!hasPrimary) closeModal();
+        }
+    });
+
+    // ============================================================
+    //  重置
+    // ============================================================
+    function resetCurrentMap() {
+        if (!currentMap) return;
+        if (isProcessing) return;
+        playerRow = currentMap.startRow;
+        playerCol = currentMap.startCol;
+        steps = 0;
+        triggeredNames = new Set();
+        journeySkills = new Set(journeySkillsAtMapStart);
+        availableMapIds = [...availableMapIdsAtMapStart];
+        completedMapIds = new Set(completedMapIdsAtMapStart);
+        journeyBonusAdded = false;
+        isMapCompleted = false;
+        render();
+        updateBadges();
+    }
+
+    function goBackToStart() {
+        if (isProcessing) return;
+        closeModal();
+        journeySkills = new Set();
+        journeyBonusAdded = false;
+        completedMapIds = new Set();
+        availableMapIds = allMaps.map(m => m.id);
+        currentMap = null;
+        playerRow = 0;
+        playerCol = 0;
+        steps = 0;
+        triggeredNames = new Set();
+        isMapCompleted = false;
+        isProcessing = false;
+
+        gridEl.innerHTML = '<div style="grid-column:1/6;display:flex;justify-content:center;align-items:center;color:#8a7a6a;">请开始游戏</div>';
+        mapNameDisplay.textContent = '?';
+        updateBadges();
+
+        showModal(
+            ' 裴秀 · 十六州',
+            `<div style="text-align:center;padding:8px 0;">
+                <p style="color:#d4c0a8;">探索十六州</p>
+                <p style="color:#8a7a6a;font-size:14px;margin-top:6px;">共 ${allMaps.length} 张地图</p>
+            </div>`,
+            [
+                { text: '开始', class: 'primary', action: () => {
+                    closeModal();
+                    pickRandomMap();
+                }}
+            ]
+        );
+    }
+
+    // ============================================================
+    //  初始化
+    // ============================================================
+    function init() {
+        allMaps = MAPS_DATA.map(m => ({
+            id: m.id,
+            name: m.name,
+            bonusSkill: m.bonusSkill,
+            specialNames: [...m.specialNames],
+            grid: deepCopy(m.grid),
+            startRow: m.startRow,
+            startCol: m.startCol,
+            skills: { ...m.skills }
+        }));
+        availableMapIds = allMaps.map(m => m.id);
+
+        document.getElementById('btnUp').addEventListener('click', () => tryMove(-1, 0));
+        document.getElementById('btnDown').addEventListener('click', () => tryMove(1, 0));
+        document.getElementById('btnLeft').addEventListener('click', () => tryMove(0, -1));
+        document.getElementById('btnRight').addEventListener('click', () => tryMove(0, 1));
+        document.getElementById('btnEnd').addEventListener('click', handleEnd);
+        document.getElementById('btnReset').addEventListener('click', resetCurrentMap);
+        document.getElementById('btnBack').addEventListener('click', goBackToStart);
+        stepDisplay.addEventListener('click', () => {
+            if (!lastSelectedSkill) {
+                showModal(
+                    '尚未选择技能',
+                    '<p style="text-align:center;color:#8a7a6a;padding:12px 0;">结束一段旅程并收下技能后，可在这里查看技能详情。</p>',
+                    [{ text: '知道了', class: 'primary', action: closeModal }]
+                );
+                return;
+            }
+
+            showModal(
+                '上次选择的技能',
+                `<div class="skill-item ${lastSelectedSkill.isBonus ? 'bonus' : ''}">
+                    <div class="skill-name">${lastSelectedSkill.name} ${lastSelectedSkill.isBonus ? '州专属' : ''}</div>
+                    <div class="skill-desc">${lastSelectedSkill.desc}</div>
+                </div>`,
+                [{ text: '关闭', class: 'primary', action: closeModal }]
+            );
+        });
+
+        document.addEventListener('keydown', (e) => {
+            const key = e.key;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'W', 'A', 'a', 's', 'S', 'd', 'D'].includes(key)) {
+                e.preventDefault();
+            }
+            switch (key) {
+                case 'ArrowUp': case 'w': case 'W': tryMove(-1, 0); break;
+                case 'ArrowDown': case 's': case 'S': tryMove(1, 0); break;
+                case 'ArrowLeft': case 'a': case 'A': tryMove(0, -1); break;
+                case 'ArrowRight': case 'd': case 'D': tryMove(0, 1); break;
+                case 'Enter': if (modalOverlay.classList.contains('active')) {
+                    const primary = modalFooter.querySelector('.primary');
+                    if (primary) primary.click();
+                }; break;
+                case 'Escape': closeModal(); break;
+            }
+        });
+
+        gridEl.innerHTML = '<div style="grid-column:1/6;display:flex;justify-content:center;align-items:center;color:#8a7a6a;">请开始游戏</div>';
+        mapNameDisplay.textContent = '?';
+        stepDisplay.textContent = '技能';
+        updateBadges();
+
+        showModal(
+            ' 裴秀 · 十六州',
+            `<div style="text-align:center;padding:8px 0;">
+                <p style="color:#d4c0a8;">探索十六州</p>
+                <p style="color:#8a7a6a;font-size:14px;margin-top:6px;">共 ${allMaps.length} 张地图</p>
+            </div>`,
+            [
+                { text: '开始', class: 'primary', action: () => {
+                    closeModal();
+                    pickRandomMap();
+                }}
+            ]
+        );
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
+</body>
+</html>

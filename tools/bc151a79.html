@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>魔张飞</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
+body{background:#1a1a1d;color:#f0f0f0;padding:10px;max-width:900px;margin:0 auto}
+.title{text-align:center;font-size:28px;color:#c41e3a;margin-bottom:15px}
+.container{display:flex;flex-direction:column;gap:15px}
+
+.damage-section{background:#2c2c34;padding:15px;border-radius:8px}
+.section-title{font-size:18px;margin-bottom:12px;color:#ffcc00;text-align:center}
+.damage-wrap{display:flex;justify-content:center;gap:25px}
+.damage-item{text-align:center}
+.damage-label{font-size:15px;margin-bottom:6px;color:#61dafb}
+.damage-num{font-size:24px;font-weight:bold;color:#fff;margin-bottom:8px}
+.btn-group{display:flex;gap:8px}
+.btn{padding:6px 14px;font-size:15px;border:none;border-radius:6px;cursor:pointer;font-weight:bold}
+.btn-add{background:#28a745;color:#fff}
+.btn-sub{background:#dc3545;color:#fff}
+
+.jades-section{background:#2c2c34;padding:15px;border-radius:8px}
+.roles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.role-card{background:#383842;padding:10px;border-radius:6px;text-align:center}
+.role-name{font-size:15px;margin-bottom:8px;color:#ff6b6b}
+.jade-row{display:flex;justify-content:center;gap:6px}
+
+.jade{
+  width:32px;height:32px;border-radius:50%;cursor:pointer;
+  border:2px solid #222;transition:0.2s;
+}
+.jade-red{background:#e63946}
+.jade-yellow{background:#ffd700}
+.jade-green{background:#2ecc71}
+
+/* 选中直接变黑，边框不变 */
+.jade.active{
+  background:#000 !important;
+}
+</style>
+</head>
+<body>
+
+<h1 class="title">魔张飞</h1>
+<div class="container">
+
+<div class="damage-section">
+  <h2 class="section-title">【杀】【决斗】合计伤害</h2>
+  <div class="damage-wrap">
+    <div class="damage-item">
+      <div class="damage-label">造成伤害</div>
+      <div class="damage-num" id="damage-cause">0</div>
+      <div class="btn-group">
+        <button class="btn btn-add" onclick="change('cause', 1)">+1</button>
+        <button class="btn btn-sub" onclick="change('cause', -1)">-1</button>
+      </div>
+    </div>
+    <div class="damage-item">
+      <div class="damage-label">受到伤害</div>
+      <div class="damage-num" id="damage-take">0</div>
+      <div class="btn-group">
+        <button class="btn btn-add" onclick="change('take', 1)">+1</button>
+        <button class="btn btn-sub" onclick="change('take', -1)">-1</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="jades-section">
+  <h2 class="section-title">灼魂</h2>
+  <div class="roles-grid" id="roles-box"></div>
+</div>
+
+<div class="rule-desc" style="background:#2c2c34;padding:10px;border-radius:8px;text-align:center;font-size:14px;line-height:1.5;color:#ccc;">
+  X＞2/3，勾玉颜色为绿；<br>
+  1/3＜X≤2/3，勾玉颜色为黄；<br>
+  X≤1/3，勾玉颜色为红（X为体力值/体力上限）。
+</div>
+
+</div>
+
+<script>
+function change(type, delta) {
+  const el = document.getElementById('damage-' + type);
+  let val = parseInt(el.textContent) + delta;
+  if (val < 0) val = 0;
+  el.textContent = val;
+}
+
+const box = document.getElementById('roles-box');
+for (let i = 1; i <= 10; i++) {
+  const card = document.createElement('div');
+  card.className = 'role-card';
+  card.innerHTML = `
+    <div class="role-name">角色${i}</div>
+    <div class="jade-row">
+      <div class="jade jade-red" onclick="toggle(this)"></div>
+      <div class="jade jade-yellow" onclick="toggle(this)"></div>
+      <div class="jade jade-green" onclick="toggle(this)"></div>
+    </div>
+  `;
+  box.appendChild(card);
+}
+
+function toggle(el) {
+  el.classList.toggle('active');
+}
+</script>
+</body>
+</html>

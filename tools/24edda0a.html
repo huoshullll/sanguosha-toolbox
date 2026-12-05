@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驭衡 · 神孙权技能抽取工具</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%232f4438'/%3E%3Ctext x='16' y='22' font-size='17' text-anchor='middle' fill='%23f1e6cb' font-family='serif'%3E驭%3C/text%3E%3C/svg%3E">
+    <style>
+        :root {
+            --bg-1: #0f1a16;
+            --bg-2: #1b2c25;
+            --glow: #2c4a3e;
+            --paper: #f1e6cb;
+            --paper-2: #e0cf9f;
+            --paper-3: #cfb884;
+            --line: #a98c55;
+            --line-soft: rgba(143, 112, 58, 0.35);
+            --ink: #22301f;
+            --ink-soft: #5f5539;
+            --moss: #35533f;
+            --moss-2: #2b4636;
+            --moss-deep: #18261c;
+            --gold: #cfa55c;
+            --gold-deep: #8a5a1e;
+            --rust: #8c4630;
+            --rust-deep: #5d2b1e;
+            --empty: #8a7d5c;
+            --radius: 24px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            font-family: system-ui, 'Segoe UI', 'Noto Sans SC', 'PingFang SC', sans-serif;
+            background:
+                radial-gradient(1100px 620px at 12% -10%, var(--glow), transparent 60%),
+                radial-gradient(900px 520px at 112% 112%, #22342c, transparent 55%),
+                linear-gradient(160deg, var(--bg-1), var(--bg-2));
+            color: var(--ink);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 28px 16px;
+        }
+
+        /* ---------- 主卡片 ---------- */
+        .container {
+            width: 100%;
+            max-width: 1080px;
+            margin: 0 auto;
+            background: linear-gradient(165deg, var(--paper), var(--paper-2));
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: 0 26px 54px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 230, 0.7);
+            padding: 34px 30px 28px;
+            position: relative;
+        }
+        .container::before {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border: 1px solid var(--line-soft);
+            border-radius: calc(var(--radius) - 9px);
+            pointer-events: none;
+        }
+
+        /* ---------- 标题 ---------- */
+        header { text-align: center; margin-bottom: 24px; }
+        h1 {
+            font-family: 'STKaiti', 'KaiTi', 'Songti SC', 'SimSun', serif;
+            font-weight: 700;
+            font-size: 2.6rem;
+            letter-spacing: 12px;
+            color: var(--moss-deep);
+            text-shadow: 1px 1px 0 #f6edd4;
+        }
+        .title-rule {
+            width: 130px;
+            height: 2px;
+            margin: 16px auto 0;
+            background: linear-gradient(90deg, transparent, var(--line), transparent);
+        }
+
+        /* ---------- 状态行 ---------- */
+        .status-bar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--ink-soft);
+        }
+        .status-hint { text-align: center; }
+        .status-hint { letter-spacing: 0.5px; }
+
+        /* ---------- 抽牌按钮 ---------- */
+        .button-panel {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+        .draw-btn {
+            appearance: none;
+            background: linear-gradient(180deg, #3d5d49, var(--moss-2));
+            border: 2px solid var(--line);
+            border-bottom: 5px solid var(--moss-deep);
+            border-radius: 18px;
+            color: #f6ecd2;
+            cursor: pointer;
+            padding: 18px 8px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.09s, box-shadow 0.09s, filter 0.15s, opacity 0.15s;
+            box-shadow: 0 6px 0 var(--moss-deep), 0 10px 16px rgba(0, 0, 0, 0.35);
+            user-select: none;
+        }
+        .draw-btn .num {
+            font-family: 'STKaiti', 'KaiTi', serif;
+            font-size: 2.25rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .draw-btn:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 var(--moss-deep), 0 12px 18px rgba(0, 0, 0, 0.38);
+        }
+        .draw-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--moss-deep), 0 4px 8px rgba(0, 0, 0, 0.35);
+        }
+        .draw-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .draw-btn.disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+        .draw-btn.disabled:hover { transform: none; }
+
+        /* ---------- 技能槽 ---------- */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+        .slot-wrapper {
+            display: flex;
+            align-items: stretch;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 12px rgba(60, 40, 10, 0.28);
+        }
+
+        /* 左侧锁格 */
+        .lock-cell {
+            width: 48px;
+            flex-shrink: 0;
+            background: var(--moss);
+            border: 2px solid var(--line);
+            border-right: none;
+            border-radius: 18px 0 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #efe6c6;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.15s, filter 0.15s, box-shadow 0.15s;
+        }
+        .lock-cell .lk-main {
+            font-family: 'STKaiti', 'KaiTi', serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            text-shadow: 1px 1px 0 var(--moss-deep);
+        }
+        /* 空槽：无可锁定技能，淡化且不可点 */
+        .lock-cell.empty {
+            background: #2a3830;
+            color: #8fa289;
+            cursor: not-allowed;
+        }
+        .lock-cell.empty .lk-main { text-shadow: none; }
+        .lock-cell.empty:hover { filter: none; }
+        /* 锁定态：赭红高亮 + 内阴影 + 暖白字 */
+        .lock-cell.locked {
+            background: linear-gradient(180deg, #a5563a, var(--rust-deep));
+            border-color: #d8a07a;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4), inset 2px 0 0 rgba(255, 220, 180, 0.25);
+        }
+        .lock-cell.locked .lk-main { color: #ffe6c8; text-shadow: 1px 1px 0 #4a2116; }
+        .lock-cell:hover { filter: brightness(1.1); }
+        .lock-cell:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+        /* 主技能卡 */
+        .skill-box {
+            flex: 1;
+            min-width: 0;
+            background: #fdf7e7;
+            border: 2px solid var(--line);
+            border-left: none;
+            border-radius: 0 18px 18px 0;
+            padding: 15px 13px;
+            min-height: 156px;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: var(--ink);
+            overflow-y: auto;
+            cursor: pointer;
+            transition: background 0.12s, box-shadow 0.15s;
+            word-break: break-word;
+        }
+        .skill-box:hover {
+            background: #fffaf0;
+            box-shadow: inset 0 0 0 1px rgba(207, 184, 132, 0.5);
+        }
+        .skill-box:active { background: #ecdfc2; }
+        .skill-box:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+        .skill-box strong {
+            display: block;
+            font-family: 'STKaiti', 'KaiTi', serif;
+            font-size: 1.12rem;
+            line-height: 1.2;
+            font-weight: 700;
+            letter-spacing: 1px;
+            color: var(--gold-deep);
+            border-left: 3px solid var(--gold);
+            padding-left: 9px;
+            border-bottom: 1px dashed var(--line);
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+        }
+        .slot-wrapper.locked-slot .skill-box {
+            border-left: 3px solid var(--rust);
+            background: #f8edda;
+        }
+        .empty-skill {
+            color: var(--empty);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 100%;
+            min-height: 120px;
+            opacity: 0.75;
+        }
+        .empty-skill .dash { font-size: 1.1rem; letter-spacing: 4px; }
+        .empty-skill .tip { font-size: 0.74rem; letter-spacing: 1px; }
+
+        /* 新卡入场 */
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .skill-box.fresh { animation: cardIn 0.28s ease-out; }
+
+        /* ---------- 重置 ---------- */
+        .reset-area {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 14px;
+        }
+        .reset-note { font-size: 0.8rem; color: var(--ink-soft); }
+        .reset-btn {
+            appearance: none;
+            background: linear-gradient(180deg, #92825c, #6f613f);
+            border: 1px solid var(--line);
+            border-bottom: 5px solid #3f3726;
+            color: #f3efdb;
+            font-size: 1.15rem;
+            letter-spacing: 6px;
+            font-weight: 700;
+            padding: 12px 34px;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #2f2a1d, 0 6px 10px rgba(0, 0, 0, 0.35);
+            transition: transform 0.09s, box-shadow 0.09s, filter 0.15s;
+        }
+        .reset-btn:hover { filter: brightness(1.1); }
+        .reset-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 #2f2a1d, 0 4px 8px rgba(0, 0, 0, 0.35);
+        }
+        .reset-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+        /* ---------- 响应式 ---------- */
+        @media (max-width: 900px) {
+            .slots-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 560px) {
+            body { padding: 12px; }
+            .container { padding: 20px 14px 22px; border-radius: 20px; }
+            .container::before { inset: 8px; border-radius: 14px; }
+
+            header { margin-bottom: 16px; }
+            h1 { font-size: 1.85rem; letter-spacing: 6px; }
+            .title-rule { margin-top: 12px; }
+
+            .status-bar {
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                margin-bottom: 16px;
+            }
+            .status-hint { font-size: 0.78rem; line-height: 1.5; }
+
+            .button-panel { gap: 8px; margin-bottom: 18px; }
+            .draw-btn { padding: 14px 4px 12px; border-radius: 14px; }
+            .draw-btn .num { font-size: 1.6rem; }
+
+            .slots-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+            .lock-cell { width: 44px; }
+            .lock-cell .lk-main { font-size: 1.45rem; }
+            .skill-box { min-height: 124px; padding: 13px 11px; font-size: 0.86rem; }
+            .skill-box strong { font-size: 1.06rem; padding-left: 8px; }
+
+            .reset-area { justify-content: center; flex-wrap: wrap; gap: 10px; }
+            .reset-note { width: 100%; text-align: center; }
+            .reset-btn { width: 100%; padding: 13px 24px; letter-spacing: 6px; }
+        }
+        @media (max-width: 380px) {
+            .container { padding: 18px 12px; }
+            h1 { font-size: 1.65rem; letter-spacing: 4px; }
+            .draw-btn .num { font-size: 1.45rem; }
+            .lock-cell { width: 40px; }
+            .lock-cell .lk-main { font-size: 1.3rem; }
+            .skill-box { font-size: 0.84rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .skill-box.fresh { animation: none; }
+            .draw-btn, .reset-btn, .lock-cell { transition: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>驭衡</h1>
+        <div class="title-rule"></div>
+    </header>
+
+    <div class="status-bar">
+        <div class="status-hint">点击移除，点击「解 」可固定技能</div>
+    </div>
+
+    <!-- 四个抽牌按键 1~4 -->
+    <div class="button-panel" id="buttonPanel">
+        <button type="button" class="draw-btn" data-draw="1"><span class="num">1</span></button>
+        <button type="button" class="draw-btn" data-draw="2"><span class="num">2</span></button>
+        <button type="button" class="draw-btn" data-draw="3"><span class="num">3</span></button>
+        <button type="button" class="draw-btn" data-draw="4"><span class="num">4</span></button>
+    </div>
+
+    <!-- 四个技能槽 -->
+    <div class="slots-grid" id="slotsGrid"></div>
+
+    <div class="reset-area">
+        <span class="reset-note">清空全部技能与锁定状态</span>
+        <button type="button" class="reset-btn" id="resetBtn">重 置</button>
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- 技能库 ----------
+        const SKILL_LIBRARY = [
+            { name: "涉猎", desc: "摸牌阶段，你可以改为亮出牌堆顶的五张牌获得其中每种花色的牌各一张。每轮限一次，结束阶段，若你本回合使用过四种花色的牌，你执行一个额外的摸牌或出牌阶段。" },
+            { name: "慎行", desc: "出牌阶段，你可以弃置X张牌，摸一张牌（X为本阶段此技能发动次数，至多为2）。" },
+            { name: "缔盟", desc: "出牌阶段限一次，你可以令两名其他角色交换手牌（这两名角色手牌数差须小于等于你的牌数）。若如此做，此阶段结束时，你弃置X张牌（X为这两名角色手牌数差）。" },
+            { name: "弘德", desc: "当你一次性得到或失去至少两张牌后，你可以令一名本回合未以此法选择过的其他角色摸等量的牌。" },
+            { name: "弘援", desc: "每阶段限一次，当你一次获得至少两张牌后，你可以交给至多两名其他角色各一张牌。" },
+            { name: "独断", desc: "每阶段限跳过一次，回合开始时，你可以摸一张牌，跳过一个主要阶段，然后交换其余两个阶段的顺序。" },
+            { name: "英略", desc: "出牌阶段各限一次，你可以令一名角色：1.失去1点体力，下个摸牌阶段摸牌数+2；2.摸两张牌，下个弃牌阶段手牌上限-2。" },
+            { name: "威仪", desc: "每名角色限一次，当一名角色受到伤害后，若其体力值：大于等于你，你可以令其失去1点体力；小于等于你，你可以令其回复1点体力。" },
+            { name: "澜疆", desc: "结束阶段，你可以令所有手牌数大于等于你的角色依次选择是否令你摸一张牌。选择完成后，你可以对手牌数等于你的其中一名角色造成1点伤害，然后令手牌数小于你的其中一名角色摸一张牌。" },
+            { name: "制衡", desc: "出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。若你以此法弃置了所有手牌，则你多摸一张牌。" },
+            { name: "自固", desc: "出牌阶段限一次，你可以弃置一张牌并获得场上一张装备牌。若你未因此获得其他角色的牌，你摸一张牌。" },
+            { name: "镇御", desc: "你可以横置一名角色，视为使用任意基本牌。然后，此技能失效直到本轮结束或你于手牌中使用同名牌后。" },
+            { name: "安恤", desc: "出牌阶段限一次，你可以选择两名手牌数不同的其他角色，令其中手牌少的角色获得手牌多的角色一张手牌并展示之，若此牌不为♠，你摸一张牌；若这两名角色手牌数相等，你回复1点体力。" },
+            { name: "怀柔", desc: "出牌阶段，你可以重铸装备牌，若为本回合首次，你可视为使用一张普通锦囊牌。" },
+            { name: "逆涡", desc: "出牌阶段开始时，你可以选择一名其他角色，然后你与其依次展示等量的手牌，直到本回合结束，你与其均无法使用或打出这些牌。" },
+            { name: "决意", desc: "出牌阶段开始时，你可以重铸至多两张牌，所有角色本回合不能弃置与重铸牌花色相同的牌，直到有角色进入濒死状态。" },
+            { name: "荡魔", desc: "当你使用牌结算结束后，若此牌目标与你使用的上一张牌目标不完全相同，你可以对两张牌的重合目标各造成1点伤害。" },
+            { name: "定州", desc: "出牌阶段限一次，你可以交给一名场上有牌的角色X张牌（X为其场上的牌数），然后你获得其场上的所有牌。" },
+            { name: "鼎业", desc: "结束阶段，你回复X点体力（X为此回合受到过伤害的其他角色数）。" },
+            { name: "抚驭", desc: "每回合限一次，当你造成或受到伤害后，你可以交给一名角色一张牌，获得其X张牌（X为你已损失体力值）。若你与其获得牌类型均相同，你回复1点体力或令其摸一张牌。" },
+            { name: "浮江", desc: "每回合限一次，当一名角色受到伤害后，你可以令其上家和下家依次可以对其使用一张【杀】。" },
+            { name: "举策", desc: "你于回合内首次使用基本牌或普通锦囊牌指定目标时，你可以多选择一个目标。若如此做，该角色下回合使用的第一张基本牌或普通锦囊牌额外指定你为目标。" },
+            { name: "待劳", desc: "出牌阶段，若你没有可以使用的手牌，你可以展示所有手牌并摸两张牌，然后结束回合。" },
+            { name: "黩武", desc: "出牌阶段，你可以弃置X张牌，对你攻击范围内一名角色造成1点伤害（X为其体力值）。若其因此进入濒死状态且未死亡，则结算后你失去1点体力，且本回合此技能失效。" }
+        ];
+
+        // ---------- 全局状态 ----------
+        // 锁定跟随技能本身（skill.locked），清除压缩进位时随技能一起移动
+        let slotsData = [null, null, null, null];
+
+        const slotsGrid = document.getElementById('slotsGrid');
+        const drawButtons = Array.prototype.slice.call(document.querySelectorAll('.draw-btn'));
+        const lockElements = [];
+        const boxElements = [];
+
+        // ---------- 辅助函数：获取当前框中已存在的技能名集合 ----------
+        function getExistingSkillNames() {
+            const names = new Set();
+            for (let skill of slotsData) {
+                if (skill) names.add(skill.name);
+            }
+            return names;
+        }
+
+        // ---------- 抽取逻辑：排除已存在的技能 ----------
+        function drawRandomSkills(count) {
+            if (count <= 0) return [];
+
+            const existingNames = getExistingSkillNames();
+            const availableSkills = SKILL_LIBRARY.filter(skill => !existingNames.has(skill.name));
+
+            if (availableSkills.length === 0) return [];
+
+            const drawNum = Math.min(count, availableSkills.length);
+            const drawn = [];
+            const tempAvailable = [...availableSkills];
+            for (let i = 0; i < drawNum; i++) {
+                const randomIndex = Math.floor(Math.random() * tempAvailable.length);
+                drawn.push(tempAvailable[randomIndex]);
+                tempAvailable.splice(randomIndex, 1);
+            }
+            return drawn;
+        }
+
+        // ---------- 渲染界面 ----------
+        function buildSlots() {
+            slotsGrid.innerHTML = '';
+            for (let i = 0; i < 4; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'slot-wrapper';
+                wrapper.dataset.index = i;
+
+                const lockDiv = document.createElement('div');
+                lockDiv.className = 'lock-cell';
+                lockDiv.setAttribute('role', 'button');
+                lockDiv.dataset.index = i;
+
+                const boxDiv = document.createElement('div');
+                boxDiv.className = 'skill-box';
+                boxDiv.tabIndex = 0;
+                boxDiv.dataset.index = i;
+                updateBoxContent(i, boxDiv);
+
+                wrapper.appendChild(lockDiv);
+                wrapper.appendChild(boxDiv);
+                slotsGrid.appendChild(wrapper);
+
+                lockElements[i] = lockDiv;
+                boxElements[i] = boxDiv;
+                renderLock(i);
+            }
+        }
+
+        function updateBoxContent(index, boxElement, isFresh) {
+            const skill = slotsData[index];
+            if (!boxElement) boxElement = boxElements[index];
+            if (!boxElement) return;
+
+            if (skill) {
+                boxElement.innerHTML = `<strong>${skill.name}</strong>${skill.desc}`;
+                boxElement.classList.toggle('fresh', !!isFresh);
+            } else {
+                boxElement.innerHTML = `<div class="empty-skill"><span class="dash">—— 空置 ——</span><span class="tip">等待抽取</span></div>`;
+                boxElement.classList.remove('fresh');
+            }
+        }
+
+        function refreshAllBoxes() {
+            for (let i = 0; i < 4; i++) {
+                if (boxElements[i]) updateBoxContent(i, boxElements[i]);
+            }
+        }
+
+        // 单个槽位的锁状态：跟随该槽当前技能的 locked 标记
+        function renderLock(index) {
+            const lockDiv = lockElements[index];
+            if (!lockDiv) return;
+            const skill = slotsData[index];
+            const locked = !!skill && !!skill.locked;
+            const empty = !skill;
+
+            lockDiv.classList.toggle('locked', locked);
+            lockDiv.classList.toggle('empty', empty);
+            lockDiv.tabIndex = empty ? -1 : 0;
+            lockDiv.setAttribute('aria-disabled', empty ? 'true' : 'false');
+            lockDiv.setAttribute('aria-label', locked ? '解锁该技能' : '锁定该技能');
+            lockDiv.innerHTML = `<span class="lk-main">${locked ? '锁' : '解'}</span>`;
+
+            const wrapper = lockDiv.parentNode;
+            if (wrapper) wrapper.classList.toggle('locked-slot', locked);
+        }
+
+        function refreshAllLocks() {
+            for (let i = 0; i < 4; i++) renderLock(i);
+        }
+
+        function refreshStatus() {
+            const emptyCount = slotsData.filter(s => s === null).length;
+            drawButtons.forEach(btn => {
+                const value = parseInt(btn.getAttribute('data-draw'), 10);
+                btn.classList.toggle('disabled', emptyCount === 0 || value > emptyCount);
+            });
+        }
+
+        // 填入空置框
+        function fillEmptySlotsWithSkills(skills) {
+            if (!skills || skills.length === 0) return;
+
+            let skillIdx = 0;
+            for (let i = 0; i < 4 && skillIdx < skills.length; i++) {
+                if (slotsData[i] === null) {
+                    slotsData[i] = {
+                        name: skills[skillIdx].name,
+                        desc: skills[skillIdx].desc,
+                        locked: false
+                    };
+                    updateBoxContent(i, boxElements[i], true);
+                    renderLock(i);
+                    skillIdx++;
+                }
+            }
+            refreshStatus();
+        }
+
+        // 清空框
+        function clearSlot(index) {
+            if (index < 0 || index > 3) return;
+            const skill = slotsData[index];
+            if (!skill) return;
+            if (skill.locked) return;
+
+            slotsData[index] = null;
+            compactSlotsFrom(index);
+            refreshAllBoxes();
+            refreshAllLocks();
+            refreshStatus();
+        }
+
+        function compactSlotsFrom(startIndex) {
+            const remaining = [];
+            for (let i = startIndex; i < 4; i++) {
+                if (slotsData[i] !== null) remaining.push(slotsData[i]);
+            }
+            let idx = 0;
+            for (let i = startIndex; i < 4; i++) {
+                slotsData[i] = idx < remaining.length ? remaining[idx++] : null;
+            }
+        }
+
+        function resetAll() {
+            slotsData = [null, null, null, null];
+            refreshAllBoxes();
+            refreshAllLocks();
+            refreshStatus();
+        }
+
+        // ---------- 事件绑定 ----------
+        function bindEvents() {
+            drawButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const drawValue = parseInt(btn.getAttribute('data-draw'), 10);
+                    if (isNaN(drawValue)) return;
+
+                    const emptyCount = slotsData.filter(s => s === null).length;
+                    if (emptyCount === 0) return;
+
+                    const toDraw = Math.min(drawValue, emptyCount);
+                    if (toDraw <= 0) return;
+
+                    const newSkills = drawRandomSkills(toDraw);
+                    fillEmptySlotsWithSkills(newSkills);
+                });
+            });
+
+            slotsGrid.addEventListener('click', (e) => {
+                if (e.target.classList.contains('lock-cell') || e.target.closest('.lock-cell')) {
+                    const lockCell = e.target.closest('.lock-cell');
+                    const index = lockCell.dataset.index;
+                    if (index !== undefined) {
+                        const idx = parseInt(index, 10);
+                        const skill = slotsData[idx];
+                        if (skill) {
+                            skill.locked = !skill.locked;
+                            refreshAllLocks();
+                        }
+                    }
+                    return;
+                }
+
+                const box = e.target.closest('.skill-box');
+                if (box) {
+                    const index = box.dataset.index;
+                    if (index !== undefined) clearSlot(parseInt(index, 10));
+                }
+            });
+
+            // 键盘可达：锁格与技能卡响应 Enter / Space
+            slotsGrid.addEventListener('keydown', (e) => {
+                if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+                const lockCell = e.target.closest && e.target.closest('.lock-cell');
+                if (lockCell) {
+                    e.preventDefault();
+                    const idx = parseInt(lockCell.dataset.index, 10);
+                    const skill = slotsData[idx];
+                    if (skill) {
+                        skill.locked = !skill.locked;
+                        refreshAllLocks();
+                    }
+                    return;
+                }
+                const box = e.target.closest && e.target.closest('.skill-box');
+                if (box) {
+                    e.preventDefault();
+                    clearSlot(parseInt(box.dataset.index, 10));
+                }
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', resetAll);
+        }
+
+        // ---------- 启动 ----------
+        function init() {
+            buildSlots();
+            bindEvents();
+            resetAll();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>

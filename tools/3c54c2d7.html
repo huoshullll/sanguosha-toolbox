@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>谋诸葛亮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", sans-serif;
+        }
+        body {
+            background-color: #1a1d24;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        h1 {
+            font-size: 36px;
+            margin-bottom: 40px;
+            color: #e6c86e;
+            letter-spacing: 3px;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            max-width: 320px;
+            width: 100%;
+        }
+        .switch-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 22px;
+        }
+        /* 开关容器 */
+        .toggle {
+            position: relative;
+            display: inline-block;
+            width: 70px;
+            height: 36px;
+        }
+        .toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        /* 开关轨道 */
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #444953;
+            transition: .3s;
+            border-radius: 36px;
+        }
+        /* 开关小圆钮 */
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 28px;
+            width: 28px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2c7040;
+        }
+        input:checked + .slider:before {
+            transform: translateX(34px);
+        }
+    </style>
+</head>
+<body>
+    <h1>谋诸葛亮</h1>
+    <div class="container">
+        <div class="switch-item">
+            <span>基本</span>
+            <label class="toggle">
+                <input type="checkbox" data-key="base">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="switch-item">
+            <span>装备</span>
+            <label class="toggle">
+                <input type="checkbox" data-key="equip">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="switch-item">
+            <span>锦囊</span>
+            <label class="toggle">
+                <input type="checkbox" data-key="tip">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="switch-item">
+            <span>♥️</span>
+            <label class="toggle">
+                <input type="checkbox" data-key="heart">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="switch-item">
+            <span>♦️</span>
+            <label class="toggle">
+                <input type="checkbox" data-key="diamond">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="switch-item">
+            <span>♠️</span>
+            <label class="toggle">
+                <input type="checkbox" data-key="spade">
+                <span class="slider"></span>
+            </label>
+        </div>
+        <div class="switch-item">
+            <span>♣️</span>
+            <label class="toggle">
+                <input type="checkbox" data-key="club">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <script>
+        const inputs = document.querySelectorAll('input[type="checkbox"]');
+
+        // 读取本地存储
+        function loadState() {
+            const saveData = JSON.parse(localStorage.getItem('mouzhugeliang') || '{}');
+            inputs.forEach(checkbox => {
+                const key = checkbox.dataset.key;
+                checkbox.checked = !!saveData[key];
+            })
+        }
+
+        // 保存状态
+        function saveState() {
+            const data = {};
+            inputs.forEach(checkbox => {
+                data[checkbox.dataset.key] = checkbox.checked;
+            })
+            localStorage.setItem('mouzhugeliang', JSON.stringify(data));
+        }
+
+        // 监听切换
+        inputs.forEach(checkbox => {
+            checkbox.addEventListener('change', saveState);
+        })
+
+        loadState();
+    </script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->

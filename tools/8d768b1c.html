@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>神魔孙权辅助工具</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #f5f3f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .tool-container {
+      max-width: 760px;
+      width: 100%;
+      background: #fffcf9;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+      padding: 28px 24px 32px;
+      border: 1px solid #e4dbd2;
+    }
+    h2 {
+      margin: 0 0 20px 0;
+      font-weight: 450;
+      font-size: 26px;
+      letter-spacing: 2px;
+      color: #3e2e23;
+      text-align: center;
+      border-bottom: 1px solid #d9cdc0;
+      padding-bottom: 16px;
+    }
+    .button-group {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      background: #e8ddd2;
+      padding: 12px 28px;
+      border-radius: 60px;
+      font-size: 18px;
+      font-weight: 520;
+      color: #2b1f17;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+      transition: all 0.15s;
+      border: 1px solid #cdbcab;
+      letter-spacing: 1px;
+    }
+    .btn-shen {
+      background: #d9c7b1;
+      border-color: #b7a088;
+      color: #231b14;
+    }
+    .btn-mo {
+      background: #cbb9aa;
+      border-color: #a28b7a;
+      color: #1e1611;
+    }
+    .btn-reset {
+      background: #cfc3b7;
+      border-color: #b2a392;
+      color: #2c241d;
+    }
+    .btn:hover {
+      filter: brightness(0.96);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      transform: translateY(-1px);
+    }
+    .btn:active {
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+    .slots-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slot-row {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+    }
+    .lock-cell {
+      width: 52px;
+      min-width: 52px;
+      background: #ece3da;
+      border: 1px solid #cdbcab;
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #4e3f33;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
+    }
+    .lock-cell.locked {
+      background: #b9a898;
+      color: #f9f3ec;
+      border-color: #9b8877;
+      font-weight: 600;
+    }
+    .skill-box {
+      flex: 1;
+      min-height: 62px;
+      background: #fefcf9;
+      border: 1px solid #cdbcab;
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      padding: 8px 14px;
+      font-size: 15px;
+      line-height: 1.45;
+      color: #2b1f17;
+      display: flex;
+      align-items: center;
+      word-break: break-word;
+      cursor: pointer;
+      transition: background 0.15s;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.02);
+      white-space: pre-wrap;
+      overflow: hidden;
+    }
+    .skill-box.empty {
+      color: #8f7e6e;
+      font-style: italic;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .skill-box:hover {
+      background: #f5ede5;
+    }
+    /* 让描述文字紧凑一点 */
+    .skill-content {
+      max-height: 100%;
+      overflow-y: auto;
+      scrollbar-width: none; /* firefox */
+    }
+    .skill-content::-webkit-scrollbar {
+      display: none;
+    }
+    /* 重置按钮等 */
+    .footnote {
+      margin-top: 18px;
+      text-align: right;
+      color: #8b7a6b;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+<div class="tool-container">
+  <h2> 神魔孙权</h2>
+  
+  <div class="button-group">
+    <button class="btn btn-shen" id="shenBtn">神·释锋</button>
+    <button class="btn btn-mo" id="moBtn">魔·破御</button>
+    <button class="btn btn-reset" id="resetBtn">重置</button>
+  </div>
+
+  <div id="slotsContainer" class="slots-wrapper"></div>
+  <div class="footnote">点击锁格切换「解/锁」· 点击技能框清空 (锁定后不可清空)</div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- 原始库数据 (文本块) ----------
+    const SHEN_RAW = `〖制衡〗
+出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。若你以此法弃置了所有手牌，则你多摸一张牌。
+〖安国〗
+出牌阶段限一次，你可以选择一名其他角色，若其手牌数/体力值/装备区内的牌数为全场最少，其摸一张牌/回复1点体力/移动场上一张装备牌。若该角色有未执行的分支且你满足条件，你执行之。
+〖澜疆〗
+结束阶段，你可以令所有手牌数不小于你的角色依次选择是否令你摸一张牌。选择完成后，你可以对手牌数等于你的其中一名角色造成1点伤害，然后令手牌数小于你的其中一名角色摸一张牌。
+〖观微〗
+每回合限一次，一名角色的出牌阶段结束后，若其本回合使用过至少两张牌且这些牌花色均相同，你可以弃置一张牌，令其摸两张牌并执行一个额外的出牌阶段。
+〖慎行〗
+出牌阶段，你可以弃置两张牌，摸一张牌。
+〖秉壹〗
+每阶段限一次，当你的牌被弃置后，你可以展示所有手牌。若颜色均相同，你可以与至多X名其他角色各摸一张牌（X为你的手牌数）。
+〖诱敌〗
+结束阶段，你可以令一名其他角色弃置你的一张手牌，若此牌不为：【杀】，你获得其一张牌；黑色牌，你摸一张牌。
+〖缔盟〗
+出牌阶段限一次，你可以令两名其他角色交换手牌（这两名角色手牌数差须小于等于你的牌数）。若如此做，此阶段结束时，你弃置X张牌（X为这两名角色手牌数差）。
+〖下书〗
+出牌阶段开始时，你可以将所有手牌交给一名其他角色，然后该角色亮出任意数量的手牌，你选择一项：1.获得其亮出的手牌；2.获得其未亮出的手牌。
+〖安恤〗
+出牌阶段限一次，你可以选择两名手牌数不相等的其他角色，令手牌数小的一方获得另一方的一张手牌并展示之，然后若此牌不为♠，你摸一张牌。
+〖弘援〗
+每阶段限一次，当你一次获得至少两张牌后，你可以交给至多两名其他角色各一张牌。
+〖弼政〗
+摸牌阶段结束时，你可以令一名其他角色摸两张牌，然后你与其之中手牌数大于体力上限的角色弃置两张牌。
+〖调度〗
+出牌阶段开始时，你可以获得距离1以内的一名角色装备区里的一张牌，将此牌交给另一名角色，然后该角色可以使用此牌。若其使用，则你摸一张牌，否则其摸一张牌。
+〖兴学〗
+结束阶段，你可以令X名角色依次摸一张牌并将一张牌置于牌堆顶（X为你的体力上限）。
+〖诫训〗
+结束阶段，你可以令一名其他角色摸等同于场上♦牌数的牌，然后其弃置X张牌（X为此前此技能发动过的次数）。
+〖英魂〗
+准备阶段，你可以选择一名其他角色并选择一项：1.令其摸X张牌，然后弃置一张牌；2.令其摸一张牌，然后弃置X张牌。（X为你已损失的体力值）
+〖涉猎〗
+摸牌阶段，你可以改为亮出牌堆顶的五张牌，然后获得其中每种花色的牌各一张。
+〖决堰〗
+出牌阶段限一次，你可以废除你装备区里的一种装备栏，然后执行对应的一项：武器栏，你于此回合内可以多使用三张【杀】；防具栏，摸三张牌，本回合手牌上限+3；坐骑栏，本回合你使用牌无距离限制；宝物栏，本回合获得“<b>集智</b>”。
+〖结姻〗
+出牌阶段限一次，你可以选择一名男性角色并弃置一张手牌或将一张装备牌置入其装备区。然后你与其体力值较高的角色摸一张牌，体力值较低的角色回复1点体力。
+〖问卦〗
+出牌阶段限一次，你可以将一张牌置于牌堆顶或牌堆底，然后你从另一端摸一张牌；其他角色的出牌阶段限一次，其可以交给你一张牌，然后你可以将此牌置于牌堆顶或牌堆底，你与其从另一端摸一张牌。
+〖博图〗
+每轮限X次，回合结束时，若本回合四种花色的牌均置入过弃牌堆，你可以执行一个额外的回合（X为场上角色数且至多为3）。`;
+
+    const MO_RAW = `〖白虹〗
+伤害基数+1
+〖青冥〗
+多指定一个目标
+〖辟邪〗
+无视防具
+〖紫电〗
+不能被响应
+〖百里〗
+额外结算一次
+〖流星〗
+无次数限制`;
+
+    // ---------- 解析函数：将原始文本按〖...〗切割成技能对象数组 ----------
+    function parseSkillLibrary(rawText) {
+      const skills = [];
+      // 匹配 〖...〗 以及紧随其后的描述（直到下一个〖或结尾）
+      const regex = /〖([^〗]+)〗\s*([\s\S]*?)(?=〖|$)/g;
+      let match;
+      while ((match = regex.exec(rawText)) !== null) {
+        const name = match[1].trim();
+        let desc = match[2].trim();
+        // 去除多余换行但保留基本格式
+        desc = desc.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
+        const fullText = `〖${name}〗 ${desc}`;
+        skills.push({
+          name: name,
+          description: desc,
+          fullText: fullText
+        });
+      }
+      return skills;
+    }
+
+    const SHEN_SKILLS = parseSkillLibrary(SHEN_RAW);
+    const MO_SKILLS = parseSkillLibrary(MO_RAW);
+
+    // ---------- 全局状态 ----------
+    const SLOT_COUNT = 12;
+    // 每个槽位: { skill: null 或 skill对象, locked: boolean }
+    let slots = [];
+    let slotElements = [];     // 存放每行的DOM引用 { lockCell, skillBox }
+    const container = document.getElementById('slotsContainer');
+
+    // ---------- 辅助函数: 检查技能是否已在槽位中(基于技能名全等比较) ----------
+    function isSkillAlreadyInSlots(skill) {
+      return slots.some(slot => slot.skill !== null && slot.skill.name === skill.name);
+    }
+
+    // ---------- 获取当前所有已存在的技能名列表 ----------
+    function getExistingSkillNames() {
+      return slots.filter(s => s.skill !== null).map(s => s.skill.name);
+    }
+
+    // ---------- 从库中随机抽取一个尚未在槽位中的技能 ----------
+    function drawRandomSkill(library) {
+      const existingNames = getExistingSkillNames();
+      const available = library.filter(skill => !existingNames.includes(skill.name));
+      if (available.length === 0) {
+        alert('库中所有技能都已存在于框中，无法继续抽取。');
+        return null;
+      }
+      const randomIndex = Math.floor(Math.random() * available.length);
+      return available[randomIndex];
+    }
+
+    // ---------- 将技能填入第一个空框 (从上往下) ----------
+    function fillFirstEmptySlot(skill) {
+      if (!skill) return false;
+      const emptyIndex = slots.findIndex(s => s.skill === null);
+      if (emptyIndex === -1) {
+        alert('所有框都已填满，无法填入新技能。');
+        return false;
+      }
+      // 检查是否已存在 (双重保险)
+      if (isSkillAlreadyInSlots(skill)) {
+        alert('抽取的技能已存在于框中，请重试。(理论上抽取时已过滤，此为防护)');
+        return false;
+      }
+      
+      slots[emptyIndex].skill = skill;
+      renderSlots();
+      return true;
+    }
+
+    // ---------- 清空指定索引框，并触发前移逻辑 (若未被锁定) ----------
+    function clearSlotAndShift(index) {
+      if (index < 0 || index >= SLOT_COUNT) return;
+      if (slots[index].locked) return;  // 锁定时不能清空
+
+      // 将该位置置空
+      slots[index].skill = null;
+      
+      // 剪切后方内容至前方：从 index+1 开始，依次将非空技能向前移动
+      for (let i = index + 1; i < SLOT_COUNT; i++) {
+        if (slots[i].skill !== null) {
+          // 把 i 的内容移到前面第一个空位 (即当前i之前的第一个null)
+          // 但逻辑上更清晰：从index开始往后压缩
+          // 简单实现：收集后面所有非空技能，然后从index开始填充，其余置null
+          break; // 我们直接用整体重排方式
+        }
+      }
+      
+      // 更稳健：提取从 index 到末尾的所有非空技能，然后从 index 开始填充
+      const remainingSkills = [];
+      for (let i = index; i < SLOT_COUNT; i++) {
+        if (slots[i].skill !== null) {
+          remainingSkills.push(slots[i].skill);
+        }
+      }
+      
+      // 清空 index 及之后所有槽位 (但保留锁定状态)
+      for (let i = index; i < SLOT_COUNT; i++) {
+        slots[i].skill = null;
+      }
+      
+      // 将技能按原顺序填回 (注意第一个技能是原本 index 位置的内容，已被清掉，所以从 remainingSkills 索引0开始)
+      for (let i = 0; i < remainingSkills.length; i++) {
+        slots[index + i].skill = remainingSkills[i];
+      }
+      
+      renderSlots();
+    }
+
+    // ---------- 重置全部 ----------
+    function resetAll() {
+      slots = Array(SLOT_COUNT).fill(null).map(() => ({ skill: null, locked: false }));
+      renderSlots();
+    }
+
+    // ---------- 渲染所有槽位 ----------
+    function renderSlots() {
+      // 如果还没有创建过DOM，先构建骨架
+      if (slotElements.length === 0) {
+        buildSlotDOM();
+      }
+      
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const slot = slots[i];
+        const elements = slotElements[i];
+        if (!elements) continue;
+        
+        const { lockCell, skillBox } = elements;
+        
+        // 更新锁定样式
+        if (slot.locked) {
+          lockCell.classList.add('locked');
+          lockCell.textContent = '锁';
+        } else {
+          lockCell.classList.remove('locked');
+          lockCell.textContent = '解';
+        }
+        
+        // 更新技能框内容
+        const skill = slot.skill;
+        if (skill) {
+          skillBox.classList.remove('empty');
+          // 显示技能全文本
+          skillBox.innerHTML = `<div class="skill-content">${escapeHtml(skill.fullText)}</div>`;
+        } else {
+          skillBox.classList.add('empty');
+          skillBox.innerHTML = `<div class="skill-content">—— 空 ——</div>`;
+        }
+      }
+    }
+
+    // 简单的转义 (防止XSS, 但技能描述都是安全文本)
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // ---------- 构建12个框的DOM ----------
+    function buildSlotDOM() {
+      container.innerHTML = '';
+      slotElements = [];
+      
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const row = document.createElement('div');
+        row.className = 'slot-row';
+        
+        const lockCell = document.createElement('div');
+        lockCell.className = 'lock-cell';
+        lockCell.textContent = '解';  // 初始
+        
+        const skillBox = document.createElement('div');
+        skillBox.className = 'skill-box empty';
+        skillBox.innerHTML = `<div class="skill-content">—— 空 ——</div>`;
+        
+        // 锁定格点击：切换锁定状态
+        lockCell.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = slotElements.findIndex(el => el.lockCell === lockCell);
+          if (idx === -1) return;
+          // 切换锁定
+          slots[idx].locked = !slots[idx].locked;
+          renderSlots();  // 刷新样式
+        });
+        
+        // 技能框点击：清空逻辑 (若未锁定)
+        skillBox.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = slotElements.findIndex(el => el.skillBox === skillBox);
+          if (idx === -1) return;
+          // 如果锁定，不执行清空
+          if (slots[idx].locked) return;
+          // 如果当前框没有技能，点击无效果 (可忽略)
+          if (slots[idx].skill === null) return;
+          
+          clearSlotAndShift(idx);
+        });
+        
+        row.appendChild(lockCell);
+        row.appendChild(skillBox);
+        container.appendChild(row);
+        
+        slotElements.push({ lockCell, skillBox });
+      }
+    }
+
+    // ---------- 初始化状态 ----------
+    function initState() {
+      slots = Array(SLOT_COUNT).fill(null).map(() => ({ skill: null, locked: false }));
+    }
+
+    // ---------- 绑定事件与启动 ----------
+    function bindEvents() {
+      document.getElementById('shenBtn').addEventListener('click', () => {
+        const skill = drawRandomSkill(SHEN_SKILLS);
+        if (skill) {
+          fillFirstEmptySlot(skill);
+        }
+      });
+      
+      document.getElementById('moBtn').addEventListener('click', () => {
+        const skill = drawRandomSkill(MO_SKILLS);
+        if (skill) {
+          fillFirstEmptySlot(skill);
+        }
+      });
+      
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        resetAll();
+      });
+    }
+
+    // 启动一切
+    initState();
+    buildSlotDOM();    // 初次构建DOM
+    renderSlots();     // 根据初始slots渲染
+    bindEvents();
+  })();
+</script>
+</body>
+</html>

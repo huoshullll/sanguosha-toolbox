@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>司马孚</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:#1a1a1a;color:#fff;padding:24px}
+h1{text-align:center;margin-bottom:20px;color:#f0c868}
+.reset-wrap{max-width:700px;margin:0 auto 24px;text-align:center}
+#resetBtn{padding:10px 20px;font-size:16px;border:none;border-radius:8px;background:#555;color:#fff;cursor:pointer}
+#resetBtn:hover{background:#777}
+.container{max-width:700px;margin:0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.person-btn{padding:18px 12px;font-size:17px;border:none;border-radius:10px;background:#333;color:#fff;cursor:pointer;transition:0.2s}
+.person-btn:hover{background:#444}
+.jianshang{background:#205080!important}
+.jiashang{background:#803030!important}
+
+/* 弹窗遮罩 */
+.modal-mask{
+    position:fixed;inset:0;background:rgba(0,0,0,0.7);
+    display:none;align-items:center;justify-content:center;z-index:999
+}
+.modal-box{
+    background:#2b2b2b;padding:24px;border-radius:12px;text-align:center;
+}
+.modal-box p{margin-bottom:20px;font-size:18px}
+.modal-opt{
+    padding:12px 24px;margin:0 8px;border:none;border-radius:8px;
+    font-size:16px;cursor:pointer
+}
+.opt-jian{background:#205080;color:#fff}
+.opt-jia{background:#803030;color:#fff}
+</style>
+</head>
+<body>
+<h1>司马孚</h1>
+<div class="reset-wrap">
+    <button id="resetBtn">重置全部</button>
+</div>
+<div class="container" id="box"></div>
+
+<!-- 选择弹窗 -->
+<div class="modal-mask" id="mask">
+    <div class="modal-box">
+        <p id="modal-tip"></p>
+        <button class="modal-opt opt-jian" data-val="减伤">减伤</button>
+        <button class="modal-opt opt-jia" data-val="加伤">加伤</button>
+    </div>
+</div>
+
+<script>
+const count = 10;
+const key = "simafu_data";
+let data = JSON.parse(localStorage.getItem(key)) || {};
+let pendingId = null;
+
+const box = document.getElementById("box");
+const mask = document.getElementById("mask");
+const modalTip = document.getElementById("modal-tip");
+const resetBtn = document.getElementById("resetBtn");
+
+function render(){
+    box.innerHTML = "";
+    for(let i=1;i<=count;i++){
+        const btn = document.createElement("button");
+        btn.className = "person-btn";
+        const state = data[i];
+        if(!state){
+            btn.textContent = `${i}号位`;
+        }else if(state === "减伤"){
+            btn.textContent = `${i}号位：上次减伤`;
+            btn.classList.add("jianshang");
+        }else{
+            btn.textContent = `${i}号位：上次加伤`;
+            btn.classList.add("jiashang");
+        }
+        btn.onclick = ()=>clickPerson(i);
+        box.appendChild(btn);
+    }
+}
+
+function clickPerson(id){
+    if(!data[id]){
+        pendingId = id;
+        modalTip.innerText = `${id}号位，请选择状态`;
+        mask.style.display = "flex";
+    }else{
+        data[id] = data[id]==="减伤" ? "加伤" : "减伤";
+        save();
+        render();
+    }
+}
+
+document.querySelectorAll(".modal-opt").forEach(btn=>{
+    btn.onclick = ()=>{
+        const val = btn.dataset.val;
+        data[pendingId] = val;
+        mask.style.display = "none";
+        save();
+        render();
+    }
+})
+
+resetBtn.onclick = ()=>{
+    if(confirm("确定要重置所有号位状态吗？")){
+        data = {};
+        save();
+        render();
+    }
+}
+
+function save(){
+    localStorage.setItem(key, JSON.stringify(data));
+}
+
+render();
+</script>
+</body>
+</html>
+<!-- （注：内容由AI生成） -->

@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>神曹丕辅助工具</title>
+  <link rel="icon" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%239e2f22"/><text x="32" y="43" font-size="34" text-anchor="middle" fill="%23f4ead7" font-family="serif" font-weight="700">丕</text></svg>'>
+  <style>
+    :root {
+      --bg-1: #221811;
+      --bg-2: #35251a;
+      --paper: #f4ead7;
+      --paper-2: #ecdcbf;
+      --line: #b78f5e;
+      --line-soft: #d6bc94;
+      --gold: #c9a15a;
+      --ink: #2b2016;
+      --ink-soft: #6f5843;
+      --cinnabar: #9e2f22;
+      --cinnabar-dark: #742117;
+      --shadow: rgba(20, 11, 5, 0.42);
+
+      /* 格子三态（红色梯度） */
+      --lv1-bg: #ffffff;
+      --lv1-line: #e6cfc8;
+      --lv1-num: #7a2f26;
+      --lv2-bg: #d97a6b;
+      --lv2-line: #b85448;
+      --lv2-num: #fff2ee;
+      --lv3-bg: #9e2f22;
+      --lv3-line: #742117;
+      --lv3-num: #fff3df;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(14px, 3vw, 28px);
+      background:
+        radial-gradient(1200px 700px at 80% -10%, rgba(201, 161, 90, 0.18), transparent 60%),
+        linear-gradient(150deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      font-family: "Microsoft YaHei", "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tool-container {
+      width: min(100%, 760px);
+      margin-top: clamp(0px, 2vh, 24px);
+      background: linear-gradient(180deg, var(--paper) 0%, #efe1c6 100%);
+      border-radius: clamp(18px, 3vw, 26px);
+      padding: clamp(20px, 3.2vw, 30px);
+      box-shadow: 0 24px 44px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(150, 110, 66, 0.4);
+    }
+
+    /* ===== 头部 ===== */
+    .header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line-soft);
+      margin-bottom: 20px;
+    }
+
+    .header-text { min-width: 0; }
+
+    h1 {
+      font-family: "STSong", "SimSun", "Noto Serif SC", serif;
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #3e2a18;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    h1 .god {
+      color: #a87c2e;
+      text-shadow: 0 1px 1px rgba(168, 124, 46, 0.25);
+    }
+
+    .sub-hint {
+      margin-top: 6px;
+      font-size: clamp(0.82rem, 1.8vw, 0.92rem);
+      color: var(--ink-soft);
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    /* ===== 操作按钮 ===== */
+    .action-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 0.8rem 1.5rem;
+      font-size: clamp(1rem, 2vw, 1.12rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #fff8ef;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      min-width: clamp(110px, 18vw, 140px);
+      min-height: 46px;
+      font-family: inherit;
+    }
+
+    .action-btn:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .action-btn:hover { filter: brightness(1.06); }
+    .action-btn:active { transform: translateY(2px); }
+
+    .engrave-btn {
+      background: linear-gradient(135deg, #b33829 0%, var(--cinnabar-dark) 100%);
+      box-shadow: 0 10px 16px rgba(116, 33, 23, 0.32);
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, #8a6c50 0%, #63472f 100%);
+      box-shadow: 0 10px 16px rgba(60, 40, 22, 0.28);
+    }
+
+    /* ===== 技能卡片 ===== */
+    .skill-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #f7ecd8 100%);
+      border: 1px solid var(--line-soft);
+      border-left: 4px solid var(--cinnabar);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 22px;
+      min-height: 132px;
+      max-height: 240px;
+      overflow-y: auto;
+      box-shadow: inset 0 2px 6px rgba(70, 44, 20, 0.06);
+    }
+
+    .skill-name {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-family: "STSong", "SimSun", "Noto Serif SC", serif;
+      font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+      font-weight: 700;
+      color: var(--cinnabar);
+      letter-spacing: 0.08em;
+      padding: 3px 12px;
+      background: rgba(158, 47, 34, 0.08);
+      border: 1px solid rgba(158, 47, 34, 0.22);
+      border-radius: 8px;
+      text-align: left;
+    }
+
+    .skill-desc {
+      font-size: 0.98rem;
+      line-height: 1.75;
+      color: #2b1f14;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: left;
+    }
+
+    .skill-desc .skill-tag {
+      font-weight: 700;
+      color: var(--cinnabar);
+    }
+
+    .skill-card.is-empty::before {
+      content: "点击「刻名」抽取当前技能";
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100px;
+      color: #a48e7c;
+      font-size: 0.95rem;
+      letter-spacing: 0.06em;
+    }
+
+    .skill-card.is-empty .skill-name,
+    .skill-card.is-empty .skill-desc { display: none; }
+
+    .skill-card.reveal .skill-name,
+    .skill-card.reveal .skill-desc {
+      animation: rise 0.28s ease;
+    }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== 十格矩阵 ===== */
+    .grid-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      letter-spacing: 0.06em;
+    }
+
+    .grid-title::before,
+    .grid-title::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line-soft);
+    }
+
+    .grid-ten {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-cell {
+      border-radius: 14px;
+      padding: 10px 6px 10px;
+      border: 1px solid var(--lv1-line);
+      background: var(--lv1-bg);
+      box-shadow: 0 5px 10px rgba(70, 44, 20, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+      min-width: 0;
+      min-height: 74px;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .grid-cell:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    .grid-cell:active { transform: translateY(2px); }
+
+    .grid-cell[data-level="2"] {
+      background: var(--lv2-bg);
+      border-color: var(--lv2-line);
+    }
+
+    .grid-cell[data-level="3"] {
+      background: var(--lv3-bg);
+      border-color: var(--lv3-line);
+      box-shadow: 0 6px 14px rgba(116, 33, 23, 0.38);
+    }
+
+    .cell-label {
+      align-self: flex-start;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #8a3a2e;
+      background: rgba(255, 255, 255, 0.6);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      border: 1px solid rgba(150, 70, 58, 0.2);
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .grid-cell[data-level="2"] .cell-label,
+    .grid-cell[data-level="3"] .cell-label {
+      color: #fff2ee;
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .cell-number {
+      font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .grid-cell[data-level="1"] .cell-number { color: var(--lv1-num); }
+    .grid-cell[data-level="2"] .cell-number { color: var(--lv2-num); }
+    .grid-cell[data-level="3"] .cell-number { color: var(--lv3-num); text-shadow: 0 1px 2px rgba(74, 16, 10, 0.4); }
+
+    .footer-hint {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--cinnabar);
+      letter-spacing: 0.06em;
+      line-height: 1.6;
+      font-family: "STSong", "SimSun", "Noto Serif SC", serif;
+    }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 640px) {
+      body { padding: 10px; align-items: flex-start; }
+      .tool-container { padding: 18px 14px 22px; border-radius: 18px; }
+      .action-row { flex-direction: column; align-items: stretch; gap: 10px; }
+      .action-btn { width: 100%; min-width: 0; }
+      .skill-card { min-height: 112px; padding: 14px 15px; }
+      .grid-ten { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .grid-cell { min-height: 68px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .skill-card.reveal .skill-name,
+      .skill-card.reveal .skill-desc { animation: none; }
+      .action-btn, .grid-cell { transition: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="tool-container">
+
+  <header class="header">
+    <div class="header-text">
+      <h1><span class="god">神</span>曹丕</h1>
+      <p class="sub-hint">点击「刻名」随机抽取技能；下方十格点击在 1 / 2 / 3 之间循环记录。</p>
+    </div>
+  </header>
+
+  <div class="action-row">
+    <button type="button" class="action-btn engrave-btn" id="engraveBtn">刻名</button>
+    <button type="button" class="action-btn reset-btn" id="resetBtn">重置</button>
+  </div>
+
+  <section class="skill-card is-empty" id="skillCard" aria-live="polite">
+    <div class="skill-name" id="skillName"></div>
+    <div class="skill-desc" id="skillDesc"></div>
+  </section>
+
+  <div class="grid-title">状态记录 · 点按切换</div>
+  <div class="grid-ten" id="numberGrid"></div>
+
+  <p class="footer-hint" id="motto"></p>
+</div>
+
+<script>
+  (function () {
+    "use strict";
+
+    // ---------- 技能库（〖〗之间为技能名，换行后为描述） ----------
+    const SKILL_LIBRARY = [
+      `〖奸雄〗
+当你受到伤害后，你可以摸一张牌并获得对你造成伤害的牌。`,
+      `〖放逐〗
+当你受到伤害后，你可以令一名其他角色翻面并摸X张牌（X为你已损失的体力值）。`,
+      `〖称象〗
+当你受到伤害后，你可以亮出牌堆顶的四张牌，然后获得其中任意张点数之和不大于13的牌。若获得的牌点数之和为13，你复原武将牌。`,
+      `〖恢拓〗
+当你受到伤害后，你可以令一名角色判定，若结果为：红色，其回复1点体力；黑色，其摸X张牌（X为伤害值）。`,
+      `〖默然〗
+锁定技，当你受到伤害后，你选择于一至三个回合结束后（包含此回合）摸两倍所选回合数量的牌，在此过程中你的所有技能失效。`,
+      `〖修睦〗
+当你受到伤害后，你可以令一名其他角色用任意张点数之和不小于13的手牌交换你的所有手牌（若其所有手牌点数之和小于13，则其用所有手牌交换）。`,
+      `〖复纂〗
+出牌阶段限一次，或当你对其他角色造成伤害后，或当你受到伤害后，你可以选择一名有转换技的角色，调整其拥有的一个转换技的状态。`,
+      `〖枯心〗
+当你受到伤害后，你可以令所有其他角色依次展示任意张手牌，你选择获得所有角色展示的牌或一名其他角色未展示的所有手牌并展示之，若你没有因此获得♥牌，你弃置获得的牌并翻面。`,
+      `〖潜龙〗
+当你受到伤害后，你可以展示牌堆顶的三张牌，然后你可以获得其中至多已损失体力值张牌，将其余的牌以任意顺序置于牌堆底。`,
+      `〖隅泣〗
+每回合限两次，当一名你与其距离不大于0的角色受到伤害后，你可以观看牌堆顶的两张牌，然后将其中至多一张牌交给此受伤角色，你获得其中至多一张牌，将其余的牌放回牌堆顶。`,
+      `〖妩艳〗
+出牌阶段或当你受到伤害后，你可以选择一名男性角色，令其可对你选择的另一名其他角色使用一张手牌，若其使用牌，你摸两张牌；若其未使用牌或未造成伤害，此技能本阶段失效，且你可令其失去1点体力。`,
+      `〖归心〗
+当你受到1点伤害后，你可以获得每名其他角色区域内的一张牌，然后你翻面。`
+    ];
+
+    // ---------- DOM ----------
+    const skillCard = document.getElementById('skillCard');
+    const skillName = document.getElementById('skillName');
+    const skillDesc = document.getElementById('skillDesc');
+    const engraveBtn = document.getElementById('engraveBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const gridContainer = document.getElementById('numberGrid');
+    const mottoEl = document.getElementById('motto');
+
+    let cellValues = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+    const seatNumbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+
+    // ---------- 底部随机台词 ----------
+    const MOTTOES = [
+      '大袖蔽天穹，日月一息起，逆我者永堕无明！',
+      '枯骨九重阶，血墨万卷诏，孤不怿以天为父！',
+      '冠我名于九州，始知天下多好臣！',
+      '我言成诏，汝名成囚！'
+    ];
+    let mottoIndex = -1;
+
+    function pickMotto(excludeCurrent) {
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * MOTTOES.length);
+      } while (excludeCurrent && MOTTOES.length > 1 && idx === mottoIndex);
+      mottoIndex = idx;
+      mottoEl.textContent = MOTTOES[idx];
+    }
+
+    function getRandomSkill() {
+      return SKILL_LIBRARY[Math.floor(Math.random() * SKILL_LIBRARY.length)];
+    }
+
+    // 拆分「技能名」与「描述」
+    function splitSkill(raw) {
+      const nl = raw.indexOf('\n');
+      const clean = function (s) { return s.trim().replace(/[〖〗]/g, ''); };
+      if (nl === -1) return { name: clean(raw), desc: '' };
+      return { name: clean(raw.slice(0, nl)), desc: raw.slice(nl + 1).trim() };
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+
+    // 渲染描述：开头「XX技」加粗，其余按原文左对齐自然换行
+    function renderDesc(desc) {
+      if (!desc) { skillDesc.textContent = ''; return; }
+      const match = desc.match(/^[一-龥]{2}技/);
+      const prefix = match ? match[0] : '';
+      const rest = desc.slice(prefix.length);
+      let html = prefix ? '<strong class="skill-tag">' + escapeHtml(prefix) + '</strong>' : '';
+      html += escapeHtml(rest);
+      skillDesc.innerHTML = html;
+    }
+
+    function renderGrid() {
+      gridContainer.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'grid-cell';
+        cell.dataset.index = i;
+        cell.dataset.level = cellValues[i];
+        cell.setAttribute('role', 'button');
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('aria-label', '第' + seatNumbers[i] + '号位，当前为 ' + cellValues[i] + '，点击切换');
+
+        const label = document.createElement('span');
+        label.className = 'cell-label';
+        label.textContent = seatNumbers[i] + '号位';
+
+        const num = document.createElement('span');
+        num.className = 'cell-number';
+        num.textContent = cellValues[i];
+
+        cell.appendChild(label);
+        cell.appendChild(num);
+
+        function advance() {
+          const idx = parseInt(cell.dataset.index, 10);
+          cellValues[idx] = cellValues[idx] === 1 ? 2 : cellValues[idx] === 2 ? 3 : 1;
+          cell.dataset.level = cellValues[idx];
+          num.textContent = cellValues[idx];
+          cell.setAttribute('aria-label', '第' + seatNumbers[idx] + '号位，当前为 ' + cellValues[idx] + '，点击切换');
+          // 点击后有约一半概率随机切换底部台词
+          if (Math.random() < 0.5) pickMotto(true);
+        }
+
+        cell.addEventListener('click', advance);
+        cell.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            advance();
+          }
+        });
+
+        gridContainer.appendChild(cell);
+      }
+    }
+
+    function performReset() {
+      skillCard.classList.add('is-empty');
+      skillName.textContent = '';
+      skillDesc.textContent = '';
+      for (let i = 0; i < cellValues.length; i++) cellValues[i] = 1;
+      renderGrid();
+    }
+
+    function performEngrave() {
+      const parts = splitSkill(getRandomSkill());
+      skillName.textContent = parts.name;
+      renderDesc(parts.desc);
+      skillCard.classList.remove('is-empty');
+      skillCard.classList.remove('reveal');
+      void skillCard.offsetWidth; // 重启动画
+      skillCard.classList.add('reveal');
+      // 刻名时也有约一半概率随机切换底部台词
+      if (Math.random() < 0.5) pickMotto(true);
+    }
+
+    function initTool() {
+      skillCard.classList.add('is-empty');
+      skillName.textContent = '';
+      skillDesc.textContent = '';
+      cellValues = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+      renderGrid();
+      pickMotto(false);
+      engraveBtn.addEventListener('click', performEngrave);
+      resetBtn.addEventListener('click', performReset);
+    }
+
+    initTool();
+  })();
+</script>
+</body>
+</html>

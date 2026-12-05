@@ -1,0 +1,365 @@
+#!/usr/bin/env python3
+"""把导出的 tools-export.zip 生成一个纯静态工具库站点。
+
+用法：
+    python3 build_site.py <导出目录> <输出目录>
+
+导出目录里需要有 manifest.json 和 tools/<id>.html。
+输出目录会被创建；已有的 tools/ 与 index.html 会被覆盖，其他文件（如本脚本）保留。
+"""
+import json
+import os
+import shutil
+import sys
+from datetime import datetime, timezone, timedelta
+
+TZ = timezone(timedelta(hours=8))
+
+DEFAULT_ICON = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+    'stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/>'
+    '<path d="M14 2v5h5"/><path d="m10 12-2 2 2 2"/><path d="m14 12 2 2-2 2"/>'
+    "</svg>"
+)
+
+PAGE = """<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2e1f14">
+<title>三国杀武将工具库</title>
+<style>
+*{{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}}
+html{{-webkit-text-size-adjust:100%}}
+body{{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:#2e1f14;
+  background-image:radial-gradient(120% 60% at 50% 0%,#4a331e 0%,#2e1f14 55%,#241708 100%);
+  background-attachment:fixed;
+  color:#f7efe3;
+  min-height:100vh;
+}}
+.wrap{{max-width:720px;margin:0 auto;padding:0 16px calc(32px + env(safe-area-inset-bottom))}}
+
+/* 顶栏 */
+.top{{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:12px;
+  padding:calc(14px + env(safe-area-inset-top)) 0 12px;
+  background:linear-gradient(#2e1f14 70%,rgba(46,31,20,0));
+}}
+.logo{{
+  width:40px;height:40px;flex:0 0 40px;border-radius:10px;
+  background:linear-gradient(145deg,#e8bf62,#c1922f);
+  display:flex;align-items:center;justify-content:center;
+  color:#3a2712;box-shadow:0 2px 10px rgba(0,0,0,.35);
+}}
+.logo svg{{width:22px;height:22px}}
+.titles{{flex:1;min-width:0}}
+h1{{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}}
+.sub{{font-size:11px;color:#b48b63;margin-top:3px;letter-spacing:.3px}}
+
+/* 搜索 */
+.search{{
+  position:relative;display:flex;align-items:center;gap:8px;
+  margin:4px 0 16px;
+  background:rgba(247,239,227,.07);
+  border:1px solid rgba(180,139,99,.28);
+  border-radius:12px;padding:0 12px;height:42px;
+  transition:border-color .18s,background .18s;
+}}
+.search:focus-within{{border-color:rgba(212,168,75,.7);background:rgba(247,239,227,.1)}}
+.search svg{{width:17px;height:17px;color:#b48b63;flex:0 0 17px}}
+.search input{{
+  flex:1;min-width:0;background:none;border:0;outline:0;
+  color:#f7efe3;font-size:14px;font-family:inherit;
+}}
+.search input::-webkit-search-cancel-button{{display:none}}
+.search input::placeholder{{color:rgba(180,139,99,.75)}}
+.clear{{
+  border:0;background:rgba(180,139,99,.2);color:#e8d7bf;
+  width:20px;height:20px;border-radius:50%;font-size:13px;line-height:1;
+  display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;
+}}
+.clear.on{{display:flex}}
+
+/* 卡片 */
+.list{{display:flex;flex-direction:column;gap:12px}}
+.card{{
+  display:flex;gap:12px;
+  background:#f7efe3;border-radius:14px;
+  padding:14px;
+  text-decoration:none;color:inherit;
+  box-shadow:0 4px 14px rgba(0,0,0,.18);
+  border:1px solid rgba(180,139,99,.18);
+  transition:transform .12s,box-shadow .12s;
+}}
+.card:active{{transform:scale(.985);box-shadow:0 2px 8px rgba(0,0,0,.22)}}
+.ico{{
+  width:40px;height:40px;flex:0 0 40px;border-radius:9px;
+  background:linear-gradient(145deg,#e8bf62,#c1922f);
+  display:flex;align-items:center;justify-content:center;
+  color:#3a2712;
+}}
+.ico svg{{width:20px;height:20px}}
+.ico img{{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}}
+.body{{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}}
+.name{{font-size:16px;font-weight:700;color:#3f2e21;line-height:1.3}}
+.desc{{font-size:13px;color:#8a6f52;line-height:1.35;word-break:break-word}}
+.meta{{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:9px;
+}}
+.time{{font-size:10px;color:#a8917a;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}}
+.time svg{{width:10px;height:10px;flex:0 0 10px;opacity:.8}}
+.acts{{display:flex;align-items:center;gap:6px;flex:0 0 auto}}
+.act{{
+  border:0;background:transparent;padding:5px;border-radius:7px;
+  color:#b48b63;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}}
+.act:hover{{background:rgba(180,139,99,.14);color:#9a6f34}}
+.act svg{{width:15px;height:15px}}
+
+/* 空态 / 页脚 */
+.empty{{display:none;text-align:center;padding:56px 16px;color:#b48b63;font-size:14px}}
+.empty.on{{display:block}}
+.empty p{{margin-bottom:14px}}
+.empty button{{
+  border:1px solid rgba(180,139,99,.5);background:none;color:#e8d7bf;
+  padding:8px 18px;border-radius:9px;font-size:13px;font-family:inherit;cursor:pointer;
+}}
+footer{{text-align:center;margin-top:28px;font-size:11px;color:rgba(180,139,99,.55);letter-spacing:.3px}}
+
+@media (min-width:640px){{
+  h1{{font-size:21px}}
+  .list{{gap:14px}}
+}}
+
+/* 桌面：双列，卡片不再被拉得过宽 */
+@media (min-width:760px){{
+  .wrap{{max-width:880px}}
+  .list{{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    align-items:start;
+  }}
+}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo">{logo_icon}</div>
+    <div class="titles">
+      <h1>三国杀武将工具库</h1>
+      <div class="sub">共 {count} 个工具 · 点击即开</div>
+    </div>
+  </header>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="搜索武将 / 版本" autocomplete="off" enterkeyhint="search">
+    <button class="clear" id="clear" aria-label="清空">×</button>
+  </div>
+
+  <main class="list" id="list"></main>
+  <div class="empty" id="empty"><p>没有找到匹配的工具</p><button id="reset">显示全部</button></div>
+
+  <footer>新月杀 · 三国杀武将辅助工具</footer>
+</div>
+
+<script>
+const TOOLS = {tools_json};
+const ICON = {icon_json};
+
+const list = document.getElementById('list');
+const q = document.getElementById('q');
+const clearBtn = document.getElementById('clear');
+const emptyBox = document.getElementById('empty');
+
+const collator = new Intl.Collator('zh-Hans-CN', {{ numeric: true, sensitivity: 'base' }});
+
+const sorted = TOOLS.slice().sort(function (a, b) {{ return collator.compare(a.name, b.name); }});
+
+const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/></svg>';
+
+function card(t) {{
+  const a = document.createElement('a');
+  a.className = 'card';
+  a.href = 'tools/' + t.slug + '.html';
+
+  const ico = document.createElement('div');
+  ico.className = 'ico';
+  ico.innerHTML = t.icon ? '<img loading="lazy" alt="" src="' + t.icon + '">' : ICON;
+
+  const body = document.createElement('div');
+  body.className = 'body';
+
+  const name = document.createElement('div');
+  name.className = 'name';
+  name.textContent = t.name;
+
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+
+  const time = document.createElement('span');
+  time.className = 'time';
+  time.innerHTML = clock + '<span>最后更新 ' + t.updated + '</span>';
+
+  const acts = document.createElement('span');
+  acts.className = 'acts';
+
+  const dl = document.createElement('button');
+  dl.className = 'act';
+  dl.type = 'button';
+  dl.title = '下载 HTML';
+  dl.setAttribute('aria-label', '下载 HTML');
+  dl.innerHTML = arrow;
+  dl.addEventListener('click', function (e) {{
+    e.preventDefault();
+    e.stopPropagation();
+    const link = document.createElement('a');
+    link.href = a.href;
+    link.download = t.name + '.html';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }});
+
+  acts.appendChild(dl);
+  meta.appendChild(time);
+  meta.appendChild(acts);
+  body.appendChild(name);
+  if (t.description) {{
+    const desc = document.createElement('div');
+    desc.className = 'desc';
+    desc.textContent = t.description;
+    body.appendChild(desc);
+  }}
+  body.appendChild(meta);
+  a.appendChild(ico);
+  a.appendChild(body);
+  return a;
+}}
+
+function render(items) {{
+  list.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  items.forEach(function (t) {{ frag.appendChild(card(t)); }});
+  list.appendChild(frag);
+  emptyBox.classList.toggle('on', items.length === 0);
+}}
+
+function filter() {{
+  const kw = q.value.trim().toLowerCase();
+  clearBtn.classList.toggle('on', kw.length > 0);
+  if (!kw) return render(sorted);
+  render(sorted.filter(function (t) {{
+    return (t.name + ' ' + t.description).toLowerCase().indexOf(kw) !== -1;
+  }}));
+}}
+
+q.addEventListener('input', filter);
+clearBtn.addEventListener('click', function () {{
+  q.value = '';
+  filter();
+  q.focus();
+}});
+document.getElementById('reset').addEventListener('click', function () {{
+  q.value = '';
+  filter();
+}});
+
+render(sorted);
+</script>
+</body>
+</html>
+"""
+
+
+def fmt_time(iso):
+    if not iso:
+        return "未知"
+    try:
+        dt = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(TZ)
+        return dt.strftime("%Y-%m-%d %H:%M")
+    except Exception:
+        return iso
+
+
+def main():
+    src = sys.argv[1] if len(sys.argv) > 1 else "tools-export"
+    out = sys.argv[2] if len(sys.argv) > 2 else "site"
+
+    manifest = json.load(open(os.path.join(src, "manifest.json"), encoding="utf-8"))
+
+    out = os.path.abspath(out)
+    tools_dir = os.path.join(out, "tools")
+    os.makedirs(tools_dir, exist_ok=True)
+    for name in os.listdir(tools_dir):
+        os.remove(os.path.join(tools_dir, name))
+
+    rows = []
+    skipped = []
+    for item in manifest:
+        path = os.path.join(src, item["file"])
+        if not os.path.exists(path):
+            skipped.append((item["name"], "文件缺失"))
+            continue
+        size = os.path.getsize(path)
+        if size < 200:
+            skipped.append((item["name"], f"内容过短 {size}B"))
+            continue
+        slug = item["id"][:8]
+        shutil.copyfile(path, os.path.join(tools_dir, slug + ".html"))
+        rows.append({
+            "slug": slug,
+            "name": item["name"],
+            "description": item.get("description") or "",
+            "updated": fmt_time(item.get("updatedAt")),
+            "icon": "",
+        })
+
+    html = PAGE.format(
+        logo_icon=DEFAULT_ICON,
+        count=len(rows),
+        tools_json=json.dumps(rows, ensure_ascii=False, indent=0).replace("</", "<\\/"),
+        icon_json=json.dumps(DEFAULT_ICON).replace("</", "<\\/"),
+    )
+    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+
+    open(os.path.join(out, ".nojekyll"), "w").close()
+
+    with open(os.path.join(out, "README.md"), "w", encoding="utf-8") as f:
+        f.write(
+            "# 三国杀武将工具库\n\n"
+            "新月杀 / 三国杀武将辅助工具合集，纯静态站点，点击即开，无需登录。\n\n"
+            "- 在线访问：https://huoshullll.github.io/sanguosha-toolbox/\n"
+            f"- 工具数量：{len(rows)}\n\n"
+            "## 结构\n\n"
+            "```\n"
+            "index.html        首页（搜索 / 排序 / 打开 / 下载）\n"
+            "tools/<id>.html   每个工具的原始 HTML\n"
+            "build_site.py     从导出包重新生成站点\n"
+            "```\n\n"
+            "## 更新工具\n\n"
+            "把新的 HTML 放进 `tools/`，并在 `index.html` 里对应修改条目的 "
+            "`name` / `description` / `updated`；或从妙搭应用重新导出后跑一遍 "
+            "`build_site.py`。\n"
+        )
+
+    print(f"生成完成：{out}")
+    print(f"工具数：{len(rows)}")
+    if skipped:
+        print("跳过：")
+        for n, r in skipped:
+            print(f"  - {n}: {r}")
+
+
+if __name__ == "__main__":
+    main()

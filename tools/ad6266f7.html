@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南华老仙 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#111413;
+    --panel:#1b2320;
+    --panel-2:#24302b;
+    --line:#3d5048;
+    --gold:#c9b27a;
+    --gold-dim:#8f7f52;
+    --jade-soft:#5fae92;
+    --red:#8e3038;
+    --text:#e8e2d4;
+    --muted:#93a29a;
+    --card:#f4efe0;
+    --card-line:#a9a07f;
+    --ink:#2b2a20;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1e2a25 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:18px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.32em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(201,178,122,.25);text-indent:.32em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+
+  .btn{
+    border:1px solid var(--line);background:#1c2521;color:var(--text);
+    border-radius:10px;padding:8px 14px;font-size:.76rem;letter-spacing:.06em;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:active{transform:translateY(1px);}
+
+  .draw-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:12px;}
+  .draw-main{
+    flex:0 0 auto;
+    border:1px solid var(--gold);background:#2a3530;color:var(--gold);
+    border-radius:12px;padding:11px 20px;font-size:.86rem;letter-spacing:.1em;cursor:pointer;
+    box-shadow:0 4px 0 #0f1310;white-space:nowrap;
+  }
+  .draw-main:active{transform:translateY(3px);box-shadow:0 1px 0 #0f1310;}
+  .draw-row .btn{flex:0 0 auto;padding:10px 10px;font-size:.73rem;letter-spacing:.02em;white-space:nowrap;}
+
+  .board{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+    padding:8px 2px 4px;align-items:stretch;
+  }
+  .board:empty{display:none;}
+
+  .tcard{
+    background:var(--card);border:1px solid var(--card-line);border-radius:14px;
+    padding:10px 9px 11px;color:var(--ink);
+    box-shadow:0 8px 18px rgba(0,0,0,.4);position:relative;cursor:pointer;
+    transition:box-shadow .15s, border-color .15s;
+  }
+  .tcard .corners{position:absolute;inset:5px;border:1px solid rgba(169,160,127,.4);border-radius:10px;pointer-events:none;}
+  .tname{font-size:.95rem;font-weight:700;letter-spacing:.08em;text-align:center;padding-bottom:6px;border-bottom:1px solid #d8d0b4;}
+  .tdesc{font-size:.72rem;line-height:1.48;color:#4a4735;margin-top:8px;}
+  .tcard.assigned{border-color:var(--red);box-shadow:0 0 0 2px rgba(142,48,56,.35),0 8px 18px rgba(0,0,0,.4);}
+  .tcard.collapsed .tdesc{display:none;}
+
+  .seat-badge{
+    position:absolute;top:-9px;left:-6px;min-width:28px;height:26px;padding:0 8px;
+    border-radius:999px;background:var(--red);color:#ffeaea;
+    font-size:.72rem;font-weight:700;letter-spacing:.02em;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 8px rgba(0,0,0,.45);
+  }
+
+  .status{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    font-size:.74rem;color:var(--muted);letter-spacing:.04em;
+  }
+  .status b{color:var(--gold);font-weight:600;}
+  .status .on{color:var(--jade-soft);}
+
+  .opts{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .opt{
+    border:1px solid var(--line);border-radius:10px;background:#18201d;
+    padding:9px 11px;font-size:.74rem;line-height:1.55;color:#c8d3cc;
+  }
+  .opt em{font-style:normal;color:var(--gold);font-weight:600;}
+  .opt b{color:var(--jade-soft);font-weight:600;}
+
+  /* 选位弹层 */
+  .mask{
+    position:fixed;inset:0;background:rgba(6,9,8,.62);z-index:60;
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .mask.show{display:flex;}
+  .sheet{
+    width:100%;max-width:560px;background:linear-gradient(180deg,#26332d,#1b2320);
+    border:1px solid var(--line);border-bottom:none;
+    border-radius:18px 18px 0 0;padding:16px 16px 22px;
+    box-shadow:0 -12px 30px rgba(0,0,0,.5);
+  }
+  .sheet-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sheet-title{font-size:.86rem;letter-spacing:.1em;color:var(--gold);font-weight:600;}
+  .sheet-sub{font-size:.72rem;color:var(--muted);margin-left:auto;}
+  .seat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .seat{
+    border:1px solid var(--line);background:#1a231f;color:var(--text);
+    border-radius:10px;padding:12px 0;font-size:.86rem;letter-spacing:.04em;
+    cursor:pointer;transition:.12s;
+  }
+  .seat:active{transform:translateY(1px);}
+  .seat.used{color:#6f7d76;border-color:#2c3733;background:#161d1a;text-decoration:line-through;}
+  .sheet-foot{margin-top:12px;display:flex;justify-content:flex-end;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#202a26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:70;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .seat-badge{top:-8px;left:-4px;height:24px;min-width:26px;font-size:.68rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">南华老仙</div>
+  </header>
+
+  <!-- 经合 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖经合〗天书</div>
+    </div>
+
+    <div class="draw-row">
+      <button class="draw-main" id="drawBtn">抽取</button>
+      <button class="btn" id="clearPick">清空选择</button>
+      <button class="btn" id="foldAll">收起全部</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="status">
+      <span>已分配 <b id="takenCount">0</b> / 4</span>
+      <span>经合 <b id="usedFlag">未发动</b></span>
+    </div>
+  </section>
+
+  <!-- 共修 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖共修〗</div>
+    </div>
+    <div class="status">
+      <span>本回合经合得技 <b id="gotCount">0</b> 人</span>
+    </div>
+    <div class="opts">
+      <div class="opt"><em>①</em> 令本回合因〖经合〗获得技能的角色各摸一张牌（<b id="opt1n">0</b> 人）</div>
+      <div class="opt"><em>②</em> 令本回合未获得的<b>其他</b>角色各弃置一张手牌</div>
+    </div>
+  </section>
+
+</div>
+
+<!-- 选位弹层 -->
+<div class="mask" id="mask">
+  <div class="sheet">
+    <div class="sheet-head">
+      <div class="sheet-title">交给几号位</div>
+      <div class="sheet-sub" id="sheetSkill"></div>
+    </div>
+    <div class="seat-grid" id="seatGrid"></div>
+    <div class="sheet-foot"><button class="btn" id="sheetCancel">取消</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW = {"skills":[["雷击","当你使用或打出【闪】后，你可以令一名其他角色进行一次判定，若结果为：♠，你对其造成2点雷电伤害；♣，你回复1点体力，对其造成1点雷电伤害。"],["阴兵","锁定技，你使用【杀】即将造成的伤害视为失去体力。当其他角色失去体力后，你摸一张牌。"],["活气","出牌阶段限一次，你可以弃置一张牌，然后令一名体力最少的角色回复1点体力并摸一张牌。"],["鬼助","每回合限一次，当一名角色进入濒死状态时，你可以摸两张牌。"],["仙授","出牌阶段限一次，你可以令一名角色摸一张牌。若其未受伤，则多摸一张牌。"],["论道","当你受到伤害后，若伤害来源的手牌多于你，你可以弃置其一张牌；若伤害来源的手牌数少于你，你摸一张牌。"],["观月","结束阶段，你可以观看牌堆顶的两张牌，然后获得其中一张，将另一张置于牌堆顶。"],["言政","准备阶段，若你的手牌数大于1，你可以选择一张手牌并弃置其余的牌，然后对至多等于弃置牌数的角色各造成1点伤害。"],["闭月","结束阶段，你可以摸一张牌，若你没有手牌则改为两张。"],["突袭","摸牌阶段，你可以少摸任意张牌并获得等量其他角色各一张手牌。"],["明策","出牌阶段限一次，你可以将一张装备牌或【杀】交给一名其他角色，其选择一项：1.视为对你指定的另一名角色使用【杀】，若此【杀】造成伤害，执行选项2；2.你与其各摸一张牌。"],["直言","结束阶段，你可以令一名角色摸一张牌并展示之，若此牌为：基本牌，你摸一张牌；装备牌，其使用此牌并回复1点体力。"]]};
+
+const S = { cards: [], used: false };
+let allCollapsed = false;
+let pickIndex = -1;
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1400);
+}
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+/* 抽 4 个天书技能；点某张卡才问交给几号位 */
+function draw(){
+  S.cards = shuffle(RAW.skills.slice()).slice(0,4).map(([name, desc])=>({name, desc, seat: 0}));
+  S.used = true;
+  allCollapsed = false;
+  render();
+  updateFoldLabel();
+}
+
+/* 已分配的排前面（按座位号升序），未分配的保持抽出顺序 */
+function ordered(){
+  const on = S.cards.filter(c=>c.seat).sort((a,b)=>a.seat-b.seat);
+  const off = S.cards.filter(c=>!c.seat);
+  return on.concat(off);
+}
+
+function render(){
+  const board = $('board');
+  const sx = board.scrollLeft;
+  board.innerHTML = '';
+  ordered().forEach(c=>{
+    const card = document.createElement('div');
+    card.className = 'tcard' + (allCollapsed ? ' collapsed' : '') + (c.seat ? ' assigned' : '');
+
+    if(c.seat){
+      const badge = document.createElement('div');
+      badge.className = 'seat-badge';
+      badge.textContent = c.seat + '号';
+      card.appendChild(badge);
+    }
+
+    const corners = document.createElement('div');
+    corners.className = 'corners';
+    card.appendChild(corners);
+
+    const nm = document.createElement('div');
+    nm.className = 'tname'; nm.textContent = c.name;
+    card.appendChild(nm);
+
+    const d = document.createElement('div');
+    d.className = 'tdesc'; d.textContent = c.desc || '（暂无描述）';
+    card.appendChild(d);
+
+    card.addEventListener('click', ()=>openSheet(c.name));
+    board.appendChild(card);
+  });
+  board.scrollLeft = sx;
+  renderStatus();
+}
+
+function renderStatus(){
+  const n = S.cards.filter(c=>c.seat).length;
+  $('takenCount').textContent = n;
+  $('gotCount').textContent = n;
+  $('opt1n').textContent = n;
+  const f = $('usedFlag');
+  f.textContent = S.used ? '已发动' : '未发动';
+  f.className = S.used ? 'on' : '';
+}
+
+/* ---------- 选位弹层 ---------- */
+function openSheet(target){
+  if(!S.cards.length){ toast('先抽取天书技能'); return; }
+  pickIndex = (typeof target === 'number') ? target : S.cards.findIndex(c=>c.name===target);
+  if(pickIndex < 0) pickIndex = 0;
+  const card = S.cards[pickIndex];
+  $('sheetSkill').textContent = card.name;
+
+  const grid = $('seatGrid');
+  grid.innerHTML = '';
+  for(let i=1;i<=10;i++){
+    const b = document.createElement('button');
+    b.className = 'seat' + (S.cards.some(c=>c.seat===i && c !== card) ? ' used' : '');
+    b.textContent = i;
+    b.dataset.seat = String(i);
+    b.addEventListener('click', ()=>assign(i));
+    grid.appendChild(b);
+  }
+  $('mask').classList.add('show');
+}
+
+function assign(seat){
+  const card = S.cards[pickIndex];
+  if(!card) return;
+  const other = S.cards.find(c=>c.seat===seat && c !== card);
+  if(other){ toast(seat + '号位已经拿到「' + other.name + '」'); return; }
+  card.seat = seat;
+  closeSheet();
+  render();
+}
+
+function closeSheet(){
+  pickIndex = -1;
+  $('mask').classList.remove('show');
+}
+
+function updateFoldLabel(){
+  const b = $('foldAll');
+  if(b) b.textContent = allCollapsed ? '展开全部' : '收起全部';
+}
+
+$('drawBtn').addEventListener('click', draw);
+$('clearPick').addEventListener('click', ()=>{
+  S.cards = []; S.used = false;
+  closeSheet();
+  render();
+  updateFoldLabel();
+});
+$('foldAll').addEventListener('click', ()=>{
+  allCollapsed = !allCollapsed;
+  updateFoldLabel();
+  render();
+});
+$('sheetCancel').addEventListener('click', closeSheet);
+$('mask').addEventListener('click', e=>{ if(e.target === $('mask')) closeSheet(); });
+
+updateFoldLabel();
+render();
+</script>
+</body>
+</html>

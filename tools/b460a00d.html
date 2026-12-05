@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#efe7d8">
+<title>许劭 · 世论「评鉴」</title>
+<style>
+  :root{
+    color-scheme: light;
+    --font: -apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    --bg:#efe7d8; --bg2:#e4d9c5; --ink:#26211c; --ink2:#5c5348;
+    --line:#d5c8b2; --card:#fffdf8; --brass:#a67c2e; --jade:#3f6f63; --blue:#2f6fa8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(120% 80% at 50% 0%, #f8f2e6 0%, var(--bg) 45%, var(--bg2) 100%);
+    color:var(--ink);
+    font:15px/1.6 var(--font);
+    font-feature-settings:"tnum" 0;
+    min-height:100vh;
+    padding:env(safe-area-inset-top) 0 calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:18px 14px 30px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--brass);padding-bottom:9px}
+  header .t1{font-family:var(--font);font-size:clamp(18px,5.2vw,21px);font-weight:800;letter-spacing:.05em}
+  header .t2{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .sub{font-size:13px;line-height:1.7;color:var(--ink2);margin:9px 0 16px}
+  .sub b{color:var(--ink);font-weight:600}
+
+  .timings{display:block}
+  .bigStart{width:100%;padding:17px 16px;border-radius:15px;border:1px solid var(--ink);background:var(--ink);color:#fdf8ee;font-family:var(--font);font-size:clamp(17px,4.8vw,20px);font-weight:700;letter-spacing:.14em;cursor:pointer}
+  .bigStart:active{transform:translateY(1px)}
+  .tbtn{text-align:left;padding:13px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);min-height:74px;font:inherit;color:var(--ink);cursor:pointer}
+  .tbtn:active{transform:translateY(1px)}
+  .tbtn .nm{font-weight:700;font-size:16px}
+  .tbtn .meta{display:block;font-size:11.5px;color:var(--ink2);margin-top:3px}
+  .tbtn[data-g="1"]{border-color:#dcc59a}
+  .tbtn[data-g="2"]{border-color:#e2bcb6}
+  .tbtn[data-g="3"]{border-color:#b9d2c8}
+
+  button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;min-height:38px;cursor:pointer}
+  button:active{transform:translateY(1px)}
+  button.plain{background:transparent;border-color:transparent;color:var(--ink2);padding:6px 8px;min-height:32px;font-size:13px}
+  button.sm{font-size:13px;padding:5px 10px;min-height:32px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  .mgbox{margin-top:4px}
+  .mghead{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .mghead .ttl{font-weight:700;font-size:15.5px}
+  .mghead .left{font-size:12.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .timerbar{height:4px;border-radius:2px;background:#e8ddc9;margin:8px 0 10px;overflow:hidden}
+  .timerbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--jade),#88a89f);transition:width .2s linear}
+  .targets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .tg{font-size:12px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);background:#fffdf8;color:var(--ink2)}
+  .tg.ok{background:#e4f0e6;border-color:#b7d6bd;color:#2f6a3e;text-decoration:line-through}
+
+  .gridwrap{display:flex;justify-content:center}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);gap:4px;
+        width:min(92vw,360px);aspect-ratio:1/1;touch-action:none;user-select:none}
+  .cell{display:flex;align-items:center;justify-content:center;border:1px solid #d8cbb6;border-radius:9px;
+        background:var(--card);font-family:var(--font);font-weight:700;letter-spacing:.02em;
+        font-size:clamp(15px,4.6vw,21px);cursor:pointer;transition:background .12s,color .12s,transform .08s}
+  .cell.sel{background:var(--blue);border-color:#24567f;color:#fff}
+  .cell.found{background:#e4f0e6;border-color:#8fbd9b;color:#2c6b3d}
+  .cell.found.sel{background:var(--blue);color:#fff}
+  .cell.bad{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+
+  .heldbox{margin-top:18px}
+  .givenbox{margin-top:18px;background:#edf6f1;border:1px solid #b9d6c9;border-radius:12px;overflow:hidden}
+  .givenh{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;
+          border:0;border-radius:0;padding:11px 12px;font:inherit;font-size:14.5px;font-weight:700;color:#23664c;cursor:pointer;min-height:auto}
+  .givenh .lt{display:flex;align-items:center;gap:7px}
+  .givenh .n{font-size:11.5px;font-weight:700;background:#d8eee3;border:1px solid #a6d1bf;border-radius:99px;padding:1px 8px}
+  .givenh .chev{display:inline-block;transition:transform .15s;color:#5f8c7b;font-size:13px}
+  .givenbox.open .chev{transform:rotate(90deg)}
+  .givenbox .givenlist{display:none;gap:7px;padding:0 10px 10px;margin:0;list-style:none}
+  .givenbox.open .givenlist{display:grid}
+  .givenbox .givenlist li, .givenbox .givenlist li.other{background:#fff;border-color:#c9e0d5;border-left-color:#3a8468}
+  .seatTag{font-size:11.5px;font-weight:700;color:#23664c;background:#eaf6f0;border:1px solid #a6d1bf;border-radius:8px;padding:2px 7px;white-space:nowrap}
+  .heldh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .heldh .h{font-weight:700;font-size:15.5px}
+  .heldh .cnt{font-size:12.5px;color:var(--ink2)}
+  .held{list-style:none;padding:0;margin:0;display:grid;gap:7px}
+  .held li{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);
+           border-left:3px solid var(--brass);border-radius:11px;padding:9px 11px;background:var(--card)}
+  .held li.other{border-left-color:var(--jade);background:#edf6f1;border-color:#b9d6c9}
+  .give{font-size:11.5px;padding:2px 8px;border-radius:99px;background:#d8eee3;color:#23664c;border:1px solid #a6d1bf;white-space:nowrap;font-weight:600}
+  .held .cn{font-weight:700;font-size:16.5px;letter-spacing:.03em}
+  .tag2{display:inline-block;vertical-align:2px;margin-left:6px;font-size:10.5px;font-weight:600;letter-spacing:0;
+         padding:2px 7px;border-radius:99px;border:1px solid #dcc59a;background:#f8ecd4;color:#8a6320;white-space:nowrap}
+  .tag2.g2{border-color:#e2bcb6;background:#f9e3df;color:#94382f}
+  .tag2.g3{border-color:#b9d2c8;background:#e3f0ea;color:#2f6455}
+  .held .who{font-size:12px;color:var(--ink2)}
+  .held .acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+  .filters{display:flex;gap:6px;margin:0 0 9px;flex-wrap:wrap}
+  .fchip{font:inherit;font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:99px;
+         border:1px solid var(--line);background:#fbf7ee;color:var(--ink2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .fchip:active{transform:translateY(1px)}
+  .fchip.on{background:#f3e3c3;border-color:#d8b878;color:#7a5620}
+  .fchip.on.all{background:#4a4136;border-color:#4a4136;color:#f8f2e5}
+  .tgBtn{white-space:nowrap}
+  .fchip.on.g2{background:#f9e3df;border-color:#e2bcb6;color:#94382f}
+  .fchip.on.g3{background:#e3f0ea;border-color:#b9d2c8;color:#2f6455}
+
+  .foot{margin-top:22px;text-align:center}
+
+  #overlay{position:fixed;inset:0;z-index:8;pointer-events:none}
+  .mask{position:absolute;inset:0;background:rgba(38,33,28,.4);pointer-events:auto;display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--card);width:min(560px,100%);border-radius:18px 18px 0 0;border-top:2px solid var(--brass);padding:16px 16px calc(20px + env(safe-area-inset-bottom));pointer-events:auto}
+  .sheet .st{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+  .sheet .st .h{font-weight:700;font-size:15.5px}
+  .seats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .seat{min-height:46px;border-radius:10px;border:1px solid var(--line);background:#fbf7ee;font:inherit;font-size:13px;font-weight:600;padding:0 2px;white-space:nowrap;cursor:pointer}
+  .seat:active{transform:translateY(1px)}
+
+  .skbtn{flex:1;min-width:0;display:block;text-align:left;background:transparent;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .skbtn:active{opacity:.55}
+  .skbtn .tl{display:flex;align-items:center;flex-wrap:wrap;gap:0}
+  .skbtn .who{display:block}
+  .held li > div:first-child{flex:1;min-width:0}
+  .qi{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;margin-left:6px;
+      border:1px solid #cbbfa8;border-radius:5px;color:#9a8c74;font-size:10.5px;font-style:normal;line-height:1;font-weight:600}
+  .sheet.info{max-height:80vh;display:flex;flex-direction:column}
+  .infohd{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .infohd .cn{font-weight:700;font-size:19px;letter-spacing:.02em}
+  .infohd .mt{font-size:12.5px;color:var(--ink2);margin-top:4px}
+  .infoBody{overflow:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;
+            font-size:14.5px;line-height:1.75;color:var(--ink);padding:12px 0 4px;white-space:pre-wrap;word-break:break-word}
+  .infoFoot{display:flex;gap:8px;justify-content:flex-end;padding-top:10px}
+  @media (max-width:380px){
+    .seats{gap:5px}
+    .seat{font-size:12px}
+  }
+  @media (max-width:420px){
+    .wrap{padding:14px 12px 26px}
+    .held li{padding:8px 10px}
+    .sheet{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="t1">许劭 · 世论「评鉴」</div>
+    <div class="t2" id="poolLeft">剩余 —</div>
+  </header>
+  <div class="sub">点「发动世评」，在字阵里<b>横着或竖着连出称号</b>；<br>连对的称号就是获得的技能。</div>
+
+  <section>
+    <div class="timings" id="timings"></div>
+    <div id="mgArea"></div>
+    <div id="mgCfg" class="row" style="margin-top:10px"></div>
+  </section>
+
+  <section id="givenBox" hidden>
+    <div class="givenbox" id="givenInner">
+      <button class="givenh" id="givenToggle">
+        <span class="lt">已分配给其他位 <span class="n" id="givenN">0</span></span>
+        <span class="chev">▸</span>
+      </button>
+      <ul class="held givenlist" id="givenList"></ul>
+    </div>
+  </section>
+
+  <section class="heldbox">
+    <div class="heldh">
+      <div class="h">持有的评鉴技能</div>
+    </div>
+    <div class="filters" id="filters"></div>
+    <ul class="held" id="heldList"></ul>
+  </section>
+
+  <div class="foot"><button class="plain" id="resetBtn">重置本局</button></div>
+  <div id="overlay"></div>
+</div>
+<script>
+const POOL = [{"id":"ex_zhiheng","cn":"制衡","t":"年轻的贤君","g":1,"d":"出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。","dh":"出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。","gn":"界孙权"},{"id":"poxi","cn":"魄袭","t":"江表之力牧","g":1,"d":"出牌阶段限一次，你可以观看一名其他角色的手牌，然后你可以弃置你与其手里共计四张不同花色的牌。若如此做，根据此次弃置你的牌数量执行以下效果：没有，体力上限减1；一张，结束出牌阶段且本回合手牌上限-1；三张，回复1点体力；四张，摸四张牌。","dh":"出牌阶段限一次，你可以观看一名其他角色的手牌，然后你可以弃置你与其手里共计四张不同花色的牌。若如此做，根据此次弃置你的牌数量执行以下效果：没有，体力上限减1；一张，结束出牌阶段且本回合手牌上限-1；三张，回复1点体力；四张，摸四张牌。","gn":"神甘宁"},{"id":"ty_ex__fencheng","cn":"焚城","t":"乱世谋焚","g":1,"d":"限定技，出牌阶段，你可以选择一名角色，从该角色开始，所有其他角色依次选择一项：1.弃置至少X张牌（X为上一名角色因此弃置的牌数+1）；2.你对其造成2点火焰伤害。","dh":"限定技，出牌阶段，你可以选择一名角色，从该角色开始，所有其他角色依次选择一项：1.弃置至少X张牌（X为上一名角色因此弃置的牌数+1）；2.你对其造成2点火焰伤害。","gn":"界李儒"},{"id":"ol_ex__luanwu","cn":"乱武","t":"洞察先机者","g":1,"d":"限定技，出牌阶段，你可以令所有其他角色依次选择一项：1.对距离最小的另一名角色使用【杀】；2.失去1点体力。最后，你可以视为使用一张无距离次数限制的【杀】。","dh":"限定技，出牌阶段，你可以令所有其他角色依次选择一项：1.对距离最小的另一名角色使用【杀】；2.失去1点体力。最后，你可以视为使用一张无距离次数限制的【杀】。","gn":"贾诩"},{"id":"luanji","cn":"乱击","t":"高贵的名门","g":1,"d":"出牌阶段，你可以将任意两张相同花色的手牌当【万箭齐发】使用。","dh":"出牌阶段，你可以将任意两张相同花色的手牌当【万箭齐发】使用。","gn":"袁绍"},{"id":"ol__sanyao","cn":"散谣","t":"街亭之殇","g":1,"d":"出牌阶段各限一次，你可以弃置一张牌，对一名体力值最大/手牌数最多的角色造成1点伤害。","dh":"出牌阶段各限一次，你可以弃置一张牌，对一名体力值最大/手牌数最多的角色造成1点伤害。","gn":"马谡"},{"id":"qice","cn":"奇策","t":"曹魏的谋主","g":1,"d":"出牌阶段限一次，你可以将所有的手牌当任意普通锦囊牌使用。","dh":"出牌阶段限一次，你可以将所有的手牌当任意普通锦囊牌使用。","gn":"荀攸"},{"id":"guangu","cn":"观骨","t":"慨然永怀","g":1,"d":"转换技，出牌阶段限一次，阳：你可以观看牌堆顶至多四张牌；阴：你可以观看一名角色至多四张手牌。然后你可以使用其中一张牌。","dh":"转换技，出牌阶段限一次，阳：你可以观看牌堆顶至多四张牌；阴：你可以观看一名角色至多四张手牌。然后你可以使用其中一张牌。","gn":"族钟琰"},{"id":"mobile__mutao","cn":"募讨","t":"坚朴的忠相","g":1,"d":"出牌阶段限一次，你可以选择一名角色，令其将手牌中所有的【杀】置于其武将牌上，然后其依次将这些【杀】随机交给由其下家开始的每一名角色，然后其对最后一名角色造成X点伤害（X为最后一名角色手牌中【杀】的数量且至多为2）。","dh":"出牌阶段限一次，你可以选择一名角色，令其将手牌中所有的【杀】置于其武将牌上，然后其依次将这些【杀】随机交给由其下家开始的每一名角色，然后其对最后一名角色造成X点伤害（X为最后一名角色手牌中【杀】的数量且至多为2）。","gn":"鲍信"},{"id":"ol__shanjia","cn":"缮甲","t":"虎豹骑首","g":1,"d":"游戏开始时，你获得3个“损”标记。当你失去装备牌后，你移去1个“损”。出牌阶段限一次，你可以摸三张牌，并可以使用一张【杀】，然后你此阶段使用下X张手牌时，你弃置一张牌（X为“损”数）。若如此做，此阶段结束时，若你此阶段未因“缮甲”弃置过牌或仅弃置过装备牌，你可以视为使用一张无距离限制的【杀】。","dh":"游戏开始时，你获得3个“损”标记。当你失去装备牌后，你移去1个“损”。出牌阶段限一次，你可以摸三张牌，并可以使用一张【杀】，然后你此阶段使用下X张手牌时，你弃置一张牌（X为“损”数）。若如此做，此阶段结束时，若你此阶段未因“缮甲”弃置过牌或仅弃置过装备牌，你可以视为使用一张无距离限制的【杀】。","gn":"曹纯"},{"id":"xiongluan","cn":"雄乱","t":"北地枪王","g":1,"d":"限定技，出牌阶段，你可以废除你的判定区和装备区，然后指定一名其他角色。直到回合结束，你对其使用牌无距离和次数限制，其不能使用和打出手牌。","dh":"限定技，出牌阶段，你可以废除你的判定区和装备区，然后指定一名其他角色。直到回合结束，你对其使用牌无距离和次数限制，其不能使用和打出手牌。","gn":"张绣"},{"id":"jianhe","cn":"剑合","t":"双剑化龙","g":1,"d":"出牌阶段每名角色限一次，你可以重铸至少两张同名牌或至少两张装备牌，令一名角色选择一项：1.重铸等量张与之类型相同的牌；2.受到你造成的1点雷电伤害。","dh":"出牌阶段每名角色限一次，你可以重铸至少两张同名牌或至少两张装备牌，令一名角色选择一项：1.重铸等量张与之类型相同的牌；2.受到你造成的1点雷电伤害。","gn":"张华"},{"id":"pingduan","cn":"平端","t":"瀚海鲸波","g":1,"d":"出牌阶段限一次，你可以令一名角色依次执行：1.使用一张基本牌；2.重铸一张锦囊牌；3.令你获得其装备区一张牌。其每执行一项便摸一张牌。","dh":"出牌阶段限一次，你可以令一名角色依次执行：1.使用一张基本牌；2.重铸一张锦囊牌；3.令你获得其装备区一张牌。其每执行一项便摸一张牌。","gn":"轲比能"},{"id":"manwang","cn":"蛮王","t":"勒格诗惹","g":1,"d":"出牌阶段，你可以弃置任意张牌依次执行前等量项：1.获得〖叛侵〗；2.摸一张牌；3.回复1点体力；4.摸两张牌并失去〖叛侵〗。","dh":"出牌阶段，你可以弃置任意张牌依次执行前等量项：1.获得〖叛侵〗；2.摸一张牌；3.回复1点体力；4.摸两张牌并失去〖叛侵〗。","gn":"孟获"},{"id":"renche","cn":"刃掣","t":"火神的祝佑","g":1,"d":"出牌阶段限X次，你可以弃置X张牌并令至多X名其他角色各弃置一张牌（X为本回合弃牌堆中【杀】的数量且至少为1）。每有角色因此弃置牌不为【杀】，你便摸一张牌。","dh":"出牌阶段限X次，你可以弃置X张牌并令至多X名其他角色各弃置一张牌（X为本回合弃牌堆中【杀】的数量且至少为1）。每有角色因此弃置牌不为【杀】，你便摸一张牌。","gn":"谋祝融"},{"id":"gushe","cn":"鼓舌","t":"螳臂当车","g":1,"d":"出牌阶段限一次，你可以用一张手牌与至多三名角色同时拼点，然后依次结算拼点结果，没赢的角色选择一项：1.弃置一张牌；2.令你摸一张牌。若拼点没赢的角色是你，你需先获得一个“饶舌”标记（你有7个饶舌标记时，你死亡）。","dh":"出牌阶段限一次，你可以用一张手牌与至多三名角色同时拼点，然后依次结算拼点结果，没赢的角色选择一项：1.弃置一张牌；2.令你摸一张牌。若拼点没赢的角色是你，你需先获得一个“饶舌”标记（你有7个饶舌标记时，你死亡）。","gn":"王朗"},{"id":"ol__zhengbing","cn":"整兵","t":"利刃风骑","g":1,"d":"群势力技，出牌阶段限三次，你可以重铸一张牌，若此牌为：\n【杀】，你的手牌上限+1；\n【闪】，你摸一张牌；\n【桃】或【酒】，此回合结束时，你执行一个额外的出牌阶段。然后若你以此法触发过所有选项，你变更势力至魏。","dh":"群势力技，出牌阶段限三次，你可以重铸一张牌，若此牌为：\n【杀】，你的手牌上限+1；\n【闪】，你摸一张牌；\n【桃】或【酒】，此回合结束时，你执行一个额外的出牌阶段。然后若你以此法触发过所有选项，你变更势力至魏。","gn":"张辽"},{"id":"ol__pingtao","cn":"平讨","t":"以时进讨","g":1,"d":"出牌阶段限一次，你可以令一名其他角色选择一项：1.交给你一张牌，然后你本回合使用的下一张【杀】可以多指定一个目标；2.你视为对其使用一张【杀】（有次数限制）。","dh":"出牌阶段限一次，你可以令一名其他角色选择一项：1.交给你一张牌，然后你本回合使用的下一张【杀】可以多指定一个目标；2.你视为对其使用一张【杀】（有次数限制）。","gn":"闪孙坚"},{"id":"qianfux","cn":"迁附","t":"帷幄擎炬","g":1,"d":"转换技，出牌阶段，阳：你可以将一张黑色牌当【过河拆桥】使用；阴，你可以将一张红色牌当【火攻】使用。结算结束后，你可以将因此弃置的牌置于牌堆顶。","dh":"转换技，出牌阶段，阳：你可以将一张黑色牌当【过河拆桥】使用；阴，你可以将一张红色牌当【火攻】使用。结算结束后，你可以将因此弃置的牌置于牌堆顶。","gn":"谋许攸"},{"id":"xixiang","cn":"西向","t":"一战天下定","g":1,"d":"出牌阶段各限一次，你可以将至少X张牌当【杀】或【决斗】对一名角色使用（无距离次数限制，X为所有角色本回合使用基本牌数+1）。此牌结算后，若其体力值：大于你的手牌数，你摸一张牌；大于你的体力值，你回复1点体力，然后获得其一张牌。","dh":"出牌阶段各限一次，你可以将至少X张牌当【杀】或【决斗】对一名角色使用（无距离次数限制，X为所有角色本回合使用基本牌数+1）。此牌结算后，若其体力值：大于你的手牌数，你摸一张牌；大于你的体力值，你回复1点体力，然后获得其一张牌。","gn":"曹操"},{"id":"xufa","cn":"蓄发","t":"社稷之器","g":1,"d":"出牌阶段各限一次，你可以：1.将至少半数手牌置于你的武将牌上，称为“蓄发”，然后你可以将一张牌当“蓄发”中的任意普通锦囊牌使用；2.移去至少半数“蓄发”牌，然后你可以将一张牌当移去牌中的任意普通锦囊牌使用。","dh":"出牌阶段各限一次，你可以：1.将至少半数手牌置于你的武将牌上，称为“蓄发”，然后你可以将一张牌当“蓄发”中的任意普通锦囊牌使用；2.移去至少半数“蓄发”牌，然后你可以将一张牌当移去牌中的任意普通锦囊牌使用。","gn":"蒋琬"},{"id":"qingyix","cn":"清议","t":"朗朗日月","g":1,"d":"出牌阶段限一次，你可以与至多两名有牌的其他角色同时弃置一张牌，若类型相同，你可以重复此流程。若以此法弃置了两种颜色的牌，结束阶段，你可以获得其中颜色不同的牌各一张。","dh":"出牌阶段限一次，你可以与至多两名有牌的其他角色同时弃置一张牌，若类型相同，你可以重复此流程。若以此法弃置了两种颜色的牌，结束阶段，你可以获得其中颜色不同的牌各一张。","gn":"夏侯玄"},{"id":"shengong","cn":"神工","t":"鬼斧神工","g":1,"d":"出牌阶段各限一次，你可以弃置一张武器/防具/坐骑或宝物牌，进行一次“锻造”，选择一张武器/防具/宝物牌置于一名角色的装备区（替换原装备）。当以此法获得的装备牌进入弃牌堆时，销毁之，然后此回合结束阶段，你摸一张牌。","dh":"出牌阶段各限一次，你可以弃置一张武器/防具/坐骑或宝物牌，进行一次“锻造”，选择一张武器/防具/宝物牌置于一名角色的装备区（替换原装备）。当以此法获得的装备牌进入弃牌堆时，销毁之，然后此回合结束阶段，你摸一张牌。","gn":"蒲元"},{"id":"lilun","cn":"离论","t":"相机而动","g":1,"d":"出牌阶段限一次，你可以重铸两张牌名相同的牌（不能是本回合以此法重铸过的牌名）并可以使用其中一张牌。","dh":"出牌阶段限一次，你可以重铸两张牌名相同的牌（不能是本回合以此法重铸过的牌名）并可以使用其中一张牌。","gn":"族王广"},{"id":"mansi","cn":"蛮嗣","t":"花俏蛮娇","g":1,"d":"出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。","dh":"出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。","gn":"花鬘"},{"id":"yishid","cn":"移势","t":"天阶登志","g":1,"d":"出牌阶段限一次，你可保留手牌中每个花色各一张牌并展示，将其余牌置入弃牌堆，然后移动场上的一张牌。若你未因此失去手牌，直到你的下个回合开始，你不因使用失去与移动牌花色相同的牌后，摸一张牌。","dh":"出牌阶段限一次，你可保留手牌中每个花色各一张牌并展示，将其余牌置入弃牌堆，然后移动场上的一张牌。若你未因此失去手牌，直到你的下个回合开始，你不因使用失去与移动牌花色相同的牌后，摸一张牌。","gn":"谋董昭"},{"id":"zuifeng","cn":"醉锋","t":"雅量之魁英","g":1,"d":"出牌阶段限X次（X为你的体力上限），你可以弃置一个花色的唯一手牌并选择一名角色，你观看其的手牌并展示其中一张。若弃置牌与展示牌花色相同，你对其造成1点火焰伤害。其可以将此牌当【酒】对你使用。","dh":"出牌阶段限X次（X为你的体力上限），你可以弃置一个花色的唯一手牌并选择一名角色，你观看其的手牌并展示其中一张。若弃置牌与展示牌花色相同，你对其造成1点火焰伤害。其可以将此牌当【酒】对你使用。","gn":"谋周瑜"},{"id":"yanru","cn":"晏如","t":"中才之相","g":1,"d":"出牌阶段各限一次，若你的手牌数为：奇数，你可以摸三张牌，然后弃置至少半数手牌；偶数，你可以弃置至少半数手牌，然后摸三张牌。","dh":"出牌阶段各限一次，若你的手牌数为：奇数，你可以摸三张牌，然后弃置至少半数手牌；偶数，你可以弃置至少半数手牌，然后摸三张牌。","gn":"费祎"},{"id":"zhubei","cn":"逐北","t":"踌躇的孤雁","g":1,"d":"出牌阶段限两次，你可以选择一名其他角色，令其将至少X张牌当【杀】或【决斗】对你使用（不能选择本阶段以此法选择过的牌名，X为所有角色本回合使用基本牌数+1）。若你以此法受到伤害后，你可以获得伤害牌；若你未以此法受到伤害，你回复1点体力，然后可以与其交换手牌。","dh":"出牌阶段限两次，你可以选择一名其他角色，令其将至少X张牌当【杀】或【决斗】对你使用（不能选择本阶段以此法选择过的牌名，X为所有角色本回合使用基本牌数+1）。若你以此法受到伤害后，你可以获得伤害牌；若你未以此法受到伤害，你回复1点体力，然后可以与其交换手牌。","gn":"陆逊"},{"id":"caifeng","cn":"采风","t":"地载十六州","g":1,"d":"出牌阶段每幅地图限一次，你可以弃置任意张牌，然后从牌堆或弃牌堆中随机获得等量张其余花色的牌。","dh":"出牌阶段每幅地图限一次，你可以弃置任意张牌，然后从牌堆或弃牌堆中随机获得等量张其余花色的牌。","gn":"裴秀"},{"id":"lunzhan","cn":"轮战","t":"万夫之勇","g":1,"d":"出牌阶段，你可以将任意张牌当一张【决斗】使用（至多为5，且本回合不可重复）。若你以此法对唯一目标造成了伤害，你可以摸X张牌，然后你本回合不能再对目标角色发动此技能（X为本回合你使用牌指定其为目标的次数）。","dh":"出牌阶段，你可以将任意张牌当一张【决斗】使用（至多为5，且本回合不可重复）。若你以此法对唯一目标造成了伤害，你可以摸X张牌，然后你本回合不能再对目标角色发动此技能（X为本回合你使用牌指定其为目标的次数）。","gn":"谋文丑"},{"id":"wance","cn":"完策","t":"良平之奇","g":1,"d":"出牌阶段限一次，你可以指定一名角色并声明一张指定唯一目标的普通锦囊牌，然后其依次将X张手牌当此牌使用（X为游戏轮数且至多为3）。其以此法指定目标时，你可以弃置一张牌并更改目标。","dh":"出牌阶段限一次，你可以指定一名角色并声明一张指定唯一目标的普通锦囊牌，然后其依次将X张手牌当此牌使用（X为游戏轮数且至多为3）。其以此法指定目标时，你可以弃置一张牌并更改目标。","gn":"谋贾诩"},{"id":"zexing","cn":"择行","t":"伊侍佐佑","g":1,"d":"出牌阶段限一次，你可以展示一张牌并选择一名其他角色，令其选择一项：1.你观看其手牌并获得两张与展示牌花色不同的牌，然后其获得展示牌；2.其失去1点体力，然后你可以重新选择一名其他角色并重复此流程（每回合每名角色限一次）。","dh":"出牌阶段限一次，你可以展示一张牌并选择一名其他角色，令其选择一项：1.你观看其手牌并获得两张与展示牌花色不同的牌，然后其获得展示牌；2.其失去1点体力，然后你可以重新选择一名其他角色并重复此流程（每回合每名角色限一次）。","gn":"唐棠"},{"id":"kuangjuan","cn":"狂狷","t":"狂才傲世","g":1,"d":"出牌阶段限X次（X为你的体力上限），你可以将手牌数调整至与一名其他角色相同，然后摸你弃置牌数的牌。你本回合使用以此法摸的牌无次数限制。","dh":"出牌阶段限X次（X为你的体力上限），你可以将手牌数调整至与一名其他角色相同，然后摸你弃置牌数的牌。你本回合使用以此法摸的牌无次数限制。","gn":"祢衡"},{"id":"yiji","cn":"遗计","t":"早终的先知","g":2,"d":"当你受到1点伤害后，你可以观看牌堆顶的两张牌并任意分配它们。","dh":"当你受到1点伤害后，你可以观看牌堆顶的两张牌并任意分配它们。","gn":"郭嘉"},{"id":"fangzhu","cn":"放逐","t":"霸业继承者","g":2,"d":"当你受到伤害后，你可以令一名其他角色翻面，然后其摸X张牌（X为你已损失的体力值）。","dh":"当你受到伤害后，你可以令一名其他角色翻面，然后其摸X张牌（X为你已损失的体力值）。","gn":"曹丕"},{"id":"ex__jianxiong","cn":"奸雄","t":"治世之能臣","g":2,"d":"当你受到伤害后，你可以获得对你造成伤害的牌并摸一张牌。","dh":"当你受到伤害后，你可以获得对你造成伤害的牌并摸一张牌。","gn":"界曹操"},{"id":"kuangshou","cn":"㑌守","t":"委蛇两端","g":2,"d":"锁定技，当你受到伤害后，你摸三张牌，然后弃置X张牌（X为本回合受到过伤害的角色数）。","dh":"锁定技，当你受到伤害后，你摸三张牌，然后弃置X张牌（X为本回合受到过伤害的角色数）。","gn":"韩馥"},{"id":"linjie","cn":"临节","t":"无愆垣下","g":2,"d":"锁定技，当你受到伤害后，伤害来源须弃置一张手牌，若为【杀】，你摸一张牌。","dh":"锁定技，当你受到伤害后，伤害来源须弃置一张手牌，若为【杀】，你摸一张牌。","gn":"袁涣"},{"id":"ol__guixin","cn":"归心","t":"天下归心","g":2,"d":"当你受到1点伤害后，你可以随机获得所有其他角色区域里的一张牌，然后你翻面。","dh":"当你受到1点伤害后，你可以随机获得所有其他角色区域里的一张牌，然后你翻面。","gn":"神曹操"},{"id":"yuce","cn":"御策","t":"法不容情","g":2,"d":"当你受到伤害后，你可以展示一张手牌，令伤害来源弃置一张类别不同的手牌，否则你回复1点体力。","dh":"当你受到伤害后，你可以展示一张手牌，令伤害来源弃置一张类别不同的手牌，否则你回复1点体力。","gn":"满宠"},{"id":"huanghan","cn":"惶汗","t":"机捷谈笑","g":2,"d":"当你受到牌造成的伤害后，你可以摸X张牌（X为此牌牌名字数）并弃置你已损失体力值张牌；若不为本回合首次发动，你视为未发动过〖保族〗。","dh":"当你受到牌造成的伤害后，你可以摸X张牌（X为此牌牌名字数）并弃置你已损失体力值张牌；若不为本回合首次发动，你视为未发动过〖保族〗。","gn":"族钟毓"},{"id":"huituo","cn":"恢拓","t":"天资的明君","g":2,"d":"当你受到伤害后，你可以令一名角色进行判定，若结果为：红色，其回复1点体力；黑色，其摸X张牌（X为伤害值）。","dh":"当你受到伤害后，你可以令一名角色进行判定，若结果为：红色，其回复1点体力；黑色，其摸X张牌（X为伤害值）。","gn":"曹叡"},{"id":"chouce","cn":"筹策","t":"社稷的先驱","g":2,"d":"当你受到1点伤害后，你可以进行判定，若结果为：黑色，你弃置一名角色区域里的一张牌；红色，你令一名角色摸一张牌（先辅的角色摸两张）。","dh":"当你受到1点伤害后，你可以进行判定，若结果为：黑色，你弃置一名角色区域里的一张牌；红色，你令一名角色摸一张牌（先辅的角色摸两张）。","gn":"戏志才"},{"id":"liejie","cn":"烈节","t":"慧眼识君","g":2,"d":"当你受到伤害后，你可以弃置至多三张牌并摸等量张牌，然后你可以弃置伤害来源至多X张牌（X为你以此法弃置的红色牌数）。","dh":"当你受到伤害后，你可以弃置至多三张牌并摸等量张牌，然后你可以弃置伤害来源至多X张牌（X为你以此法弃置的红色牌数）。","gn":"卫兹"},{"id":"jieming","cn":"节命","t":"驱虎吞狼","g":2,"d":"当你受到1点伤害后，你可以令一名角色将手牌补至X张（X为其体力上限且最多为5）。","dh":"当你受到1点伤害后，你可以令一名角色将手牌补至X张（X为其体力上限且最多为5）。","gn":"荀彧"},{"id":"ol_ex__chengxiang","cn":"称象","t":"神通妙算","g":2,"d":"当你受到1点伤害后，你可以亮出牌堆顶四张牌，获得其中任意张数量点数之和不大于13的牌，将其余的牌置入弃牌堆。若获得的牌点数之和恰好为13，你下次发动〖称象〗时多亮出一张牌。","dh":"当你受到1点伤害后，你可以亮出牌堆顶四张牌，获得其中任意张数量点数之和不大于13的牌，将其余的牌置入弃牌堆。若获得的牌点数之和恰好为13，你下次发动〖称象〗时多亮出一张牌。","gn":"界曹冲"},{"id":"ol_ex__danxin","cn":"殚心","t":"垂宪后叶","g":2,"d":"当你受到伤害后，你可以摸X张牌，然后<a href='ol_ex__jiaozhao_href'>修改〖矫诏〗</a>（X为你修改〖矫诏〗的次数）。","dh":"当你受到伤害后，你可以摸X张牌，然后修改〖矫诏〗（X为你修改〖矫诏〗的次数）。","gn":"界郭皇后"},{"id":"jianxuan","cn":"谏旋","t":"魁立倾厦","g":2,"d":"当你受到伤害后，你可以令一名角色摸一张牌，若其手牌数与〖刚述〗中的任意项相同，其重复此流程。","dh":"当你受到伤害后，你可以令一名角色摸一张牌，若其手牌数与〖刚述〗中的任意项相同，其重复此流程。","gn":"曹羲"},{"id":"shisuan","cn":"蓍算","t":"尔卜尔筮","g":2,"d":"锁定技，当你受到伤害后，你重铸一张牌，伤害来源选择一项：1.失去1点体力；2.交给你其装备区内一张牌；3.翻面。","dh":"锁定技，当你受到伤害后，你重铸一张牌，伤害来源选择一项：1.失去1点体力；2.交给你其装备区内一张牌；3.翻面。","gn":"牛辅"},{"id":"lixian","cn":"理贤","t":"才惠双绝","g":2,"d":"当你受到伤害后，你可将一张牌当【无中生有】使用。当你以此法使用过三种不同牌名的锦囊牌后，此技能于你的结束阶段也可发动。","dh":"当你受到伤害后，你可将一张牌当【无中生有】使用。当你以此法使用过三种不同牌名的锦囊牌后，此技能于你的结束阶段也可发动。","gn":"谋黄月英"},{"id":"ol__xingshen","cn":"省身","t":"省身明德","g":2,"d":"当你受到伤害后，你可以摸随机1~2张牌且令下一次发动〖严教〗亮出的牌数+X（X为你已损失体力值，至多亮出十张）。","dh":"当你受到伤害后，你可以摸随机1~2张牌且令下一次发动〖严教〗亮出的牌数+X（X为你已损失体力值，至多亮出十张）。","gn":"张昌蒲"},{"id":"siqi","cn":"思泣","t":"红烛垂泪","g":2,"d":"当你的牌移至弃牌堆后，你将其中的红色牌置于牌堆底。当你受到伤害后，你可以亮出牌堆底的X张牌（X为从牌堆底开始连续的红色牌数且至多为3），依次可以使用其中的所有【桃】、【无中生有】和装备牌（可以对其他角色使用），然后摸等同于其他牌数的牌。","dh":"当你的牌移至弃牌堆后，你将其中的红色牌置于牌堆底。当你受到伤害后，你可以亮出牌堆底的X张牌（X为从牌堆底开始连续的红色牌数且至多为3），依次可以使用其中的所有【桃】、【无中生有】和装备牌（可以对其他角色使用），然后摸等同于其他牌数的牌。","gn":"薛灵芸"},{"id":"yashi","cn":"雅士","t":"仰观太虚","g":2,"d":"当你受到伤害后，你可以选择一项：1.令伤害来源的非锁定技无效直到其下个回合开始；2.对一名其他角色发动一次〖观虚〗。","dh":"当你受到伤害后，你可以选择一项：1.令伤害来源的非锁定技无效直到其下个回合开始；2.对一名其他角色发动一次〖观虚〗。","gn":"黄承彦"},{"id":"jilei","cn":"鸡肋","t":"恃才放旷","g":2,"d":"当你受到伤害后，你可以声明一种牌的类别（基本牌、锦囊牌、装备牌），伤害来源不能使用、打出或弃置该类别的手牌直到回合结束。","dh":"当你受到伤害后，你可以声明一种牌的类别（基本牌、锦囊牌、装备牌），伤害来源不能使用、打出或弃置该类别的手牌直到回合结束。","gn":"杨修"},{"id":"ex__fankui","cn":"反馈","t":"心吞三国","g":2,"d":"当你受到1点伤害后，你可以获得来源的一张牌。","dh":"当你受到1点伤害后，你可以获得来源的一张牌。","gn":"界司马懿"},{"id":"miaoxin","cn":"妙心","t":"环佩解君","g":2,"d":"锁定技，当你受到1点伤害后，若〖温宜〗的可发动次数为0，你摸一张牌并令〖温宜〗的可发动次数+1，否则你摸两张牌。。","dh":"锁定技，当你受到1点伤害后，若〖温宜〗的可发动次数为0，你摸一张牌并令〖温宜〗的可发动次数+1，否则你摸两张牌。。","gn":"环淑君"},{"id":"biyue","cn":"闭月","t":"绝世的舞姬","g":3,"d":"结束阶段开始时，你可以摸一张牌。","dh":"结束阶段开始时，你可以摸一张牌。","gn":"貂蝉"},{"id":"ol__jushou","cn":"据守","t":"固若金汤","g":3,"d":"结束阶段，你可以翻面，摸四张牌，然后选择一项：1.使用一张装备牌手牌；2.弃置一张非装备牌手牌。","dh":"结束阶段，你可以翻面，摸四张牌，然后选择一项：1.使用一张装备牌手牌；2.弃置一张非装备牌手牌。","gn":"曹仁"},{"id":"mozhi","cn":"默识","t":"归汉的才女","g":3,"d":"结束阶段，你可以将一张手牌当你本回合出牌阶段使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张手牌当你本回合出牌阶段使用过的第二张基本牌或普通锦囊牌使用。","dh":"结束阶段，你可以将一张手牌当你本回合出牌阶段使用过的第一张基本牌或普通锦囊牌使用，然后你可以将一张手牌当你本回合出牌阶段使用过的第二张基本牌或普通锦囊牌使用。","gn":"蔡文姬"},{"id":"lizhan","cn":"励战","t":"鬼神之勇","g":3,"d":"结束阶段，你可以令任意名已受伤的角色摸一张牌。","dh":"结束阶段，你可以令任意名已受伤的角色摸一张牌。","gn":"曹仁"},{"id":"zhiyan","cn":"直言","t":"狂直之士","g":3,"d":"结束阶段，你可以令一名角色摸一张牌并展示之，若为装备牌，其使用此牌并回复1点体力。","dh":"结束阶段，你可以令一名角色摸一张牌并展示之，若为装备牌，其使用此牌并回复1点体力。","gn":"虞翻"},{"id":"ranji","cn":"燃己","t":"炎志灼心","g":3,"d":"限定技，结束阶段，若你本回合使用过牌的阶段数：不小于体力值，你可以获得〖困奋〗；不大于体力值，你可以获得〖诈降〗。若如此做，你将手牌数或体力值调整至体力上限，然后你不能回复体力，直到你杀死角色。","dh":"限定技，结束阶段，若你本回合使用过牌的阶段数：不小于体力值，你可以获得〖困奋〗；不大于体力值，你可以获得〖诈降〗。若如此做，你将手牌数或体力值调整至体力上限，然后你不能回复体力，直到你杀死角色。","gn":"谋姜维"},{"id":"kudu","cn":"苦渡","t":"歧路也汤汤","g":3,"d":"限定技，结束阶段，你可以重铸两张牌，令一名角色下X个回合结束时摸一张牌，其第X个回合后执行一个额外回合（X为你重铸牌点数之差且至多为5）。","dh":"限定技，结束阶段，你可以重铸两张牌，令一名角色下X个回合结束时摸一张牌，其第X个回合后执行一个额外回合（X为你重铸牌点数之差且至多为5）。","gn":"族杨众"},{"id":"zuilun","cn":"罪论","t":"临难死义","g":3,"d":"结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便获得其中的一张，然后以任意顺序放回其余的牌：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色失去1点体力。","dh":"结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便获得其中的一张，然后以任意顺序放回其余的牌：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色失去1点体力。","gn":"诸葛瞻"},{"id":"jieli","cn":"诫厉","t":"意前笔启","g":3,"d":"结束阶段，你可以选择一名角色，观看其手牌中牌名字数最大的牌和牌堆顶的X张牌，然后你可以交换其中等量的牌（X为你本回合使用过的牌名字数的最大值）。","dh":"结束阶段，你可以选择一名角色，观看其手牌中牌名字数最大的牌和牌堆顶的X张牌，然后你可以交换其中等量的牌（X为你本回合使用过的牌名字数的最大值）。","gn":"族钟繇"},{"id":"miji","cn":"秘计","t":"大义不惜","g":3,"d":"结束阶段，你可以摸X张牌（X为你已损失体力值），然后你可以将等量手牌分配给其他角色。","dh":"结束阶段，你可以摸X张牌（X为你已损失体力值），然后你可以将等量手牌分配给其他角色。","gn":"王异"},{"id":"fenchao","cn":"焚巢","t":"烛照官渡","g":3,"d":"限定技，结束阶段，你可以令一名角色获得弃牌堆中的伤害牌（不能超过存活角色数），这些牌造成的伤害改为火焰伤害。","dh":"限定技，结束阶段，你可以令一名角色获得弃牌堆中的伤害牌（不能超过存活角色数），这些牌造成的伤害改为火焰伤害。","gn":"谋许攸"},{"id":"ol_ex__zhuiyi","cn":"追忆","t":"后后嘉荣","g":3,"d":"限定技，结束阶段，你可以令一名其他角色摸三张牌并回复1点体力。然后你死亡时，可以再次对其发动本技能。","dh":"限定技，结束阶段，你可以令一名其他角色摸三张牌并回复1点体力。然后你死亡时，可以再次对其发动本技能。","gn":"界步练师"},{"id":"zhengu","cn":"镇骨","t":"扣弦的豪将","g":3,"d":"结束阶段，你可以选择一名其他角色，本回合结束时和其下个回合结束时，其将手牌摸或弃至与你手牌数量相同（至多摸至五张）。","dh":"结束阶段，你可以选择一名其他角色，本回合结束时和其下个回合结束时，其将手牌摸或弃至与你手牌数量相同（至多摸至五张）。","gn":"郝昭"},{"id":"yichi","cn":"义叱","t":"坚争抗壮","g":3,"d":"结束阶段，你可以拼点，若你赢，其依次执行〖间难〗前X个选项（X为你本回合发动〖间难〗的次数）。","dh":"结束阶段，你可以拼点，若你赢，其依次执行〖间难〗前X个选项（X为你本回合发动〖间难〗的次数）。","gn":"族杨彪"},{"id":"ol_ex__piaoling","cn":"飘零","t":"小家碧玉","g":3,"d":"结束阶段，你可判定，然后当判定结果确定后，若为<font color='red'>♥</font>，你选择：1.将判定牌置于牌堆顶；2.令一名角色获得判定牌，若其为你，你弃置一张牌。","dh":"结束阶段，你可判定，然后当判定结果确定后，若为<span style=\"color:red\">♥</span>，你选择：1.将判定牌置于牌堆顶；2.令一名角色获得判定牌，若其为你，你弃置一张牌。","gn":"界小乔"},{"id":"lianju","cn":"联句","t":"遐雁归迩","g":3,"d":"结束阶段，你可以令一名其他角色获得弃牌堆里你于本回合内使用过的至多两张颜色相同的牌，然后其下个结束阶段，你可以获得弃牌堆中其于此回合内使用过的另一种颜色的至多两张牌。","dh":"结束阶段，你可以令一名其他角色获得弃牌堆里你于本回合内使用过的至多两张颜色相同的牌，然后其下个结束阶段，你可以获得弃牌堆中其于此回合内使用过的另一种颜色的至多两张牌。","gn":"李婉"},{"id":"tianhou","cn":"天候","t":"详阴阳之妙","g":3,"d":"锁定技，结束阶段，你观看牌堆顶的三张牌并选择是否用你的手牌交换之，然后你展示牌堆顶三张牌中的一张，令一名角色根据此牌花色获得技能直到你下次发动此技能：\n<font color='red'>♥</font><a href=':tianhou_hot'>〖烈暑〗</a>；<font color='red'>♦</font><a href=':tianhou_fog'>〖凝雾〗</a>；♠<a href=':tianhou_rain'>〖骤雨〗</a>；♣<a href=':tianhou_frost'>〖严霜〗</a>。","dh":"锁定技，结束阶段，你观看牌堆顶的三张牌并选择是否用你的手牌交换之，然后你展示牌堆顶三张牌中的一张，令一名角色根据此牌花色获得技能直到你下次发动此技能：\n<span style=\"color:red\">♥</span>〖烈暑〗；<span style=\"color:red\">♦</span>〖凝雾〗；♠〖骤雨〗；♣〖严霜〗。","gn":"周群"},{"id":"ol_ex__zaiqi","cn":"再起","t":"制霸南中","g":3,"d":"结束阶段，本回合每有一张红色牌置入弃牌堆，你便可以令一名角色选择一项：1.摸一张牌；2.令你回复1点体力。","dh":"结束阶段，本回合每有一张红色牌置入弃牌堆，你便可以令一名角色选择一项：1.摸一张牌；2.令你回复1点体力。","gn":"界孟获"},{"id":"juanxia","cn":"狷狭","t":"武侯长史","g":3,"d":"结束阶段，你可以选择一名其他角色，依次视为对其使用至多两张仅指定唯一目标的普通锦囊牌。若如此做，该角色的下回合结束阶段开始时，其可以依次视为对你使用等量的【杀】。","dh":"结束阶段，你可以选择一名其他角色，依次视为对其使用至多两张仅指定唯一目标的普通锦囊牌。若如此做，该角色的下回合结束阶段开始时，其可以依次视为对你使用等量的【杀】。","gn":"杨仪"},{"id":"xingbu","cn":"星卜","t":"天行有常","g":3,"d":"结束阶段，你可以亮出牌堆顶的三张牌，然后你可以根据其中红色牌的数量，令一名你指定的其他角色获得以下效果之一：\n3张红色牌：<font color='#CC3131'>«五星连珠»</font>，其下个回合摸牌阶段额外摸2张牌、出牌阶段可以额外使用一张【杀】；\n2张红色牌：«白虹贯日»，其下个回合出牌阶段可使用【杀】的次数-1，并跳过弃牌阶段；\n不多于1张红色牌：<font color='grey'>«荧惑守心»</font>，其下个回合准备阶段弃置一张手牌。","dh":"结束阶段，你可以亮出牌堆顶的三张牌，然后你可以根据其中红色牌的数量，令一名你指定的其他角色获得以下效果之一：\n3张红色牌：<span style=\"color:#CC3131\">«五星连珠»</span>，其下个回合摸牌阶段额外摸2张牌、出牌阶段可以额外使用一张【杀】；\n2张红色牌：«白虹贯日»，其下个回合出牌阶段可使用【杀】的次数-1，并跳过弃牌阶段；\n不多于1张红色牌：<span style=\"color:grey\">«荧惑守心»</span>，其下个回合准备阶段弃置一张手牌。","gn":"谯周"},{"id":"xiangshu","cn":"襄戍","t":"冠玉啸北","g":3,"d":"限定技，结束阶段，若你本回合造成过伤害，你可以令一名已受伤角色回复X点体力并摸X张牌（X为你本回合造成的伤害值且最多为5）。","dh":"限定技，结束阶段，若你本回合造成过伤害，你可以令一名已受伤角色回复X点体力并摸X张牌（X为你本回合造成的伤害值且最多为5）。","gn":"阎柔"},{"id":"ol__biluan","cn":"避乱","t":"雄长百越","g":3,"d":"结束阶段，若有其他角色计算与你的距离为1，你可以弃置一张牌，令其他角色计算与你的距离+X（X为存活势力数）。","dh":"结束阶段，若有其他角色计算与你的距离为1，你可以弃置一张牌，令其他角色计算与你的距离+X（X为存活势力数）。","gn":"士燮"}];
+const KEY = "xushao_pingjian_v5";
+const GN = {1:"出牌阶段",2:"受到伤害后",3:"结束阶段"};
+const N = 6;
+const SEATS = ["一","二","三","四","五","六","七","八","九","十"];
+function seatIdx(who){
+  const k = SEATS.indexOf(String(who || "").replace("号位",""));
+  return k === -1 ? 99 : k + 1;
+}
+let S = load();
+let tapAnchor = null;
+let selCells = [];
+let dragging = false;
+let pickIndex = -1;
+let infoIndex = -1;
+
+function fresh(){
+  return {
+    pool: POOL.map(p => ({id:p.id, cn:p.cn, t:p.t, g:p.g, d:p.d || "", dh:p.dh || "", gn:p.gn || "", used:false})),
+    held: [],
+    mg: null,
+    draws: 0,
+    lost: 0,
+    dc: 3,
+    timerSec: 25,
+    filter: 0,
+    showTg: true,
+    showGiven: true
+  };
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.pool) && s.pool.length === POOL.length){
+        s.mg = null;
+        if(s.showGiven === undefined) s.showGiven = true;
+        if(s.timerSec === undefined) s.timerSec = (s.timerOn === false ? 0 : 25);
+        if(s.filter === undefined) s.filter = 0;
+        if(s.showTg === undefined) s.showTg = true;
+        delete s.timerOn;
+        s.pool.forEach(x => { const p = POOL.find(y => y.id === x.id); if(p){ if(!x.d) x.d = p.d || ""; if(!x.dh) x.dh = p.dh || ""; if(!x.gn) x.gn = p.gn || ""; } });
+        return s;
+      }
+    }
+  }catch(e){}
+  return fresh();
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function byId(id){ return S.pool.find(s => s.id === id); }
+function unused(){ return S.pool.filter(s => !s.used); }
+function rand(n){ return Math.floor(Math.random() * n); }
+function sample(arr, n){
+  const c = arr.slice(), out = [];
+  for(let i=0;i<n && c.length;i++){ const k = rand(c.length); out.push(c[k]); c.splice(k,1); }
+  return out;
+}
+function toast(msg){
+  const el = document.createElement("div");
+  el.textContent = msg;
+  el.style.cssText = "position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#26211c;color:#fdf8ee;padding:9px 16px;border-radius:999px;font-size:13.5px;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:88vw;text-align:center";
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
+}
+
+/* ---------- 字阵（复刻 ShiLunxBox.initGame） ---------- */
+function buildGrid(words){
+  for(let round = 0; round < 60; round++){
+    const grid = new Array(N*N).fill("");
+    let ok = true;
+    for(const w of words){
+      let placed = false;
+      for(let k = 0; k < 300; k++){
+        const dir = Math.random() < 0.5 ? "H" : "V";
+        const maxR = dir === "H" ? N : N - w.length + 1;
+        const maxC = dir === "H" ? N - w.length + 1 : N;
+        if(maxR < 1 || maxC < 1) break;
+        const r = rand(maxR), c = rand(maxC);
+        let cells = [], conflict = false;
+        for(let i = 0; i < w.length; i++){
+          const idx = dir === "H" ? r*N + (c+i) : (r+i)*N + c;
+          if(grid[idx]){ conflict = true; break; }
+          cells.push(idx);
+        }
+        if(!conflict){
+          cells.forEach((idx,i) => { grid[idx] = w[i]; });
+          placed = true; break;
+        }
+      }
+      if(!placed){ ok = false; break; }
+    }
+    if(ok) return grid;
+  }
+  return null;
+}
+
+function dcNum(){
+  return S.dc === "r" ? 3 + Math.floor(Math.random() * 4) : S.dc;
+}
+function startMg(fixedTargets){
+  const list = unused();
+  if(list.length === 0){ toast("池已经空了"); return; }
+
+  const n = Math.min(fixedTargets ? fixedTargets.length : dcNum(), list.length);
+  let targets = fixedTargets
+    ? fixedTargets.map(t => ({sid:t.sid, cn:t.cn, t:t.t}))
+    : sample(list, n).map(s => ({sid:s.id, cn:s.cn, t:s.t}));
+  const filler = sample(S.pool.map(s => s.t), 8).join("");
+
+  let words = targets.map(t => t.t);
+  let grid = buildGrid(words);
+  while(!grid && words.length > 1){
+    words = words.slice(0, -1);
+    grid = buildGrid(words);
+  }
+  if(!grid){ toast("称号太长排不进 6×6"); return; }
+  targets = targets.filter(t => words.includes(t.t));
+  const chars = filler + words.join("");
+  S.mg = {
+    targets: targets,
+    found: [],
+    grid: grid.map(ch => ({ch: ch || chars[rand(chars.length)], found:false})),
+    deadline: S.timerSec ? Date.now() + S.timerSec * 1000 : 0
+  };
+  tapAnchor = null; selCells = []; dragging = false;
+  render(); save();
+}
+function rangeCells(a, b){
+  const r1 = Math.floor(a/N), c1 = a%N, r2 = Math.floor(b/N), c2 = b%N;
+  if(r1 === r2){
+    const s = Math.min(c1,c2), e = Math.max(c1,c2), out = [];
+    for(let c = s; c <= e; c++) out.push(r1*N + c);
+    return out;
+  }
+  if(c1 === c2){
+    const s = Math.min(r1,r2), e = Math.max(r1,r2), out = [];
+    for(let r = s; r <= e; r++) out.push(r*N + c1);
+    return out;
+  }
+  return null;
+}
+function matchIndex(cells){
+  if(!S.mg || !cells || cells.length === 0) return -1;
+  if(cells.some(i => S.mg.grid[i].found)) return -1;
+  const str = cells.map(i => S.mg.grid[i].ch).join("");
+  return S.mg.targets.findIndex((t, i) => t.t === str && !S.mg.found.includes(i));
+}
+function applyFound(cells, ti){
+  const tg = S.mg.targets[ti];
+  cells.forEach(i => { S.mg.grid[i].found = true; });
+  S.mg.found.push(ti);
+  toast("找到「" + tg.t + "」→ " + (tg.cn || tg.sid));
+  const all = S.mg.found.length === S.mg.targets.length;
+  render(); save();
+  if(all) setTimeout(endMg, 800);
+  return true;
+}
+function endMg(){
+  if(!S.mg) return;
+  const mg = S.mg;
+  S.mg = null;
+  const gained = mg.found.map(i => mg.targets[i]).filter(Boolean);
+  gained.forEach(t => {
+    const s = byId(t.sid);
+    if(s && !s.used){ s.used = true; S.held.push({sid:t.sid, who:"许劭"}); }
+  });
+  S.draws++;
+  if(gained.length) toast("获得 " + gained.map(t => t.cn || t.t).join("、"));
+  render(); save();
+}
+
+/* ---------- 持有技能 ---------- */
+function useHeld(i){
+  const h = S.held[i]; if(!h) return;
+  const s = byId(h.sid);
+  S.held.splice(i,1);
+  S.lost++;
+  toast("失去「" + ((s && (s.cn || s.t)) || h.sid) + "」，许劭摸 1");
+  render(); save();
+}
+function openPick(i){
+  if(!S.held[i]) return;
+  infoIndex = -1;
+  pickIndex = i;
+  render();
+}
+function closePick(){ pickIndex = -1; render(); }
+function openInfo(i){
+  if(!S.held[i]) return;
+  pickIndex = -1;
+  infoIndex = i;
+  render();
+}
+function closeInfo(){ infoIndex = -1; render(); }
+function escHtml(t){
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function chooseSeat(n){
+  const h = S.held[pickIndex];
+  if(!h) return;
+  h.who = SEATS[n-1] + "号位";
+  pickIndex = -1;
+  S.showGiven = true;
+  toast("已传给 " + h.who);
+  render(); save();
+}
+function takeBack(i){
+  const h = S.held[i]; if(!h) return;
+  const s = byId(h.sid);
+  h.who = "许劭";
+  toast("收回「" + ((s && (s.cn || s.t)) || h.sid) + "」");
+  render(); save();
+}
+function resetAll(){
+  if(!confirm("重置本局？池和持有技能都会清空。")) return;
+  pickIndex = -1; infoIndex = -1;
+  S = fresh(); render(); save();
+}
+
+/* ---------- 渲染 ---------- */
+function renderCore(){
+  const rank = h => { const s = byId(h.sid); const g = s ? s.g : 0; return g === 2 ? 0 : (g === 1 ? 1 : 2); };
+  S.held.sort((a,b) => rank(a) - rank(b));
+  const left = S.pool.filter(s => !s.used).length;
+  document.getElementById("poolLeft").textContent = "池 " + left + "/" + S.pool.length;
+
+  const tl = document.getElementById("timings");
+  tl.style.display = S.mg ? "none" : "block";
+  tl.innerHTML = "<button class='bigStart' id='mgStart'>发动世评</button>";
+
+  const mg = document.getElementById("mgArea");
+  if(S.mg){
+    const m = S.mg;
+    const cells = m.grid.map((c,i) =>
+      "<div class='cell" + (c.found ? " found" : "") + "' data-c='" + i + "'>" + c.ch + "</div>").join("");
+    const tg = m.targets.map((t,i) =>
+      "<span class='tg" + (m.found.includes(i) ? " ok" : "") + "'>" + t.t + "</span>").join("");
+    mg.innerHTML = "<div class='mgbox'>" +
+      "<div class='mghead'><div class='ttl'>发动世评 · 找称号</div>" +
+      "<span style='flex:1'></span>" +
+      "<div class='left' id='mgLeft'>" + (S.timerSec ? S.timerSec + ".0s" : "不计时") + "</div></div>" +
+      "<div class='timerbar'><i id='mgBar' style='width:" + (S.timerSec ? "100" : "0") + "%'></i></div>" +
+      (S.showTg ? "<div class='targets'>" + tg + "</div>" : "") +
+      "<div class='gridwrap'><div class='grid' id='mgGrid'>" + cells + "</div></div>" +
+      "<div class='row' style='margin-top:10px;justify-content:center'>" +
+      "<button class='sm' id='mgEnd'>结算</button>" +
+      "<button class='plain' id='mgReroll'>重排出题</button>" +
+      "<button class='plain' id='mgQuit'>退出</button>" +
+      "</div></div>";
+  } else {
+    mg.innerHTML = "";
+  }
+
+  document.getElementById("mgCfg").innerHTML =
+    "<span style='flex:1'></span>" +
+    "<button class='plain tgBtn' id='tgBtn'>" + (S.showTg ? "提示称号" : "不提示称号") + "</button>" +
+    "<button class='plain' id='dcBtn'>" + (S.dc === "r" ? "候选 3~6" : "候选 " + S.dc + " 个") + "</button>" +
+    "<button class='plain' id='timerBtn'>" + (S.timerSec ? "计时 " + S.timerSec + "s" : "不计时") + "</button>";
+
+  const rowHtml = (h, i, showSeat) => {
+    const s = byId(h.sid) || {cn:h.sid, t:""};
+    const g = s.g || 0;
+    const gt = g === 2 ? "受伤" : (g === 3 ? "结束" : "出牌");
+    return "<li class='" + (showSeat ? "other" : "") + "'><div>" +
+      "<button class='skbtn' data-info='" + i + "'><span class='tl'>" +
+      "<span class='cn'>" + (s.cn || h.sid) + "</span>" +
+      (g ? "<span class='tag2" + (g === 1 ? "" : (g === 2 ? " g2" : " g3")) + "'>" + gt + "</span>" : "") +
+      "<span class='qi'>详</span></span>" +
+      "<span class='who'>" + s.t + "</span></button></div>" +
+      "<div class='acts'>" +
+      (showSeat ? "<span class='seatTag'>" + h.who + "</span>" : "") +
+      "<button class='sm' data-use='" + i + "'>失去</button>" +
+      (showSeat
+        ? "<button class='plain' data-take='" + i + "'>收回</button>"
+        : "<button class='plain' data-give='" + i + "'>传人</button>") +
+      "</div></li>";
+  };
+
+  document.getElementById("filters").innerHTML = [[0,"全部"],[2,"受伤"],[1,"出牌"],[3,"结束"]]
+    .map(([k,label]) => "<button class='fchip" + (S.filter === k ? (k ? " on g" + k : " on all") : "") +
+      "' data-filter='" + k + "'>" + label + "</button>").join("");
+
+  const pass = h => {
+    if(!S.filter) return true;
+    const s = byId(h.sid);
+    return !!(s && s.g === S.filter);
+  };
+  const own = S.held.map((h,i) => ({h, i})).filter(x => x.h.who === "许劭" && pass(x.h));
+  const giv = S.held.map((h,i) => ({h, i})).filter(x => x.h.who !== "许劭")
+    .sort((a,b) => seatIdx(a.h.who) - seatIdx(b.h.who) || rank(a.h) - rank(b.h));
+
+  document.getElementById("heldList").innerHTML = own.length === 0
+    ? "<div class='empty'>" + (S.filter ? "没有这个时机的技能" : "还没有持有的评鉴技能") + "</div>"
+    : own.map(x => rowHtml(x.h, x.i, false)).join("");
+
+  const gb = document.getElementById("givenBox");
+  if(giv.length){
+    gb.hidden = false;
+    document.getElementById("givenInner").classList.toggle("open", !!S.showGiven);
+    document.getElementById("givenN").textContent = String(giv.length);
+    document.getElementById("givenList").innerHTML = giv.map(x => rowHtml(x.h, x.i, true)).join("");
+  } else {
+    gb.hidden = true;
+  }
+
+  const ov = document.getElementById("overlay");
+  if(infoIndex >= 0 && S.held[infoIndex]){
+    const h = S.held[infoIndex];
+    const s = byId(h.sid) || {cn:h.sid, t:""};
+    const g = s.g || 0;
+    const gt = g === 2 ? "受伤" : (g === 3 ? "结束" : "出牌");
+    ov.innerHTML = "<div class='mask' id='mask'><div class='sheet info'>" +
+      "<div class='infohd'><div style='flex:1;min-width:0'>" +
+      "<div class='cn'>" + (s.cn || h.sid) + "</div>" +
+      "<div class='mt'>" + (s.t || "") + " · " + (h.who === "许劭" ? (s.gn || "许劭") : "已给 " + h.who) + "</div>" +
+      "</div>" +
+      (g ? "<span class='tag2" + (g === 1 ? "" : (g === 2 ? " g2" : " g3")) + "' style='margin:0'>" + gt + "</span>" : "") +
+      "</div>" +
+      "<div class='infoBody'>" + (s.dh || escHtml(s.d || "（这条技能没有收录说明）")) + "</div>" +
+      "<div class='infoFoot'><button class='plain' id='infoClose'>关闭</button></div>" +
+      "</div></div>";
+  } else if(pickIndex >= 0 && S.held[pickIndex]){
+    const s = byId(S.held[pickIndex].sid) || {};
+    ov.innerHTML = "<div class='mask' id='mask'><div class='sheet'>" +
+      "<div class='st'><div class='h'>「" + (s.cn || "") + "」传给哪位</div>" +
+      "<button class='plain' id='pickCancel'>取消</button></div>" +
+      "<div class='seats'>" + SEATS.map((x,i) =>
+        "<button class='seat' data-seat='" + (i+1) + "'>" + x + "号位</button>").join("") +
+      "</div></div></div>";
+  } else {
+    ov.innerHTML = "";
+  }
+  updateTimer();
+}
+
+/* ---------- 字阵交互 ---------- */
+function cellIndexAt(x, y){
+  const grid = document.getElementById("mgGrid");
+  if(!grid || !S.mg) return -1;
+  const r = grid.getBoundingClientRect();
+  const gap = 4;
+  const cw = (r.width - gap*(N-1)) / N;
+  let col = Math.floor((x - r.left) / (cw + gap));
+  let row = Math.floor((y - r.top) / (cw + gap));
+  if(col < 0 || col >= N || row < 0 || row >= N) return -1;
+  const cx = r.left + col*(cw+gap), cy = r.top + row*(cw+gap);
+  if(x - cx > cw || y - cy > cw) return -1;
+  return row*N + col;
+}
+function paintSel(){
+  const grid = document.getElementById("mgGrid");
+  if(!grid) return;
+  Array.prototype.forEach.call(grid.children, (el, i) => el.classList.toggle("sel", selCells.includes(i)));
+}
+function clearSel(){
+  selCells = []; tapAnchor = null; dragging = false;
+  const grid = document.getElementById("mgGrid");
+  if(grid) Array.prototype.forEach.call(grid.children, el => el.classList.remove("sel"));
+}
+function flashBad(cells){
+  const grid = document.getElementById("mgGrid");
+  if(!grid) return;
+  cells.forEach(i => {
+    const el = grid.children[i];
+    if(el){ el.classList.add("bad"); setTimeout(() => el.classList.remove("bad"), 400); }
+  });
+}
+function bindGrid(){
+  const grid = document.getElementById("mgGrid");
+  if(!grid) return;
+  grid.addEventListener("pointerdown", e => {
+    if(!S.mg) return;
+    const i = cellIndexAt(e.clientX, e.clientY);
+    if(i < 0 || S.mg.grid[i].found) return;
+    if(tapAnchor !== null && tapAnchor !== i){
+      const rg = rangeCells(tapAnchor, i);
+      if(rg && !rg.some(k => S.mg.grid[k].found)){
+        const ti = matchIndex(rg);
+        if(ti >= 0) applyFound(rg.slice(), ti);
+        else flashBad(rg);
+        clearSel();
+        return;
+      }
+    }
+    tapAnchor = i; dragging = true; selCells = [i]; paintSel();
+    try{ grid.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  grid.addEventListener("pointermove", e => {
+    if(!dragging || !S.mg || tapAnchor === null) return;
+    const i = cellIndexAt(e.clientX, e.clientY);
+    if(i < 0 || S.mg.grid[i].found) return;
+    const rg = rangeCells(tapAnchor, i);
+    if(!rg) return;
+    if(rg.some(k => S.mg.grid[k].found)) return;
+    selCells = rg; paintSel();
+    e.preventDefault();
+  });
+  grid.addEventListener("pointerup", () => {
+    if(!S.mg) return;
+    dragging = false;
+    if(selCells.length >= 2){
+      const cells = selCells.slice();
+      const ti = matchIndex(cells);
+      if(ti >= 0){ clearSel(); applyFound(cells, ti); }
+      else { flashBad(cells); clearSel(); }
+    }
+  });
+  grid.addEventListener("pointercancel", () => { clearSel(); });
+}
+
+function cycleTimer(){
+  S.timerSec = S.timerSec === 25 ? 60 : (S.timerSec === 60 ? 0 : 25);
+  if(S.mg) S.mg.deadline = S.timerSec ? Date.now() + S.timerSec * 1000 : 0;
+  render(); save();
+}
+
+/* ---------- 计时 ---------- */
+function updateTimer(){
+  if(!S.mg || !S.timerSec) return;
+  const left = Math.max(0, S.mg.deadline - Date.now());
+  const bar = document.getElementById("mgBar");
+  const txt = document.getElementById("mgLeft");
+  if(bar) bar.style.width = (left / (S.timerSec * 1000) * 100) + "%";
+  if(txt) txt.textContent = (left/1000).toFixed(1) + "s";
+  if(left <= 0 && S.mg) endMg();
+}
+setInterval(() => { if(S.mg && S.timerSec) updateTimer(); }, 200);
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", function(e){
+  if(e.target.id === "mask"){ closePick(); closeInfo(); return; }
+  const t = e.target.closest("button");
+  if(!t) return;
+  if(t.dataset.filter !== undefined){ S.filter = +t.dataset.filter; render(); save(); return; }
+  if(t.dataset.info !== undefined){ openInfo(+t.dataset.info); return; }
+  if(t.id === "infoClose"){ closeInfo(); return; }
+  if(t.dataset.seat){ chooseSeat(+t.dataset.seat); return; }
+  if(t.id === "pickCancel"){ closePick(); return; }
+  if(t.id === "mgStart"){ startMg(); return; }
+  const id = t.id;
+  if(id === "mgEnd") return endMg();
+  if(id === "mgQuit"){ S.mg = null; render(); save(); return; }
+  if(id === "mgReroll"){
+    if(!S.mg) return;
+    const keep = S.mg.targets.map(x => ({...x}));
+    S.mg = null; startMg(keep); return;
+  }
+  if(id === "tgBtn"){ S.showTg = !S.showTg; render(); save(); return; }
+  if(id === "dcBtn"){ S.dc = S.dc === 3 ? 6 : (S.dc === 6 ? "r" : 3); render(); save(); return; }
+  if(id === "timerBtn"){ cycleTimer(); return; }
+  if(id === "resetBtn") return resetAll();
+  if(t.dataset.use !== undefined){ useHeld(+t.dataset.use); return; }
+  if(t.dataset.take !== undefined){ takeBack(+t.dataset.take); return; }
+  if(t.id === "givenToggle"){ S.showGiven = !S.showGiven; render(); save(); return; }
+  if(t.dataset.give !== undefined){ openPick(+t.dataset.give); return; }
+});
+
+function render(){ renderCore(); bindGrid(); }
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>魔张角 · 天启抽技能</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --text:#efe4d8;
+    --muted:#a2938a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%), var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:640px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:14px;}
+  .title{
+    font-size:1.75rem;letter-spacing:.26em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.26em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:13px 13px 15px;margin-bottom:12px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+  .sec-tag{font-size:.68rem;color:var(--muted);letter-spacing:.05em;}
+
+  .cards{display:flex;flex-wrap:wrap;gap:8px;}
+  .card-chip{
+    border:1px solid var(--gold-dim);background:#2b2029;color:var(--gold);
+    border-radius:10px;padding:9px 14px;font-size:.86rem;letter-spacing:.04em;
+    cursor:pointer;transition:.14s;
+  }
+  .card-chip:active{background:#3a2b34;}
+  .card-chip.on{background:#3a2b34;border-color:var(--gold);box-shadow:0 0 0 2px rgba(216,176,113,.14);}
+  .card-chip .left{font-size:.66rem;color:#8f7f76;margin-left:7px;font-variant-numeric:tabular-nums;}
+  .card-chip.done{opacity:.42;}
+
+  .draw-empty{font-size:.72rem;color:#7d6c64;letter-spacing:.03em;padding:12px 0 2px;}
+
+  .draw-card{
+    margin-top:11px;border:1px solid var(--gold-dim);border-radius:12px;
+    background:linear-gradient(180deg,#2f232b,#241a21);padding:12px 13px;
+  }
+  .draw-name{font-size:1.05rem;font-weight:600;color:var(--gold);letter-spacing:.06em;}
+  .draw-name .gn{font-size:.64rem;color:#8f7f76;font-weight:400;margin-left:7px;letter-spacing:.02em;}
+  .draw-desc{font-size:.78rem;line-height:1.62;color:#c4b2a6;margin-top:6px;}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:11px;}
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);
+    border-radius:10px;padding:9px 15px;font-size:.76rem;letter-spacing:.05em;cursor:pointer;
+  }
+  .btn.ghost{color:var(--muted);}
+  .btn.gold{border-color:var(--gold-dim);background:#3a2b34;color:var(--gold);}
+  .btn.done{opacity:.5;}
+  .btn:active{transform:translateY(1px);}
+  .draw-info{font-size:.68rem;color:var(--muted);letter-spacing:.03em;}
+
+  .got{
+    position:relative;border:1px solid var(--line);border-radius:12px;
+    background:#1b1319;padding:11px 34px 11px 12px;margin-top:9px;
+  }
+  .got:first-child{margin-top:0;}
+  .got.new{border-color:var(--gold-dim);background:#241a21;}
+  .got-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;}
+  .got-idx{
+    font-size:.62rem;color:#8a6f4e;border:1px solid var(--line);border-radius:5px;
+    padding:1px 5px;font-variant-numeric:tabular-nums;line-height:1.3;
+  }
+  .got-nm{font-size:1rem;font-weight:700;color:#f3e7d9;letter-spacing:.05em;}
+  .got .gn{font-size:.66rem;color:#8b7a70;font-weight:400;letter-spacing:.02em;}
+  .got-desc{font-size:.86rem;line-height:1.7;color:#cfc0b3;margin-top:6px;letter-spacing:.01em;}
+  .got-del{
+    position:absolute;top:8px;right:8px;width:23px;height:23px;line-height:1;
+    border:1px solid var(--line);background:#241a21;color:#8a7a70;border-radius:7px;
+    font-size:.9rem;cursor:pointer;padding:0;
+  }
+  .got-del:active{background:#3a2b34;color:var(--gold);}
+
+  .empty{font-size:.72rem;color:#7d6c64;letter-spacing:.03em;padding:4px 0;}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 15px;border-radius:10px;font-size:.75rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;max-width:88vw;text-align:center;line-height:1.5;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.45rem;}
+    .draw-desc{font-size:.76rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">魔张角</div>
+  </header>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖天启〗</div>
+      <div class="sec-tag">点牌名抽一个，直接加到下面</div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">已获技能</div>
+      <div class="sec-tag"><span id="cnt">0</span> 个 · 按获得顺序</div>
+    </div>
+
+    <div id="picked"></div>
+    <div class="empty" id="pickedEmpty">还没有抽到技能</div>
+
+    <div class="btn-row">
+      <button class="btn ghost" id="undoBtn">撤销</button>
+      <button class="btn ghost" id="clearBtn">清空</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const LIB = [{"n":"伤神","d":"当每回合首次有角色受到属性伤害后，你可以进行一次【闪电】判定并令其将手牌摸至四张。","g":["族荀粲"],"f":"魏","t":""},{"n":"佐练","d":"出牌阶段限一次，你可以选择至多X名有手牌的角色（X为你的体力值），你展示这些角色的各一张手牌，你可以令这些角色各将展示的牌与弃牌堆或牌堆中的火【杀】或雷【杀】交换。","g":["蔡瑁"],"f":"魏","t":""},{"n":"佯解","d":"出牌阶段限一次，你可以与一名角色拼点。若你没赢，你可以令另一名其他角色视为对与你拼点的角色使用一张无距离限制的火【杀】。","g":["朱儁"],"f":"群","t":""},{"n":"凝寒","d":"锁定技，所有角色手牌中的♣【杀】均视为冰【杀】；当一名角色受到冰冻伤害后，你可以将造成此伤害的牌置于武将牌上。","g":["娄圭"],"f":"魏","t":""},{"n":"刚简","d":"锁定技，每个回合结束时，若你本回合未受到过伤害，你摸X张牌。（X为本回合展示、因拼点亮出、因火攻弃置的牌数，至多为5）。","g":["庞宏"],"f":"蜀","t":""},{"n":"势击","d":"准备阶段，你从牌堆或弃牌堆中获得两张花色不同的牌，然后你可以弃置一张牌，与弃置牌花色相同的牌于本回合内被展示后，你摸一张牌。你使用【火攻】造成伤害后，弃置对方【火攻】展示的牌。","g":["皇甫嵩"],"f":"群","t":""},{"n":"司天","d":"出牌阶段，你可以弃置两张不同花色的手牌，然后改变天气（从两个选项中选择一项）： 烈日：对其他角色各造成1点火焰伤害； 雷电：所有其他角色各进行一次【闪电】判定； 大浪：所有其他角色弃置装备区所有牌（没有装备则失去1点体力）； 暴雨：弃置一名角色所有手牌（没有手牌则失去1点体力）； 大雾：所有其他角色使用的下一张基本牌无效。","g":["东海龙王"],"f":"神","t":""},{"n":"堪舆","d":"当一名角色进行判定时或当你受到伤害时，你可以观看牌堆顶和牌堆底各一张牌，然后可以获得其中任意张牌并将其余牌以任意顺序置于牌堆顶。若你因此获得牌，本局游戏【闪电】对你生效的范围增加获得牌的花色点数。","g":["郭缇萦"],"f":"魏","t":""},{"n":"嬉战","d":"锁定技，其他角色回合开始时，你选择一项： 1.弃置一张牌并令你本回合〖芳踪〗失效，根据弃置牌的花色执行效果： ♠，其视为使用【酒】； ♥，你视为使用【无中生有】； ♣，你视为对其使用【铁索连环】； ♦，你视为对其使用火【杀】。 2.失去1点体力。","g":["花鬘"],"f":"蜀","t":""},{"n":"宣化","d":"准备阶段，你可以进行一次【闪电】判定，若你未受到伤害，你可以令一名角色回复1点体力；结束阶段，你可以进行一次条件反转的【闪电】判定，若你未受到伤害，你可以对一名角色造成1点雷电伤害。","g":["南华老仙"],"f":"群","t":""},{"n":"寇钞","d":"每轮每项限一次，你可以将一张牌当【杀】/【火攻】/【过河拆桥】使用，然后将此项改为最后不因使用而置入弃牌堆的基本牌或普通锦囊牌，然后若所有项均为基本牌，将所有项改为【顺手牵羊】。","g":["步度根"],"f":"群","t":""},{"n":"平襄","d":"限定技，出牌阶段，若你的体力上限大于9，你可以减9点体力上限。若如此做，你失去技能〖九伐〗且本局游戏内你的手牌上限等于体力上限，然后你可以视为使用至多九张火【杀】。","g":["神姜维"],"f":"神","t":""},{"n":"慑道","d":"其他角色的牌于你的回合内移至弃牌堆后，你可以选择一项：1.获得其中至少一张红色牌并弃置一张黑色牌，然后本回合这些牌不计入手牌上限；2.获得其中的【杀】并永久视为雷【杀】。","g":["谋张任"],"f":"群","t":""},{"n":"才濡","d":"你可将两张颜色不同的牌当作【火攻】、【铁索连环】、【无中生有】使用。（每回合每种牌名限两次）","g":["诸葛均"],"f":"群","t":""},{"n":"撼天","d":"出牌阶段限一次，你可视为使用一张【火攻】，目标须优先展示其本回合获得的牌。你造成的火焰伤害+X（X为受到伤害角色本回合获得牌的次数）。","g":["幻周瑜"],"f":"吴","t":""},{"n":"整军","d":"当你不因使用或打出失去手牌后，你可以选择一项：1.从牌堆或弃牌堆中获得一张【火攻】；2.将手牌补至体力上限。当你一轮内因此技能获得的牌数不小于2时，此技能本轮失效。","g":["皇甫嵩"],"f":"群","t":""},{"n":"晖云","d":"你可以将一张牌当【火攻】使用，然后你于此牌结算结束后选择一项（每项每轮限一次），令目标选择是否执行：1.使用展示牌，然后重铸所有手牌；2.使用一张手牌，然后重铸展示牌；3.摸一张牌。","g":["胡班"],"f":"魏","t":""},{"n":"智绝","d":"转换技，出牌阶段，阳：你可将牌堆顶的一张牌当【火攻】使用；阴：将一种颜色的手牌置入弃牌堆（每种颜色每回合限一次），然后可视为使用其中一张基本或普通锦囊牌。若未造成伤害，你令〖知天〗可见牌与观看牌数-1（至少为1），然后你摸2张牌。","g":["谋诸葛亮"],"f":"蜀","t":""},{"n":"朝凤","d":"你可以将【杀】当【闪】、【闪】当任意【杀】使用或打出。每回合限两次，当你以此法使用的牌结算结束后，你可以与至多三名角色共同拼点，赢的角色视为对所有没赢的角色使用一张火【杀】。","g":["童渊"],"f":"群","t":""},{"n":"残肆","d":"锁定技，准备阶段，你选择一名其他角色，你与其各回复1点体力，然后依次视为对其使用【杀】【决斗】和【火攻】，其每因此受到1点伤害，你摸两张牌。","g":["笮融"],"f":"群","t":""},{"n":"泥首","d":"锁定技，当你装备区里的牌进入弃牌堆后，你选择一项：1.将此牌当【闪电】使用；2.本阶段结束时，你与一名全场手牌数最少的角色交换手牌且本阶段内你无法选择此项。","g":["屈晃"],"f":"吴","t":""},{"n":"清冷","d":"其他角色回合结束时，若其体力值与手牌数之和大于等于X，你可将一张牌当无距离限制的冰【杀】对其使用。若你首次对其发动此技能，你摸一张牌（X为上一张被使用牌点数的个位数）。","g":["张春华"],"f":"晋","t":""},{"n":"渊临","d":"锁定技，每轮开始时，令所有其他角色依次判定【闪电】；其他角色的判定阶段，令其判定【闪电】；每有一名角色受到雷电伤害，你摸一张牌或回复1点体力。","g":["神张角"],"f":"神","t":""},{"n":"火厄","d":"结束阶段，你可以视为对至多四名其他角色使用一张【火攻】，若你能执行此【火攻】效果的弃牌，则你须弃置牌且此【火攻】对剩余目标无效（否则当前目标观看你的手牌）。最后你分配因此【火攻】效果展示的牌，然后若这些牌点数和小于13则你失去1点体力。","g":["糜芳"],"f":"蜀","t":""},{"n":"火计","d":"你可以将一张红色牌当【火攻】使用。你使用的【火攻】效果改为：目标角色随机展示一张手牌，然后你可以弃置一张与此牌颜色相同的手牌对其造成1点火焰伤害。","g":["界庞统","界卧龙诸葛亮"],"f":"蜀","t":""},{"n":"炎锋","d":"奋武技，出牌阶段，你可以将一张牌当火【杀】使用。若此【杀】未造成伤害且仅指定唯一目标，你令目标选择一项：1.对你造成1点伤害；2.令你摸一张牌，本回合你对其使用的下一张【杀】无效。","g":["极祝融"],"f":"蜀","t":""},{"n":"焚险","d":"出牌阶段限一次，你可以令一名角色选择一项：1.其将你或其场上的一张牌当【决斗】对一名除你以外的角色使用；2.你视为对其使用一张【火攻】。","g":["幻黄盖"],"f":"吴","t":""},{"n":"熨身","d":"出牌阶段限一次，你可以选择一名已受伤的其他角色并选择：1.令其回复1点体力，其视为对你使用冰【杀】；2.令其回复1点体力，你视为对其使用冰【杀】。","g":["族荀粲"],"f":"魏","t":""},{"n":"燎原","d":"出牌阶段限一次，你可以视为使用一张【火攻】；你使用【火攻】可以指定任意名角色为目标。","g":["念诸葛亮"],"f":"蜀","t":""},{"n":"父荫","d":"锁定技，若你的装备区里没有防具牌，手牌数不小于你的其他角色不能使用【杀】、【决斗】或【火攻】指定你为目标。","g":["诸葛瞻","界诸葛瞻"],"f":"蜀","t":""},{"n":"牙镰","d":"每阶段结束时，若你此阶段不因使用失去过【杀】，你可以视为对任意名手牌数小于等于X的角色使用一张火【杀】（X为本回合弃牌堆中【杀】的数量且至少为1）。","g":["谋祝融"],"f":"蜀","t":""},{"n":"疠火","d":"你使用非火【杀】可以改为火【杀】，此牌结算后，若造成了伤害，你弃置一张牌或失去1点体力。你使用火【杀】时可以增加一个目标。","g":["界程普"],"f":"吴","t":""},{"n":"督佐","d":"你不因此技能获得牌后，可以令一名角色获得一张火【杀】。","g":["势程普"],"f":"吴","t":""},{"n":"知天","d":"出牌阶段，牌堆顶的7张牌对你可见。你的【火攻】结算中，你可观看并选择牌堆顶7张牌中的一张牌代替【火攻】弃牌。","g":["谋诸葛亮"],"f":"蜀","t":""},{"n":"罡拳","d":"若你使用的上一张牌为“炁”，你可以将一张装备牌当指定相邻角色为目标的火【杀】使用；否则，你可以将一张锦囊牌当【决斗】使用。","g":["魔吕布"],"f":"群","t":""},{"n":"英谋","d":"转换技，游戏开始时可自选阴阳状态。每回合限一次，当你对其他角色使用牌后，你可以选择其中一个目标： 阳：你摸牌至与其相同（至多摸5张），然后视为对其使用【火攻】； 阴：令全场手牌数最多的一名角色对其使用手中所有【杀】和伤害锦囊牌（没有需弃牌至与你相同）。 若其未因此受到伤害，你对其造成1点火焰伤害。","g":["谋周瑜"],"f":"吴","t":""},{"n":"融火","d":"锁定技，有角色受到火焰伤害后，你下一次使用【火杀】或【火攻】额外指定1个目标，你使用【火杀】或【火攻】造成的伤害+X（X为全场势力数）。","g":["谋周瑜"],"f":"吴","t":""},{"n":"覆阵","d":"准备阶段，你可以失去1点体力，视为使用一张无距离限制的雷【杀】，此【杀】可以额外指定至多两个目标，你秘密选择其中一名目标角色。此【杀】结算后，你摸造成伤害值的牌；若未对你秘密选择的角色造成伤害，你再视为对这些角色使用一张雷【杀】。","g":["文鸯"],"f":"魏","t":""},{"n":"观势","d":"出牌阶段限一次，你可以将【杀】当【火攻】对任意名角色使用，当此牌未对其中一名角色造成伤害时，此牌对剩余角色视为【决斗】结算。","g":["董卓"],"f":"群","t":""},{"n":"观火","d":"出牌阶段，你可以视为使用一张【火攻】。当你以此法使用的未造成伤害的【火攻】结算后，若此次为你于此阶段内第一次发动本技能，则你令你此阶段内你使用【火攻】造成的伤害+1，否则你失去〖观火〗。","g":["皇甫嵩","起皇甫嵩"],"f":"群","t":""},{"n":"讨乱","d":"每回合限一次，当一名角色判定牌生效前，若判定结果为♠，你可以终止此次判定并选择一项：1.你获得此判定牌；2.若进行判定的角色不是你，你视为对其使用一张无距离次数限制的火【杀】。","g":["皇甫嵩"],"f":"群","t":""},{"n":"评骘","d":"转换技，出牌阶段限一次，你可以观看一名角色手牌并选择其中一张牌令其展示，阳：你弃置此牌，其视为对你使用【火攻】，若未造成伤害此技能视为未发动；阴：其使用此牌，若造成伤害则此技能视为未发动。","g":["庞宏"],"f":"蜀","t":""},{"n":"谪厄","d":"锁定技，游戏开始时，你随机将牌堆中一张【闪电】置入你的判定区；每个回合结束时，若弃牌堆中有【闪电】，你随机将其中一张置入你的判定区。","g":["郭缇萦"],"f":"魏","t":""},{"n":"谬焰","d":"转换技，阳：你可以将一张黑色牌当【火攻】使用，若此牌造成伤害，你获得本阶段展示过的所有手牌；阴：你可以将一张黑色牌当【火攻】使用，若此牌未造成伤害，本轮本技能失效。","g":["王瓘"],"f":"魏","t":""},{"n":"迁附","d":"转换技，出牌阶段，阳：你可以将一张黑色牌当【过河拆桥】使用；阴，你可以将一张红色牌当【火攻】使用。结算结束后，你可以将因此弃置的牌置于牌堆顶。","g":["谋许攸"],"f":"群","t":""},{"n":"迅矢","d":"锁定技，你使用雷【杀】无距离和次数限制；当你使用雷【杀】对一名角色造成伤害后，其随机弃置一张牌，你摸两张牌。","g":["谋张任"],"f":"群","t":""},{"n":"问天","d":"你可以将牌堆顶的牌当【无懈可击】/【火攻】使用，若此牌不为黑色/红色，此技能于本轮内失效；每回合限一次，你的任意阶段开始时，你可以观看牌堆顶五张牌，然后将其中一张牌交给一名其他角色，其余牌以任意顺序置于牌堆顶或牌堆底。","g":["诸葛亮"],"f":"蜀","t":""},{"n":"隽谋","d":"转换技，游戏开始时可自选阴阳状态，若你成为牌的目标，此牌结算后你可选择一张手牌： ①阳：此牌视为无次数、距离限制的火【杀】并摸一张牌，你可额外摸一张牌令此技能失效至本阶段结束； ②阴：此颜色牌不计入手牌上限并横置一名角色，你可额外横置一名角色令此技能失效至本阶段结束。","g":["谋陆逊"],"f":"吴","t":""},{"n":"雷击","d":"当你使用或打出【闪】或【闪电】时，你可以进行判定。当你的判定结果确定后，若结果为：♠，你可以对一名其他角色造成2点雷电伤害；♣，你回复1点体力，然后你可以对一名其他角色造成1点雷电伤害。","g":["界张角"],"f":"群","t":""},{"n":"雷劫","d":"出牌阶段限一次，你可以令一名角色判定，若结果为♠2~9，你依次视为对其使用两张雷【杀】，否则其摸两张牌。","g":["卢氏"],"f":"群","t":""},{"n":"驳龙","d":"出牌阶段限一次，你可以令一名其他角色选择一项：1.你交给其一张牌，视为对其使用一张雷【杀】；2.交给你与你手牌数等量张牌，视为对你使用一张【酒】。","g":["族王凌"],"f":"魏","t":""},{"n":"鸱张","d":"你使用伤害类卡牌无距离限制；当你使用手牌中除【闪电】外的伤害类卡牌指定第一个目标后，你可以弃置至少一张手牌，令其他角色不能使用或打出与你以此法弃置牌颜色相同的牌响应此牌。","g":["势黄祖"],"f":"群","t":""},{"n":"龙怒","d":"转换技，锁定技，出牌阶段开始时，阳：你失去1点体力，摸一张牌，你的红色手牌于此阶段内均视为火【杀】，你于此阶段内使用火【杀】无距离限制；阴：你减1点体力上限，摸一张牌，你的锦囊牌于此阶段内均视为雷【杀】，你于此阶段内使用雷【杀】无次数限制。","g":["神刘备"],"f":"神","t":""},{"n":"龙魂","d":"你可以将至多两张你的同花色的牌按以下规则使用或打出：♥当【桃】，♦当火【杀】，♣当【闪】，♠当【无懈可击】。若你以此法使用或打出了两张：♥牌，此牌回复基数+1；♦牌，此牌伤害基数+1；黑色牌，你弃置当前回合角色一张牌。","g":["高达一号","神赵云","魔张梁"],"f":"神/群","t":""}];
+const CARDS = ['火【杀】','雷【杀】','冰【杀】','【火攻】','【闪电】'];
+
+let picked = [];
+let history = [];
+let toastTimer = null;
+let newest = '';
+
+const $ = id => document.getElementById(id);
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1700);
+}
+
+function save(){ try{ localStorage.setItem('mzj-skills', JSON.stringify(picked)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem('mzj-skills');
+    if(raw){ const d = JSON.parse(raw); if(Array.isArray(d)) picked = d.filter(x => typeof x === 'string'); }
+  }catch(e){}
+}
+function snap(){ history.push(JSON.stringify(picked)); if(history.length > 40) history.shift(); }
+
+// 归一化：去掉书名号/括号/间隔号等符号，让“火杀”能命中“火【杀】”
+function norm(s){
+  return String(s).toLowerCase().replace(/[【】\[\]〖〗《》〈〉「」『』（）(){}·•・、,，。;；:：!！?？"'“”‘’\s]/g, '');
+}
+
+const BY = {};
+LIB.forEach(it=>{
+  it._n = norm(it.n);
+  it._g = norm((it.g || []).join(''));
+  it._b = it._n + it._g + norm(it.d);
+  BY[it.n] = it;
+});
+
+function poolOf(card){
+  const k = norm(card);
+  return LIB.filter(it => it._b.indexOf(k) > -1);
+}
+
+// 当前还能抽到的候选：池内 && 还没拥有（同名忽略符号，或描述完全相同都算拥有）
+function slots(card){
+  const ownedName = picked.map(norm);
+  const ownedDesc = picked.map(n => (BY[n] ? norm(BY[n].d) : ''));
+  return poolOf(card).filter(it =>
+    ownedName.indexOf(it._n) === -1 && ownedDesc.indexOf(norm(it.d)) === -1
+  );
+}
+
+function renderCards(){
+  const box = $('cards');
+  box.innerHTML = '';
+  CARDS.forEach(c=>{
+    const total = poolOf(c).length;
+    if(!total) return;            // 池子空的牌名（比如冰【杀】）不显示，免得点了个死键
+    const left = slots(c).length;
+    const d = document.createElement('div');
+    d.className = 'card-chip' + (left ? '' : ' done');
+    d.textContent = c;
+    const cnt = document.createElement('span');
+    cnt.className = 'left';
+    cnt.textContent = total ? left + '/' + total : '无';
+    d.appendChild(cnt);
+    d.addEventListener('click', ()=>drawSkill(c));
+    box.appendChild(d);
+  });
+}
+
+// 核心：按牌名从技能库中随机抽一个「包含该牌名」且「还没拥有」的技能，直接落到下面的列表
+function drawSkill(card){
+  if(!poolOf(card).length){ toast('「' + card + '」没有可抽的技能'); return; }
+  const cand = slots(card);
+  if(!cand.length){ toast('「' + card + '」的可抽技能都抽完了'); return; }
+
+  const it = cand[Math.floor(Math.random() * cand.length)];
+  snap();
+  picked.push(it.n);
+  newest = it.n;
+  renderPicked(); save();
+  toast('获得 〖' + it.n + '〗');
+  const row = $('picked').children[picked.length - 1];
+  if(row && row.scrollIntoView) row.scrollIntoView({block: 'nearest'});
+}
+
+function renderPicked(){
+  const box = $('picked');
+  box.innerHTML = '';
+
+  picked.forEach((n, i)=>{
+    const it = BY[n] || {n: n, d: '', g: []};
+    const row = document.createElement('div');
+    row.className = 'got' + (n === newest ? ' new' : '');
+
+    const head = document.createElement('div');
+    head.className = 'got-head';
+
+    const idx = document.createElement('span');
+    idx.className = 'got-idx';
+    idx.textContent = i + 1;
+    head.appendChild(idx);
+
+    const nm = document.createElement('span');
+    nm.className = 'got-nm';
+    nm.textContent = it.n;
+    if(it.g && it.g.length){
+      const gn = document.createElement('span'); gn.className = 'gn';
+      gn.textContent = it.g.join(' · ');
+      nm.appendChild(gn);
+    }
+    head.appendChild(nm);
+    row.appendChild(head);
+
+    const ds = document.createElement('div');
+    ds.className = 'got-desc';
+    ds.textContent = it.d;
+    row.appendChild(ds);
+
+    const del = document.createElement('button');
+    del.className = 'got-del';
+    del.textContent = '×';
+    del.addEventListener('click', ()=>removeSkill(n));
+    row.appendChild(del);
+
+    box.appendChild(row);
+  });
+
+  $('pickedEmpty').style.display = picked.length ? 'none' : 'block';
+  $('cnt').textContent = picked.length;
+  renderCards();
+}
+
+function removeSkill(name){
+  const p = picked.indexOf(name);
+  if(p === -1) return;
+  snap();
+  picked.splice(p, 1);
+  if(newest === name) newest = '';
+  renderPicked(); save();
+  toast('移除 〖' + name + '〗');
+}
+
+renderCards();
+load();
+renderPicked();
+
+$('undoBtn').addEventListener('click', ()=>{
+  if(!history.length){ toast('没有可撤销的操作'); return; }
+  picked = JSON.parse(history.pop());
+  newest = '';
+  renderPicked(); save();
+});
+
+$('clearBtn').addEventListener('click', ()=>{
+  if(!picked.length){ toast('当前没有已获技能'); return; }
+  snap();
+  picked = [];
+  newest = '';
+  renderPicked(); save(); toast('已清空');
+});
+</script>
+</body>
+</html>

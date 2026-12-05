@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全惠解 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+    --card:#f6efe3;
+    --card-line:#b8935f;
+    --ink:#33251a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:18px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.32em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.32em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+  .sec-tag{font-size:.68rem;color:var(--muted);letter-spacing:.05em;}
+
+  /* 慧淑 数字 */
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .num-card{
+    background:#1b1319;border:1px solid var(--line);border-radius:12px;
+    padding:10px 8px 9px;text-align:center;
+  }
+  .num-label{font-size:.7rem;color:var(--muted);letter-spacing:.08em;margin-bottom:6px;}
+  .num-value{
+    font-size:1.9rem;font-weight:700;color:var(--gold);line-height:1;
+    font-variant-numeric:tabular-nums;transition:color .2s;
+  }
+  .num-value.hot{color:var(--red-soft);text-shadow:0 0 14px rgba(198,81,90,.5);}
+  .num-ctl{display:flex;gap:6px;justify-content:center;margin-top:8px;}
+  .mini{
+    width:38px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:#241a21;color:var(--text);font-size:1rem;cursor:pointer;line-height:1;
+  }
+  .mini:active{background:#33262f;}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;}
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);
+    border-radius:10px;padding:8px 14px;font-size:.76rem;letter-spacing:.06em;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:hover{border-color:var(--gold-dim);}
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+  .btn.ghost{color:var(--muted);}
+  .count-badge{font-size:.68rem;color:var(--muted);margin-left:auto;}
+
+  /* 抽将 */
+  .draw-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:12px;}
+  .draw-main{
+    flex:0 0 auto;
+    border:1px solid var(--gold);background:#33262c;color:var(--gold);
+    border-radius:12px;padding:11px 20px;font-size:.86rem;letter-spacing:.1em;cursor:pointer;
+    box-shadow:0 4px 0 #131014;white-space:nowrap;
+  }
+  .draw-main:active{transform:translateY(3px);box-shadow:0 1px 0 #131014;}
+  .draw-row .btn{flex:0 0 auto;padding:10px 10px;font-size:.73rem;letter-spacing:.02em;white-space:nowrap;}
+
+  .picked{display:flex;gap:10px;margin-bottom:12px;}
+  .pick-slot{
+    flex:1 1 0;min-height:64px;border:1px solid var(--line);border-radius:10px;
+    background:#1b1319;padding:8px 10px;font-size:.74rem;line-height:1.55;color:#8b7a72;
+  }
+  .pick-slot b{display:block;color:var(--gold);font-size:.8rem;margin-bottom:2px;font-weight:600;}
+  .pick-slot .pd{display:block;margin-top:5px;font-size:.72rem;line-height:1.55;color:#cdbcb0;}
+  .pick-slot.filled{border-color:var(--gold);background:#241b21;color:var(--text);}
+  .pick-slot.filled .pd{color:#e3d7cc;}
+
+  .board{
+    display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;
+    scrollbar-width:thin;scrollbar-color:#5a4048 #1b1319;
+  }
+  .board::-webkit-scrollbar{height:7px;}
+  .board::-webkit-scrollbar-thumb{background:#5a4048;border-radius:6px;}
+  .board:empty{display:none;}
+
+  .gcard{
+    background:var(--card);border:1px solid var(--card-line);border-radius:14px;
+    min-width:196px;width:196px;padding:11px 10px 12px;color:var(--ink);
+    box-shadow:0 8px 18px rgba(0,0,0,.4);position:relative;
+  }
+  .gcard .corners{position:absolute;inset:5px;border:1px solid rgba(184,147,95,.35);border-radius:10px;pointer-events:none;}
+  .gname{font-size:1.02rem;font-weight:700;letter-spacing:.06em;text-align:center;padding-bottom:6px;border-bottom:1px solid #d9c6a4;}
+  .gsub{font-size:.6rem;text-align:center;color:#8a7455;margin-top:3px;letter-spacing:.04em;}
+  .sk{margin-top:9px;}
+  .skname{
+    display:inline-block;background:#e3d3b3;color:#2e2517;border-radius:999px;
+    padding:3px 11px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid transparent;
+    transition:.15s;
+  }
+  .skname:hover{background:#dccb9f;}
+  .skname.on{background:var(--red);border-color:#7d1f27;color:#ffe9e9;box-shadow:0 0 10px rgba(158,47,56,.4);}
+  .skdesc{font-size:.75rem;line-height:1.5;color:#4a3a29;margin-top:4px;}
+  .gcard.collapsed .gbody{display:none;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .nums{gap:8px;}
+    .num-value{font-size:1.55rem;}
+    .gcard{min-width:172px;width:172px;}
+    .pick-slot{min-height:58px;font-size:.7rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">全惠解</div>
+  </header>
+
+  <!-- 慧淑 / 易数 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖慧淑〗〖易数〗</div>
+    </div>
+
+    <div class="nums" id="nums">
+      <div class="num-card" data-i="0">
+        <div class="num-label">摸牌数</div>
+        <div class="num-value">3</div>
+        <div class="num-ctl"><button class="mini" data-d="-1">−</button><button class="mini" data-d="1">＋</button></div>
+      </div>
+      <div class="num-card" data-i="1">
+        <div class="num-label">弃手牌数</div>
+        <div class="num-value">1</div>
+        <div class="num-ctl"><button class="mini" data-d="-1">−</button><button class="mini" data-d="1">＋</button></div>
+      </div>
+      <div class="num-card" data-i="2">
+        <div class="num-label">获得阈值</div>
+        <div class="num-value">2</div>
+        <div class="num-ctl"><button class="mini" data-d="-1">−</button><button class="mini" data-d="1">＋</button></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn gold" id="yishuBtn">〖易数〗触发一次</button>
+      <button class="btn ghost" id="numReset">数字复位 3/1/2</button>
+      <span class="count-badge">易数已触发 <b id="yishuCount">0</b> 次</span>
+    </div>
+  </section>
+
+  <!-- 抽将 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖离宫〗抽将</div>
+      <div class="sec-tag">吴国女性 · 抽 4 名</div>
+    </div>
+
+    <div class="draw-row">
+      <button class="draw-main" id="drawBtn">抽取</button>
+      <button class="btn ghost" id="clearPick">清空选择</button>
+      <button class="btn ghost" id="foldAll">收起全部</button>
+    </div>
+
+    <div class="picked">
+      <div class="pick-slot" data-slot="0">空</div>
+      <div class="pick-slot" data-slot="1">空</div>
+    </div>
+
+    <div class="board" id="board"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW = {"gens":[["大乔小乔","十周年","十周年-群英荟萃",[["星舞","弃牌阶段开始时，你可以将一张手牌置于武将牌上，称为“舞”。若你的“舞”达到三张，则你可以移去三张“舞”，弃置一名其他角色装备区里的所有牌，然后对其造成X点伤害（X为移去“舞”的花色数，若为女性角色则为1）。"],["落雁","锁定技，若你的武将牌上有“舞”，你视为拥有技能〖天香〗和〖流离〗。"]]],["孙茹","十周年","十周年-群英荟萃",[["撷翠","当一名角色于其回合内使用牌首次造成伤害时，你可以令此伤害+1。若该角色为吴势力角色，其获得此伤害牌且本回合手牌上限+1。"],["忧恤","一名角色回合结束时，若其手牌数大于体力值，你可以展示其一张手牌并交给另一名角色，若获得牌的角色体力值全场最低，其回复1点体力。"]]],["孙鲁育","十周年","十周年-群英荟萃",[["魅步","其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令该角色于本回合内拥有〖止息〗（锁定技，当你使用【杀】或锦囊牌时，需弃置一张手牌，否则此牌无效。）。若其本回合因〖止息〗弃置牌的花色与你本次因此弃置牌的花色相同，你获得之。"],["穆穆","出牌阶段开始时，你可以选择一项：1.弃置一名其他角色装备区里的一张牌，你本回合出牌阶段使用【杀】次数上限+1；2.获得一名其他角色装备区里的一张牌，你本回合出牌阶段使用【杀】次数上限-1。"]]],["滕芳兰","十周年","十周年-群英荟萃",[["落宠","每轮开始时，你可以弃置任意名角色区域内共计至多4张牌，若你一次性弃置了一名角色区域内至少3张牌，〖落宠〗弃置牌数-1。"],["哀尘","锁定技，若剩余牌堆牌数大于80，当你发动〖落宠〗弃置自己区域内的牌后，你摸两张牌；若剩余牌堆数大于40，你跳过弃牌阶段；若剩余牌堆数小于40，当你成为♠牌的目标后，你不能响应此牌。"]]],["芮姬","十周年","十周年-群英荟萃",[["妄缘","当你于回合外失去牌后，你可以随机将牌堆中一张基本牌或锦囊牌置于你的武将牌上，称为“妄”（“妄”的牌名不重复且至多为游戏人数）。"],["铃音","出牌阶段开始时，你可以获得至多X张“妄”（X为游戏轮数）。然后若“妄”颜色均相同，你本回合对其他角色造成的伤害+1且可以将武器或防具牌当【决斗】使用。"],["俐影","每回合限一次，当你于摸牌阶段外获得牌后，你可以将其中任意张牌交给一名其他角色，然后你摸一张牌。若此时是你的回合内，再增加一张“妄”。"]]],["袁姬","十周年","十周年-群英荟萃",[["芳妒","锁定技，你的回合外，你每回合第一次受到普通伤害后回复1点体力，你每回合第一次受到属性伤害后获得伤害来源一张手牌。"],["节行","当你的体力值变化后，你可以摸一张牌，此牌于本回合内不计入手牌上限。"]]],["谢灵毓","十周年","十周年-群英荟萃",[["元嫡","其他角色于其出牌阶段使用第一张牌时，若此牌没有指定除其以外的角色为目标，你可以选择一项：1.弃置其一张手牌；2.你与其各摸一张牌。"],["心幽","出牌阶段限一次，你可以回复体力至体力上限并将手牌摸至体力上限。若你因此摸超过两张牌，结束阶段你失去1点体力；若你因此回复体力，结束阶段你弃置一张牌。"]]],["陆郁生","十周年","十周年-群英荟萃",[["贞特","每回合限一次，当你成为其他角色使用基本牌或普通锦囊牌的目标后，你可以令其选择一项：1.本回合不能再使用此颜色的牌；2.此牌对你无效。"],["至微","游戏开始时，你选择一名其他角色： 该角色造成伤害后，你摸一张牌； 该角色受到伤害后，你随机弃置一张手牌； 你弃牌阶段弃置的牌均被该角色获得。 准备阶段，若场上没有“至微”角色，你可以重新选择一名其他角色。"]]],["潘淑","十周年","十周年-群英荟萃",[["织纴","你的回合内，当你使用本回合的第一张非转化牌时，若X不小于：1，你观看牌堆顶X张牌并以任意顺序放回牌堆两端；2，你可以弃置场上一张装备牌和一张延时锦囊牌；3，你回复1点体力；4，你摸三张牌（X为此牌牌名字数）。"],["燕尔","每回合限一次，当其他角色于其出牌阶段内失去最后的手牌后，你可以与其各摸两张牌，然后若因此摸到相同类型的两张牌的角色为：你，〖织纴〗改为回合外也可以发动直到你的下个回合开始；其，其回复1点体力。"]]],["张媱","十周年","十周年-群英荟萃",[["怨语","出牌阶段限一次，你可以摸一张牌并将一张手牌置为“怨”，然后选择一名其他角色：你与其弃牌阶段开始时，或当该角色造成1点伤害后，其也须放置一张“怨”直到你触发〖夕颜〗。"],["夕颜","每次增加“怨”时，若“怨”的花色数达到4种，你可以获得所有“怨”。然后若此时是你的回合，你的〖怨语〗视为未发动过，本回合手牌上限+4且使用牌无次数限制；若不是你的回合，你可以令当前回合角色本回合手牌上限-4且本回合不能使用基本牌。"]]],["张嫙","十周年","十周年-群英荟萃",[["同礼","出牌阶段，当你使用牌指定目标后，若你手牌中的花色数等于你此阶段已使用牌的张数，你可以令此牌效果额外执行X次（X为你手牌中的花色数）。"],["奢葬","每轮限一次，当你或你回合内有角色进入濒死状态时，你可以摸四张牌。"]]],["张怀","十周年","十周年-群英荟萃",[["劳燕","锁定技，其他角色使用牌指定包括你在内的多个目标后，此牌对其他目标无效，你摸此牌点数张牌，当前回合结束时弃置这些牌。"],["诀言","当你使用仅指定唯一目标的手牌结算结束后（每回合每种类别限一次），你可以选择一项： 1.摸1张牌； 2.随机获得弃牌堆1张牌； 3.与一名角色拼点，赢的角色对没赢的角色造成1点伤害。 然后，此次选择的选项的数值改为1，其他选项的数值+1（至多为3）。"]]],["徐馨","十周年","十周年-群英荟萃",[["育贤","每轮开始时，你可以依次选择至多4张手牌展示并记录花色。若其他角色于其回合内使用牌的花色和次序均与记录相同，你可与其各摸一张牌。"],["愍善","当你受到1点伤害后，可令一名角色摸两张牌。"]]],["朱佩兰","十周年","十周年-群英荟萃",[["辞虑","当你成为普通锦囊牌的目标后，你可以摸X张牌（X为此技能的剩余选项数），若你的手牌数大于你的体力上限，你选择并移除一项：1.此牌对你无效；2.此牌造成伤害时防止之；3.此牌结算结束后你获得之。"]]],["滕公主","十周年","十周年-群英荟萃",[["幸宠","每轮开始时，你可以摸任意张牌并展示任意张牌（摸牌和展示牌的总数至多为体力上限）。本轮内当你每失去一张因此展示的手牌后，摸两张牌。"],["流年","锁定技，牌堆第一次洗牌的回合结束时，你加1点体力上限。牌堆第二次洗牌的回合结束时，你回复1点体力，然后本局游戏手牌上限+10。"]]],["赵嫣","十周年","十周年-群英荟萃",[["锦绘","出牌阶段限一次，你可以亮出牌堆顶三张牌，然后令一名其他使用其中一张，然后你可以依次使用其余两张（必须选择你或其为目标，无距离限制）。"],["轻幔","锁定技，每回合结束时，你将手牌摸至X张（X为当前回合角色装备区内的空位数）。"]]],["邓晚棠","十周年","十周年-群英荟萃",[["黛颊","每轮开始时，你可以将牌堆顶体力上限张牌置为“黛”，然后回复1点体力；目标包含你的牌结算后，你获得一张“黛”；每轮结束时，你获得所有“黛”。"],["承宠","锁定技，当你不因此而获得牌后，若你其他手牌中的红色牌最多，你摸一张牌。"]]],["陆文漪","十周年","十周年-群英荟萃",[["才韵","出牌阶段限一次，你可以与一名其他角色各摸一张牌，然后你声明一个类型，直到你的下个回合开始，你与其使用此类型的牌时，摸两张牌（各至多两次）。"],["怯言","锁定技，你不能响应距离你为1的角色使用的牌。其他角色使用牌指定你为目标结算后，本回合其与你计算距离+1，若你因此脱离其攻击范围，你回复1点体力并摸两张牌。"]]],["界吴国太","十周年","十周年-界一将成名",[["甘露","出牌阶段限一次，你可交换两名角色装备区内的所有牌，然后若他们装备区牌数之差大于你已损失体力值，你弃置两张手牌。"],["补益","当一名角色进入濒死状态时，你可以展示其一张手牌，若不为基本牌，则其弃置此牌并回复1点体力。若其因此弃置最后一张手牌，其摸一张牌。"]]],["界孙鲁班","十周年","十周年-界一将成名",[["谮毁","当你使用【杀】或普通锦囊牌指定唯一目标时，你可以令另一名其他角色选择一项：1.交给你一张牌，然后代替你成为此牌的使用者；2.也成为此牌的目标，然后此技能本回合失效。"],["骄矜","当你成为其他角色使用【杀】或普通锦囊牌的目标后，你可以弃置一张装备牌，令此牌对你无效，此牌结算结束后你获得之。若其为女性，此技能本回合失效。"]]],["界步练师","十周年","十周年-界一将成名",[["安恤","出牌阶段限一次，你可以选择两名手牌数不同的其他角色，令其中手牌少的角色获得手牌多的角色一张手牌并展示之：若此牌不为♠，你摸一张牌；若其手牌数因此相同，你回复1点体力。"],["追忆","当你死亡时，可以令一名其他角色（杀死你的角色除外）摸X张牌（X为存活角色数）并回复1点体力。"]]],["威孙尚香","十周年","十周年-威",[["淑任","出牌阶段限一次，你可废除一个装备栏，亮出牌堆顶三张牌，你获得其中一张牌获得并可令一名其他角色获得另一张牌，若此装备栏有牌则此技能视为未发动过并恢复1点体力。"],["飒然","你的装备区每有一张牌，你出牌阶段使用【杀】次数+1。你造成或受到1点伤害后，从牌堆或弃牌堆中随机使用一张装备牌（优先使用空置装备栏对应类别的牌），若有废除的装备栏可以先选择一个装备栏恢复。"]]],["星孙尚香","十周年","十周年-星河璀璨",[["飒影","每轮每种牌名限一次，当你需要使用【杀】或【闪】时，你可以使用一张装备牌，视为使用之；当你需要使用【桃】或【酒】时，你可以收回装备区里的一张牌，视为使用之。"],["骄豪","出牌阶段限一次，你可以与装备区里的牌数小于等于你的角色拼点，然后你可以令拼点赢的角色获得拼点的牌或者令其使用一张【杀】。"]]],["周夷","十周年","十周年-限定专属",[["逐寇","当你于每回合的出牌阶段首次造成伤害后，你可以摸X张牌（X为本回合你已使用的牌数）。结束阶段，若你本回合未造成过伤害，你可以对两名其他角色各造成1点伤害。"]]],["孙翎鸾","十周年","十周年-限定专属",[["聆乐","锁定技，一名角色每轮首次造成伤害后，你摸一张牌。若此时是该角色回合外，改为摸X张牌（X为本回合全场造成的伤害值）。"],["盻睇","出牌阶段，你可以选择一名本回合未造成过伤害的其他角色，你此阶段使用的下一张牌，视为该角色使用。"]]],["孙鸢","OL","OL-璀璨星河",[["飒影","出牌阶段开始时，你可以获得一名其他角色区域内的一张牌，然后若你在其攻击范围内，其可以对你使用一张【杀】；若你不在其攻击范围内，本轮你与其视为在对方的攻击范围内。"],["恫心","每回合各限一次，当你造成或受到伤害后，你可以弃置受伤角色X+1张牌，对伤害来源造成1点伤害（X为受伤角色已损失体力值），然后你获得弃置的【杀】，你使用这些【杀】无次数限制。"]]],["界小乔","OL","OL-界限突破",[["天香","当你受到伤害时，你可以弃置一张♥牌并选择一名其他角色。你防止此伤害并选择一项：1.伤害来源对其造成1点伤害，其摸X张牌（X为其已损失的体力值且至多为5）；2.令其失去1点体力，其获得你因此弃置的牌。"],["红颜","锁定技，你的♠牌或你的♠判定牌的花色视为♥。若你的装备区里有♥牌，你的手牌上限改为体力上限。"],["飘零","结束阶段，你可判定，然后当判定结果确定后，若为♥，你选择：1.将判定牌置于牌堆顶；2.令一名角色获得判定牌（若其为你，你弃置一张牌）。"]]],["周妃","OL","OL-神话",[["良姻","当每回合首次有牌移出/移入游戏后，你可以与一名其他角色各摸/弃置一张牌，然后你可以令其中一名手牌数为X的角色回复1点体力（X为“箜”数）。"],["箜声","准备阶段，你可以将任意张牌置为“箜”。结束阶段，你获得“箜”中的非装备牌，然后令一名角色使用剩余“箜”并失去1点体力。"]]],["谋小乔","OL","OL-谋",[["迷落","出牌阶段限一次，你可以展示并交给至多两名其他角色各一张牌，这些牌本轮称为“迷落”牌。每轮结束时，你可以令其中一名手牌中没有“迷落”牌的角色失去1点体力，或令其中一名手牌中有“迷落”牌的角色回复1点体力。"],["绝颜","每轮各限一次，当你需要使用手牌中一张普通锦囊牌或红色基本牌时，可改为展示并视为使用之。你每轮首次展示一种花色的手牌后摸一张牌。"]]],["族陆昙","OL","OL-门阀士族",[["款曲","出牌阶段开始时，你可以执行至多两项：1.弃置至多两张牌；2.受到1点伤害；3.回复1点体力。然后若你手牌数等于体力值，你获得一名角色一张牌，令其依次执行剩余项。"],["暗流","你受到伤害后，你可以令至多X名角色各弃置一张牌，然后你摸X张牌（X为与你手牌数相同的角色数且至多为5）。"],["泽烈","宗族技，当一名同族角色失去其场上的最后一张牌后，你可以令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌/弃一张牌。"]]],["族陆郁生","OL","OL-门阀士族",[["拾昔","你首次使用一个花色的单目标普通锦囊牌时，记录牌名和花色。当你需要使用记录牌时，你可以将对应其一个花色的所有牌置入弃牌堆，视为使用之。"],["坚白","锁定技，你每回合首次使用一种类型的牌后，你保留一个花色，重铸其余牌。此回合结束时，你交给一名其他角色一张牌并摸X张牌（X为此牌本回合被保留的次数）。"],["泽烈","宗族技，当一名同族角色失去其场上的最后一张牌后，你可以令一名角色本回合下一次摸牌/弃牌后，其再摸一张牌/弃一张牌。"]]],["势陆郁生","手杀","手杀-兵势篇",[["润微","出牌阶段限一次，你可以展示牌堆顶至多五张牌，令一名角色获得其中一种颜色的所有牌。若如此做：1.每阶段限一次，你失去X张牌后（X为其因此获得的牌数），此技能可以再次发动且不能指定本回合获得过牌的角色为目标；2.本阶段结束时，你弃置以此法获得的手牌。"],["霜怀","每回合限一次，当与你距离1以内的其他角色受到伤害时，你可以选择一项：1.防止此伤害；2.令其从弃牌堆中获得一张【桃】。若该角色与你上一次发动时：相同，你与其各摸一张牌；不同，你失去1点体力。"]]],["势小乔","手杀","手杀-兵势篇",[["合韵","出牌阶段限两次，你可以选择一名与你有相同技能的角色，你失去一个技能并令其摸两张牌。"],["音洄","每轮开始时，你可以失去因此获得的技能，然后获得场上一个技能。"]]],["吴珂","手杀","手杀-SP",[["谙达","每轮限一次，当一名角色进入濒死状态时，你可以令伤害来源选择一项：1.交给其两张颜色不同的牌；2.该角色回复1点体力。"],["助国","出牌阶段限一次，你可以令一名角色将手牌调整至X张（X为其体力上限，至多为5）。若其没有摸牌，其回复1点体力；若其因此摸牌且手牌数全场最多，你可以选择另一名角色，令其选择是否对此角色使用一张无距离次数限制的【杀】。"]]],["周姬","线下","线下-官盗E系列",[["炎谋","当其他角色的【火攻】、火【杀】因弃置或判定而置入弃牌堆后，你可以获得之；当你获得牌后，你可以使用其中一张【火攻】或火【杀】。"],["绽焰","出牌阶段限一次，你可以令你攻击范围内的所有角色依次选择一项：1.你对其造成1点火焰伤害；2.将手牌或弃牌堆中的一张【火攻】或火【杀】置于牌堆顶。选择完成后，你摸X张牌（X为被选择次数较少的项被选择的次数）。"],["驭火","锁定技，防止你受到的火焰伤害；你手牌中的【火攻】和火【杀】不计入手牌上限。"]]],["孙寒华","线下","线下-官正产品综合",[["冲虚","出牌阶段限一次，你可以展示牌堆顶三张牌，获得其中一张牌，根据颜色修改技能直到你的下回合开始：黑色，〖妙剑〗；红色，〖莲华〗。"],["妙剑","出牌阶段限一次，你可以将基本牌当刺【杀】（无次数限制）、非基本牌当【无中生有】使用。 修改后：出牌阶段限一次，你可以视为使用一张刺【杀】或【无中生有】。"],["莲华","当你成为其他角色使用【杀】的目标时，你摸一张牌。 修改后：再令使用者选择一项：1.弃置一张牌；2.此【杀】对你无效。"]]],["孙尚香","线下","线下-官正产品综合",[["结姻","出牌阶段限一次，你可以弃置一张手牌并选择一名其他男性角色，或者将一张装备牌置入一名其他男性角色的装备区，然后你与其体力值较少的角色回复1点体力，较多的角色摸一张牌。"],["枭姬","当你失去一张装备区的装备牌后，你可以摸两张牌。"]]],["步练师","线下","线下-官正产品综合",[["安恤","出牌阶段限一次，你可以令一名其他角色获得另一名其他角色的一张牌。若其获得的不是来自装备区里的牌，你摸一张牌。当其以此法获得牌后，你可以令两者手牌较少的角色摸一张牌。"],["追忆","你死亡时，可以令一名其他角色（杀死你的角色除外）摸三张牌并回复1点体力。"]]],["孙鲁班","线下","线下-用间beta",[["骄纵","锁定技，其他角色于其出牌阶段使用的第一张红色牌目标须为你，且无距离限制。"],["仇幽","当你成为其他角色使用【杀】的目标时，你可以令另一名其他角色选择一项：1.代替你成为此【杀】目标；2.发动非锁定技前需经你同意，直到其令你回复体力。"]]],["谋大乔","线下","线下-谋攻篇",[["国色","出牌阶段限一次，你可以将一张♦牌当【乐不思蜀】使用，或移动场上一张【乐不思蜀】。"],["流离","当你成为【杀】的目标时，你可以弃置一张牌，将目标转移给你攻击范围内除使用者以外的一名角色，令其获得“流离”标记（若场上已有则转移给其）。有“流离”标记的角色回合开始时，移去“流离”标记并执行一个额外的出牌阶段。"]]],["幻大乔","国际服","国际服-IF篇",[["帼色","当一名角色受伤状态变化后，若其判定区里没有【乐不思蜀】，你可以将你或其一张牌当作【乐不思蜀】置入其判定区，然后你摸两张牌。每轮限一次，有【乐不思蜀】判定生效后，你可令此【乐不思蜀】改为跳过弃牌阶段。"],["流俪","当一名角色成为伤害牌的目标后，你可以弃置其场上的一张红色牌，令此牌对其无效，然后若其受伤状态与你相同，你摸两张牌。"]]],["幻孙尚香","国际服","国际服-IF篇",[["阃卫","你使用装备牌时，可以将此牌交给一名其他角色并使用之，称为“卫”。你视为装备“卫”直到“卫”离开装备区。当你或拥有“卫”的角色成为非转化、非虚拟的伤害牌的目标后，你可以弃置场上一张“卫”，令此牌对你或其无效，然后你可以令一名角色使用这张牌。"],["同烈","你的回合内，其他角色使用牌后，你可以从牌堆中获得一张伤害牌并摸一张牌；其他角色的回合内，你不因此技能使用牌后，你可以获得场上一张非伤害牌并使用之，然后摸一张牌。"]]],["幻小乔","国际服","国际服-IF篇",[["姝音","你每回合首次使用一种花色的牌后，你可以摸一张牌并选择一项：1.你下次使用的牌（装备牌与延时锦囊牌除外）额外结算X次（X为“芳妍”牌的花色数-1且至少为1）；2.令一名角色将一张牌作为“芳妍”牌置于你的武将牌上。"],["芳妍","锁定技，结束阶段或当你的体力值减少后，你可以获得武将牌上所有“芳妍”牌并摸等量张牌。除“芳妍”牌包含的花色外，你所有其他花色的牌和判定牌视为♥。"]]],["志徐氏","小程序","小程序-志",[["勠仇","每轮每项限一次，当你受到伤害后，你可以选择一项：1.横置你与至多X名其他角色；2.你与已横置的其他角色各摸X+1张牌；3.你使用的下一张【杀】额外结算X次（不可叠加）（X为你本轮发动此技能的次数）。"],["誓诛","成器（2），准备阶段，若你已受伤，或你进入濒死状态时，你回复1点体力，然后选择未执行过的一项：1.〖勠仇〗增加“出牌阶段限一次”时机；2.本局游戏你使用的【杀】可以额外指定一个目标。进学：你累计造成3点伤害。"]]],["极大乔","小程序","小程序-登峰造极",[["相知","韵律技，出牌阶段限一次，平：你摸一张牌；仄：你回复1点体力。 转韵：你发动〖节烈〗后。"],["节烈","出牌阶段限一次，你可以选择一项，令一名其他角色：1.其可以使用一张手牌，若此牌为红色【杀】，则你失去1点体力，然后你可以再次发动〖节烈〗；2.你下次发动〖相知〗时，令其获得相同效果。"]]],["极孙尚香","小程序","小程序-登峰造极",[["枭捷","奋武技，出牌阶段，你可以选择一名角色，若为你，弃置你区域内的一张牌；否则弃置其场上的一张牌，视为使用一张【杀】或【酒】，然后此牌目标角色本回合受到的伤害+1。若以此法被弃置牌的角色为你，此牌无次数限制；若以此法弃置的牌不是装备牌，此技能失效直到回合结束。"],["骄豪","出牌阶段限一次，你可以与一名与你手牌数之差不大于3的其他角色同时展示一张手牌，重复此流程，直到展示牌类别相同或有角色展示了所有手牌。然后你弃置其未展示的手牌，并获得其中的非基本牌。"]]],["极小乔","小程序","小程序-登峰造极",[["同心","韵律技，出牌阶段限一次，平：你可以令一名其他角色交给你一张手牌，然后若其手牌数不大于你，其摸一张牌；仄：你可以交给一名其他角色一张手牌，然后若其手牌数不小于你，你对其造成1点伤害。 转韵：出牌阶段，使用本回合未使用过的类型的牌。"],["韶颜","每回合限一次，当其他角色使用牌指定你为目标后，若其手牌数大于你，你摸一张牌。"]]],["极步练师","小程序","小程序-登峰造极",[["淑善","每回合限一次，当一名角色失去装备区或手牌区最后一张牌后，你可以令其摸X张牌（X为你当前体力值），然后若其体力值不大于你，其回复1点体力。"],["不忮","出牌阶段限一次，你可以选择一名装备区牌数不大于你的角色，令其使用另一名你指定的角色装备区内至多X张牌，然后本回合你减少等量的手牌上限（X为你当前手牌上限）。"]]],["界大乔","标风","",[["国色","出牌阶段限一次，你可以选择一项：1.将一张♦牌当【乐不思蜀】使用；2.弃置一张♦牌并弃置场上的一张【乐不思蜀】。选择完成后，你摸一张牌。"],["流离","当你成为【杀】的目标时，你可以弃置一张牌并选择你攻击范围内为此【杀】合法目标（无距离限制）的一名角色：若如此做，该角色代替你成为此【杀】的目标。"]]],["界孙尚香","标风","",[["结姻","出牌阶段限一次，你可以弃置一张手牌并选择一名其他男性角色，或者将一张装备牌置入一名其他男性角色的装备区，然后你与其体力值较少的角色回复1点体力，较多的角色摸一张牌。"],["枭姬","当你失去一张装备区的装备牌后，你可以摸两张牌。"]]],["孙鲁班孙鲁育","江山如故","江山如故·合",[["殆谋","每回合各限一次，当一名角色使用【杀】指定其他角色/你为目标时，你可以用牌堆顶的牌“蓄谋”/你须弃置你区域里的一张“蓄谋”牌。"],["芳洁","准备阶段，若你没有“蓄谋”牌，你回复1点体力并摸一张牌，否则你可以弃置任意张你区域里的“蓄谋”牌并失去此技能。"]]],["孙尚香","江山如故","江山如故·转",[["闺忌","每回合限一次，出牌阶段，你可以与一名手牌数小于你的男性角色交换手牌，然后其下个出牌阶段结束时，你可以与其交换手牌。"],["骄豪","其他角色出牌阶段限一次，其可以将手牌中的一张装备牌置于你的装备区中；准备阶段，你获得X张【影】（X为你空置的装备栏数的一半，向上取整）。"]]],["孙尚香","蚀心入魔","",[["骄纵","准备阶段或当你成为【杀】的目标后，你可以移动场上一张装备牌至一名角色装备区内，其本回合不能使用与之颜色相同的牌且受到的伤害+1。"]]],["孙茹","OL","OL-璀璨星河",[["持室","每回合限一次，当前回合角色失去其一个区域内最后一张牌后，你可以令其摸两张牌且本回合手牌上限+2。"],["慰勉","出牌阶段限一次，你可以废除至多三个装备栏，然后令一名角色选择等量项：1.恢复一个被废除的装备栏；2.回复1点体力；3.弃置所有手牌，摸四张牌。"]]],["芮姬","OL","OL-璀璨星河",[["巧力","出牌阶段各限一次，1.你可以将一张武器牌当【决斗】使用，此牌对目标角色造成伤害后，你摸与之攻击范围等量张牌，然后可以分配其中任意张牌；2.你可以将一张非武器装备牌当【决斗】使用且不能被响应，然后于结束阶段随机获得一张装备牌。"],["清靓","每回合限一次，当你成为其他角色使用的【杀】或伤害锦囊牌的唯一目标时，你可以展示所有手牌并选择一项：1.你与其各摸一张牌；2.弃置一种花色的所有手牌，取消此目标。"]]],["袁姬","OL","OL-璀璨星河",[["节言","一名角色一次失去恰好两张手牌后，你可以与其从牌堆两端各摸一张牌并展示，若花色不同，此技能本回合失效。"],["镜花","锁定技，每轮开始时，你摸两张牌。回合开始时，你将“镜花”牌置于牌堆底。"],["水月","锁定技，回合结束时，你摸两张牌。每轮结束时，你将“水月”牌置于牌堆顶。"]]],["陆郁生","OL","OL-璀璨星河",[["藏心","锁定技，摸牌阶段开始时，你展示牌堆底三张牌并摸其中♥牌数的牌。当你每回合首次受到伤害时，你展示牌堆底三张牌并弃置其中任意张牌，令伤害值-X（X为以此法弃置的♥牌数）。"],["润微","一名角色弃牌阶段开始时，若其已受伤，你可以选择一项：1.令其弃置一张牌，其本回合手牌上限+1；2.令其摸一张牌，其本回合手牌上限-1。"]]],["潘淑","OL","OL-祈福",[["威仪","每名角色限一次，当一名角色受到伤害后，若其体力值：1.不小于你，你可以令其失去1点体力；2.不大于你，你可以令其回复1点体力。"],["锦织","当你需使用或打出基本牌时，你可以弃置X张颜色相同的牌（为你本轮发动本技能的次数），然后摸一张牌，视为使用或打出此基本牌。"]]],["大乔小乔","国际服","国际服-SP",[["星舞","弃牌阶段开始时，你可将一张牌置于你的武将牌上（称为“星舞”），然后你可将三张“星舞”置入弃牌堆，选择一名其他角色，弃置其装备区里的所有牌，然后若其为男/非男性角色，你对其造成2/1点伤害。"],["娉婷","锁定技，每轮开始时或当其他角色于你回合内进入濒死状态时，你摸一张牌，然后将一张牌置于武将牌上（称为“星舞”）。若你有“星舞”，你拥有〖天香〗和〖流离〗。"]]],["界小乔","手杀","手杀-界限突破",[["天香","当你受到伤害时，你可以弃置一张♥手牌并选择一名其他角色。你防止此伤害并选择一项：1.伤害来源对其造成1点伤害，其摸X张牌（X为其已损失的体力值且至多为5）；2.令其失去1点体力，其获得牌堆或弃牌堆中你以此法弃置的牌。"],["红颜","锁定技，你的♠牌或你的♠判定牌的花色视为♥。当一名角色的判定结果确定前，若花色为♥，你将判定结果改为任意一种花色。"]]],["孙茹","手杀","手杀-稀有专属",[["影箭","准备阶段，你可以视为使用一张无距离限制的【杀】。"],["释衅","锁定技，防止你受到的火属性伤害。"]]]],"stats":{"gens":61,"uniq":51}};
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  nums: [3,1,2],
+  yishu: 0,
+  picks: [],
+  generals: [],
+};
+
+/* ---------------- 工具 ---------------- */
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+function save(){
+  try{ localStorage.setItem('qhjj-tool', JSON.stringify({nums:S.nums, yishu:S.yishu})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('qhjj-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.nums) && d.nums.length===3) S.nums = d.nums.map(n=>+n||0);
+    S.yishu = +d.yishu || 0;
+  }catch(e){}
+}
+
+/* ---------------- 数字面板 ---------------- */
+function renderNums(){
+  document.querySelectorAll('.num-card').forEach(card=>{
+    const i = +card.dataset.i;
+    const v = S.nums[i];
+    const el = card.querySelector('.num-value');
+    el.textContent = v;
+    el.classList.toggle('hot', v >= 5);
+  });
+  $('yishuCount').textContent = S.yishu;
+}
+function clamp(n){ return Math.max(0, Math.min(20, n)); }
+
+document.querySelectorAll('.num-card').forEach(card=>{
+  const i = +card.dataset.i;
+  card.querySelectorAll('.mini').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      S.nums[i] = clamp(S.nums[i] + (+b.dataset.d));
+      renderNums(); save();
+    });
+  });
+});
+$('yishuBtn').addEventListener('click', ()=>{
+  const min = Math.min(...S.nums), max = Math.max(...S.nums);
+  const imin = S.nums.indexOf(min), imax = S.nums.indexOf(max);
+  S.nums[imin] += 2;
+  if(imax !== imin) S.nums[imax] -= 1;
+  S.yishu += 1;
+  renderNums(); save();
+  toast(imin===imax ? '三数相同，只加不减' : `最小 ${min} → ${min+2}，最大 ${max} → ${max-1}`);
+});
+$('numReset').addEventListener('click', ()=>{
+  S.nums = [3,1,2]; S.yishu = 0;
+  renderNums(); save(); toast('数字复位为 3 / 1 / 2');
+});
+
+/* ---------------- 抽将 ---------------- */
+let allCollapsed = false;      // 全部牌是否收起
+function updateFoldLabel(){
+  const b = $('foldAll');
+  if(b) b.textContent = allCollapsed ? '展开全部' : '收起全部';
+}
+/* 同名武将只抽一次；界/谋 前缀与无前缀视为同一个将；多版技能不同则随机取一版 */
+function baseName(n){ return n.replace(/^(界|谋)/, ''); }
+function buildVariants(){
+  const map = new Map();
+  RAW.gens.forEach(([name, pkg, sub, skills])=>{
+    const k = baseName(name);
+    if(!map.has(k)) map.set(k, []);
+    map.get(k).push({name, pkg, sub, skills});
+  });
+  return map;
+}
+
+function draw(){
+  const map = buildVariants();
+  const names = [...map.keys()];
+  for(let i=names.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [names[i],names[j]]=[names[j],names[i]]; }
+  S.generals = names.slice(0,4).map(n=>{
+    const vs = map.get(n);
+    return vs[Math.floor(Math.random()*vs.length)];
+  });
+  S.picks = [];
+  allCollapsed = false;
+  updateFoldLabel();
+  renderBoard(); renderPicks();
+}
+
+function skillOn(name){ return S.picks.some(p=>p.skill===name); }
+
+function pkgLabel(g){
+  const p = g.pkg || '', s = g.sub || '';
+  if(!s) return p;
+  if(s.indexOf(p) === 0) return s;      // 子包已带扩展包前缀，直接显示
+  if(s === p) return p;
+  return p ? p + '·' + s : s;
+}
+function renderBoard(){
+  const board = $('board');
+  const sx = board.scrollLeft;
+  board.innerHTML = '';
+  S.generals.forEach(g=>{
+    const card = document.createElement('div');
+    card.className = 'gcard' + (allCollapsed ? ' collapsed' : '');
+
+    const corners = document.createElement('div');
+    corners.className = 'corners';
+    card.appendChild(corners);
+
+    const nmEl = document.createElement('div');
+    nmEl.className = 'gname'; nmEl.textContent = g.name;
+    card.appendChild(nmEl);
+
+    const subEl = document.createElement('div');
+    subEl.className = 'gsub'; subEl.textContent = pkgLabel(g);
+    card.appendChild(subEl);
+
+    const body = document.createElement('div');
+    body.className = 'gbody';
+    card.appendChild(body);
+
+    g.skills.forEach(([sk, desc])=>{
+      const box = document.createElement('div');
+      box.className = 'sk';
+      const nm = document.createElement('div');
+      nm.className = 'skname' + (skillOn(sk) ? ' on' : '');
+      nm.textContent = sk;
+      nm.addEventListener('click', ()=>pick(g.name, sk));
+      const d = document.createElement('div');
+      d.className='skdesc'; d.textContent = desc || '（暂无描述）';
+      box.appendChild(nm); box.appendChild(d);
+      body.appendChild(box);
+    });
+    board.appendChild(card);
+  });
+  board.scrollLeft = sx;
+}
+
+function pick(genName, skill){
+  const idx = S.picks.findIndex(p=>p.skill===skill);
+  if(idx !== -1){ S.picks.splice(idx,1); }
+  else{
+    if(S.picks.length >= 2){ toast('离宫最多选择 2 个技能'); return; }
+    S.picks.push({skill, from:genName});
+  }
+  renderBoard(); renderPicks();
+}
+
+function renderPicks(){
+  document.querySelectorAll('.pick-slot').forEach((slot,i)=>{
+    const p = S.picks[i];
+    slot.classList.toggle('filled', !!p);
+    if(p){
+      const desc = findSkill(p.skill);
+      slot.innerHTML = '';
+      const b = document.createElement('b');
+      b.textContent = `【${p.skill}】`;
+      const d = document.createElement('span');
+      d.className = 'pd';
+      d.textContent = desc || '（暂无描述）';
+      slot.appendChild(b); slot.appendChild(d);
+    }else{
+      slot.textContent = '空';
+    }
+  });
+}
+
+function findSkill(name){
+  for(const [, , , skills] of RAW.gens){
+    const hit = skills.find(s=>s[0]===name);
+    if(hit) return hit[1];
+  }
+  return '';
+}
+
+$('drawBtn').addEventListener('click', draw);
+$('clearPick').addEventListener('click', ()=>{ S.picks=[]; renderBoard(); renderPicks(); });
+$('foldAll').addEventListener('click', ()=>{
+  allCollapsed = !allCollapsed;
+  updateFoldLabel();
+  renderBoard();
+});
+
+/* ---------------- 启动 ---------------- */
+load();
+renderNums();
+updateFoldLabel();
+renderBoard();
+renderPicks();
+</script>
+</body>
+</html>

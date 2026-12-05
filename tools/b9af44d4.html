@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关宁 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#101317;
+    --panel:#182029;
+    --panel-2:#1e2833;
+    --line:#33424f;
+    --gold:#c9b47a;
+    --gold-dim:#8d7c50;
+    --red:#8e2f38;
+    --red-soft:#c6515a;
+    --text:#e8e3d7;
+    --muted:#8e9aa4;
+    --card:#f3ecdf;
+    --card-line:#b49664;
+    --ink:#2c2419;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 620px at 50% -10%, #1c2733 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:18px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.32em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(201,180,122,.25);text-indent:.32em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;}
+  .btn{
+    border:1px solid var(--line);background:#1c242d;color:var(--text);
+    border-radius:10px;padding:8px 14px;font-size:.76rem;letter-spacing:.06em;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:hover{border-color:var(--gold-dim);}
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#222b35;}
+  .btn.ghost{color:var(--muted);}
+  .count-badge{font-size:.68rem;color:var(--muted);margin-left:auto;letter-spacing:.04em;}
+  .count-badge b{color:var(--gold);font-variant-numeric:tabular-nums;}
+  .fold-btn{padding:5px 11px;font-size:.68rem;letter-spacing:.04em;border-radius:8px;}
+
+  /* 修文 · 牌名 */
+  .group{margin-bottom:13px;}
+  .group:last-child{margin-bottom:0;}
+  .glabel{font-size:.66rem;color:var(--muted);letter-spacing:.12em;margin-bottom:8px;}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;}
+  .chip{
+    border:1px solid var(--line);background:#161d25;color:#cfc7b8;
+    border-radius:10px;padding:11px 15px;font-size:.84rem;line-height:1;cursor:pointer;
+    transition:.12s;white-space:nowrap;min-width:64px;text-align:center;
+  }
+  .chip:active{transform:translateY(1px);}
+  .chip.on{
+    background:#2b1c20;border-color:#7d3540;color:#8f7f76;text-decoration:line-through;
+    text-decoration-color:#a45a63;
+  }
+  section.folded #groups,
+  section.folded .fold-body{display:none;}
+
+  /* 龙诵 · 抽技能 */
+  .draw-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;}
+  .draw-main{
+    flex:0 0 auto;
+    border:1px solid var(--gold);background:#26303a;color:var(--gold);
+    border-radius:12px;padding:11px 22px;font-size:.86rem;letter-spacing:.1em;cursor:pointer;
+    box-shadow:0 4px 0 #0c1014;white-space:nowrap;
+  }
+  .draw-main:active{transform:translateY(3px);box-shadow:0 1px 0 #0c1014;}
+  .draw-row .btn{flex:0 0 auto;padding:10px 12px;font-size:.73rem;letter-spacing:.02em;white-space:nowrap;}
+
+  .board{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 8px;}
+  .board:empty{padding:0;}
+  .board::-webkit-scrollbar{height:7px;}
+  .board::-webkit-scrollbar-thumb{background:#3d4b58;border-radius:6px;}
+
+  .gcard{
+    background:var(--card);border:1px solid var(--card-line);border-radius:14px;
+    min-width:100%;width:100%;padding:12px 12px 13px;color:var(--ink);
+    box-shadow:0 8px 18px rgba(0,0,0,.4);position:relative;
+  }
+  .gcard .corners{position:absolute;inset:5px;border:1px solid rgba(180,150,100,.35);border-radius:10px;pointer-events:none;}
+  .skname{
+    display:inline-block;background:#e2d3b2;color:#2c2417;border-radius:999px;
+    padding:3px 12px;font-size:.8rem;font-weight:600;
+  }
+  .skdesc{font-size:.78rem;line-height:1.55;color:#463726;margin-top:7px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#1d2732;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .chip{font-size:.7rem;padding:6px 8px;}
+    .skdesc{font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">关宁</div>
+  </header>
+
+  <!-- 修文 -->
+  <section id="xiuwenSec">
+    <div class="sec-head">
+      <div class="sec-title">〖修文〗</div>
+      <span class="count-badge">已用 <b id="usedCount">0</b> / <b id="totalCount">41</b></span>
+      <button class="btn ghost fold-btn" id="foldCards">收起</button>
+    </div>
+    <div id="groups"></div>
+    <div class="btn-row fold-body">
+      <button class="btn ghost" id="resetCards">清空已用</button>
+    </div>
+  </section>
+
+  <!-- 龙诵 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖龙诵〗</div>
+      <span class="count-badge">技能池 <b id="poolCount">0</b></span>
+    </div>
+    <div class="draw-row">
+      <button class="draw-main" id="drawSkill">抽取</button>
+      <button class="btn ghost" id="clearSkill">清空</button>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"cards":[{"name":"基本牌","items":["杀","闪","桃","酒"]},{"name":"锦囊牌","items":["过河拆桥","顺手牵羊","无中生有","决斗","借刀杀人","无懈可击","南蛮入侵","万箭齐发","桃园结义","五谷丰登","乐不思蜀","兵粮寸断","闪电","铁索连环","火攻"]},{"name":"武器牌","items":["诸葛连弩","青釭剑","寒冰剑","雌雄双股剑","青龙偃月刀","丈八蛇矛","贯石斧","方天画戟","麒麟弓","古锭刀","朱雀羽扇"]},{"name":"防具牌","items":["八卦阵","仁王盾","藤甲","白银狮子"]},{"name":"坐骑牌","items":["的卢","绝影","爪黄飞电","赤兔","大宛","紫骍","骅骝"]}],"skills":[{"n":"枪舞","d":"出牌阶段限一次，你可以进行一次判定，若如此做，直到回合结束，你使用点数小于判定牌的【杀】无距离限制，你使用点数大于判定牌的【杀】无次数限制。"},{"n":"强袭","d":"出牌阶段限两次，你可以受到1点普通伤害或弃置一张武器牌，选择一名于此阶段内未选择过的其他角色，你对其造成1点普通伤害。"},{"n":"乱击","d":"你可以将两张花色相同的手牌当【万箭齐发】使用；当你使用【万箭齐发】选择目标后，你可取消其中一个目标。"},{"n":"散谣","d":"出牌阶段限一次，你可以弃置任意张牌，然后对体力值最多的等量名其他角色造成1点伤害。"},{"n":"雪恨","d":"出牌阶段限一次，你可以弃置一张红色牌并选择至多X名角色（X为你已损失的体力值且至少为1），你横置这些角色，然后对其中一名角色造成1点火焰伤害。"},{"n":"义绝","d":"出牌阶段限一次，你可以弃置一张牌，然后令一名其他角色展示一张手牌。若此牌为：黑色，其本回合非锁定技失效且不能使用或打出手牌，你本回合对其使用的♥【杀】伤害+1；红色，你获得之，然后你可以令其回复1点体力。"},{"n":"盗书","d":"出牌阶段限一次，你可以选择一名其他角色并选择一种花色，然后获得其一张手牌。若此牌与你选择的花色：相同，你对其造成1点伤害且此技能视为未发动过；不同，你交给其一张其他花色的手牌（若没有需展示所有手牌）。"},{"n":"陷阵","d":"出牌阶段限一次，你可以与一名角色拼点，若你：赢，你于此阶段内无视其防具，且对其使用牌无距离和次数限制；没赢，你于此阶段内不能使用【杀】。若你的拼点的牌为【杀】，你的【杀】于此回合内不计入手牌上限。"},{"n":"天义","d":"出牌阶段限一次，你可以与一名角色拼点：若你赢，在本回合结束之前，你可以多使用一张【杀】、使用【杀】无距离限制且可以多选择一个目标；若你没赢，本回合你不能使用【杀】。"},{"n":"蛮嗣","d":"出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。"},{"n":"连计","d":"出牌阶段限一次，你可以弃置一张手牌并选择一名其他角色，令其使用牌堆中的一张武器牌。然后该角色选择一项：1.对除你以外的一名角色使用一张【杀】，并将武器牌交给其中一名目标角色；2.视为你对其使用一张【杀】，并将武器牌交给你。"},{"n":"怃戎","d":"出牌阶段限一次，你可以与一名其他角色同时展示一张手牌：若你展示的是【杀】且该角色不是【闪】，你对其造成1点伤害；你展示的不是【杀】且该角色是【闪】，你获得其一张牌。"},{"n":"血诏","d":"出牌阶段限一次，你可以弃置一张手牌并选择至多X名其他角色（X为你的体力上限），然后令这些角色依次选择是否交给你一张牌，若选择是，该角色摸一张牌且你本阶段使用【杀】的次数上限+1；若选择否，该角色本阶段不能响应你使用的牌。若没有角色交给你牌，你将手牌摸至体力上限。"},{"n":"苦肉","d":"出牌阶段限一次，你可以弃置一张牌，然后你失去1点体力，摸三张牌，于此阶段内使用【杀】的次数上限+1。"},{"n":"灭计","d":"出牌阶段限一次，你可以将一张黑色锦囊牌置于牌堆顶并选择一名有手牌的其他角色，其选择：1.将一张锦囊牌交给你；2.依次弃置两张非锦囊牌（不足则弃置一张）。"},{"n":"制衡","d":"出牌阶段限一次，你可以弃置任意张牌并摸等量的牌。若你以此法弃置了所有的手牌，你多摸一张牌。"},{"n":"国色","d":"出牌阶段限一次，你可以选择一项：1.将一张♦牌当【乐不思蜀】使用；2.弃置一张♦牌并弃置场上的一张【乐不思蜀】。选择完成后，你摸一张牌。"},{"n":"过论","d":"出牌阶段限一次，你可以展示一名其他角色的一张手牌，然后你可以展示一张手牌，交换这两张牌，展示牌点数小的角色摸一张牌。"},{"n":"督粮","d":"出牌阶段限一次，你可以获得一名其他角色一张手牌，然后选择一项：1.其观看牌堆顶的两张牌，获得其中的基本牌；2.其下个摸牌阶段额外摸一张牌。"},{"n":"攻心","d":"出牌阶段限一次，你可观看一名其他角色的手牌，然后你可展示其中一张牌并选择一项：1. 你弃置其此牌；2. 将此牌置于牌堆顶。然后若其手牌中花色数因此减少，其不能响应你本回合使用的下一张牌。"},{"n":"掠命","d":"出牌阶段限一次，你选择一名装备区装备少于你的其他角色，令其选择一个点数，然后你进行判定：若点数相同，你对其造成2点伤害；不同，你随机获得其区域内的一张牌。"},{"n":"机捷","d":"出牌阶段限一次，你可以观看牌堆底的一张牌，将此牌交给一名角色。"},{"n":"卜算","d":"出牌阶段限一次，你可以选择一名其他角色，然后选择至多两种基本牌或锦囊牌牌名。该角色下次摸牌阶段摸牌时，改为从牌堆或弃牌堆中获得你选择的牌。"},{"n":"敏思","d":"出牌阶段限一次，你可以弃置任意张点数之和为13的牌，并摸两倍的牌。本回合以此法获得的牌中，黑色牌无距离限制，红色牌不计入手牌上限。"},{"n":"连诛","d":"出牌阶段限一次，你可以展示并交给一名其他角色一张牌，若此牌为：红色，你摸一张牌；黑色，其选择一项：1.你摸两张牌；2.弃置两张牌。"},{"n":"反间","d":"出牌阶段限一次，你可以展示一张手牌并交给一名其他角色，然后其选择：1.展示所有手牌，弃置所有与你以展示的牌花色相同的牌；2.失去1点体力。"},{"n":"贪狈","d":"出牌阶段限一次，你可以令一名其他角色选择一项：1.你随机获得其区域内的一张牌，本回合不能再对其使用牌；2.你本回合对其使用牌无距离和次数限制。"},{"n":"倾城","d":"出牌阶段限一次，你可以与一名手牌数不大于你的男性角色交换手牌。"},{"n":"锦绘","d":"出牌阶段限一次，你可以亮出牌堆里随机三张牌名各不相同且目标数为一的非伤害牌，然后选择一名其他角色，该角色使用其中一张，然后你可以依次使用其余两张（必须选择你或其为目标，无距离限制）。"},{"n":"危盟","d":"出牌阶段限一次，你可以获得一名其他角色至多X张手牌，然后交给其等量的牌（X为你的体力值）。若你给出的牌点数之和：大于获得的牌，你摸一张牌；小于获得的牌，你弃置其区域内一张牌。"},{"n":"颂蜀","d":"出牌阶段限一次，你可以与一名其他角色拼点：若你没赢，你和该角色各摸两张牌；若你赢，视为本阶段此技能未发动过。"},{"n":"魄袭","d":"出牌阶段限一次，你可以观看一名其他角色的手牌，然后你可以弃置你与其手里共计四张不同花色的牌。若如此做，根据此次弃置你的牌数量执行以下效果：没有，体力上限减1；一张，结束出牌阶段且本回合手牌上限-1；三张，回复1点体力；四张，摸四张牌。"},{"n":"甘露","d":"出牌阶段限一次，你可以选择两名装备区里的牌数之差不大于你已损失的体力值的角色，交换他们装备区里的牌；若你选择的角色中含有你，则不受牌数之差的限制。"},{"n":"狂斧","d":"出牌阶段限一次，你可以弃置场上的一张装备牌，视为使用一张【杀】（无距离次数限制）。若弃置的不是你的牌且此【杀】未造成伤害，你弃置两张手牌；若弃置的是你的牌且此【杀】造成伤害，你摸两张牌。"},{"n":"奇策","d":"出牌阶段限一次，你可以将所有的手牌当任意普通锦囊牌使用。"},{"n":"弓骑","d":"出牌阶段限一次，你可以弃置一张牌，此回合你的攻击范围无限，使用此花色的【杀】无次数限制。若弃置的牌为装备牌，你可以弃置一名其他角色的一张牌。"},{"n":"怀异","d":"出牌阶段限一次，你可以展示所有手牌。若仅有一种颜色，你摸一张牌，然后此技能本阶段改为“出牌阶段限两次”；若有两种颜色，你弃置其中一种颜色的牌，然后获得至多X名角色各一张牌（X为弃置的手牌数），若你获得的牌大于一张，你失去1点体力。"},{"n":"闪袭","d":"出牌阶段限一次，你可以展示你与一名攻击范围内不包含你的角色共计至多X张手牌（X为你的空置装备栏数），若其中有【闪】，弃置之，然后获得其一张未以此法展示的牌。"},{"n":"摧坚","d":"出牌阶段限一次，你可以选择一名有手牌的其他角色，若其手牌中有【闪】，其将所有【闪】和防具牌交给你，然后你交给其等量的牌。"},{"n":"挑衅","d":"出牌阶段限一次，你可以选择一名攻击范围内含有你的角色，然后除非该角色对你使用一张【杀】且你受到此【杀】的伤害，否则你弃置其一张牌，然后本阶段本技能限两次。"},{"n":"青囊","d":"出牌阶段限一次，你可以弃置一张手牌并选择一名已受伤的角色，然后其回复1点体力。"},{"n":"去疾","d":"出牌阶段限一次，若你已受伤，你可以弃置X张牌并选择至多X名已受伤的角色，令这些角色各回复1点体力，然后若你以此法弃置的牌中有黑色牌，你失去1点体力。（X为你已损失的体力值）"},{"n":"安国","d":"出牌阶段限一次，你可以选择一名其他角色，若其手牌数为全场最少，其摸一张牌；体力值为全场最低，回复1点体力；装备区内牌数为全场最少，随机使用一张装备牌。然后若该角色有未执行的效果且你满足条件，你执行之。若双方执行了全部分支，你可以重铸任意张牌。"},{"n":"结姻","d":"出牌阶段限一次，你可以弃置一张手牌并选择一名其他男性角色，或者将一张装备牌置入一名其他男性角色的装备区，然后你与其体力值较少的角色回复1点体力，较多的角色摸一张牌。"},{"n":"安恤","d":"出牌阶段限一次，你可以令一名其他角色获得另一名其他角色的一张牌。若其获得的不是来自装备区里的牌，你摸一张牌。当其以此法获得牌后，你可以令两者手牌较少的角色摸一张牌。"},{"n":"明策","d":"出牌阶段限一次，你可以将一张装备牌或【杀】交给一名其他角色，其选择一项：1.视为对你指定的另一名角色使用【杀】，若此【杀】造成伤害，执行选项2；2.你与其各摸一张牌。"},{"n":"资援","d":"出牌阶段限一次，你可以将任意张点数之和为13的手牌交给一名其他角色，然后该角色回复1点体力。"},{"n":"离间","d":"出牌阶段限一次，你可以选择至少两名其他角色并弃置X张牌（X为你选择的角色数-1），然后他们依次对逆时针最近座次的你选择的另一名角色视为使用一张【决斗】。"},{"n":"明鉴","d":"出牌阶段限一次，你可以将所有手牌交给一名其他角色，然后该角色下回合的手牌上限+1，且出牌阶段内可以多使用一张【杀】。"},{"n":"仁德","d":"出牌阶段每名角色限一次，你可以将任意张手牌交给一名其他角色，每阶段你以此法给出第二张牌时，你可以视为使用一张基本牌。"},{"n":"密诏","d":"出牌阶段限一次，你可以将所有手牌（至少一张）交给一名其他角色。若如此做，你令该角色与你指定的另一名有手牌的其他角色拼点，视为拼点赢的角色对没赢的角色使用一张【杀】。"},{"n":"严教","d":"出牌阶段限一次，你可以选择一名其他角色并亮出牌堆顶的四张牌，然后令该角色将这些牌分成点数之和相等的两组牌分配给你与其，剩余未分组的牌置入弃牌堆。若未分组的牌超过一张，你本回合手牌上限-1。"},{"n":"缔盟","d":"出牌阶段限一次，你可以选择两名手牌数之差不大于你的牌数的其他角色，这两名角色交换手牌。此阶段结束时，你弃置X张牌（X为这两名角色手牌数之差）。"},{"n":"驱虎","d":"出牌阶段限一次，你可以与一名体力值大于你的角色拼点。若你赢，该角色对其攻击范围内你指定的另一名角色造成1点伤害；若你没赢，其对你造成1点伤害。"},{"n":"图南","d":"出牌阶段限一次，你可以令一名其他角色观看牌堆顶一张牌，然后该角色选择一项：1.使用此牌（无距离限制）；2.将此牌当【杀】使用。"},{"n":"怒嗔","d":"出牌阶段限一次，你可以展示一名其他角色的一张手牌，然后你选择一项：1.弃置任意张相同花色的牌，对其造成等量的伤害；2.获得其手牌中所有此花色的牌。"},{"n":"飞军","d":"出牌阶段限一次，你可以弃置一张牌，然后选择一项：1.令一名手牌数大于你的角色交给你一张牌；2.令一名装备区里牌数大于你的角色弃置一张装备区里的牌。"},{"n":"营说","d":"出牌阶段限一次，你可以将一张牌交给你攻击范围内的一名角色，其选择：1.你对其造成1点伤害；2.将至少两张装备牌交给你。"},{"n":"琼英","d":"出牌阶段限一次，你可以移动场上一张牌，然后你弃置一张同花色的手牌（若没有需展示手牌）。"},{"n":"自固","d":"出牌阶段限一次，你可以弃置一张牌，然后获得场上一张装备牌。若你没有因此获得其他角色的牌，你摸一张牌。"},{"n":"违忤","d":"出牌阶段限一次，你可以将一张红色牌当无距离限制的【顺手牵羊】使用。"},{"n":"驰应","d":"出牌阶段限一次，你可以选择一名体力值不大于你的角色，其可以弃置其攻击范围内任意名其他角色各一张牌。若选择的角色不为你，其获得其中的基本牌。"},{"n":"武缘","d":"出牌阶段限一次，你可以将一张【杀】交给一名其他角色，然后你回复1点体力并与其各摸一张牌；若此【杀】为：红色，其回复1点体力；属性【杀】，其多摸一张牌。"},{"n":"谏诤","d":"出牌阶段限一次，你可以观看一名其他角色的手牌，然后若其中有你可以使用的牌，你可以获得并使用其中一张，若指定了其为目标，则横置你与其武将牌，然后其观看你的手牌。"},{"n":"妩艳","d":"出牌阶段，或当你受到伤害后，你可以选择一名男性角色，令其可以对你选择的一名其他角色使用一张手牌。若其使用了牌，你摸两张牌；若其未使用牌或未造成伤害，此技能本阶段失效，然后你可以令其失去1点体力。"},{"n":"武威","d":"出牌阶段限一次，你可以将一种颜色的所有手牌当【杀】使用（无距离次数限制）并依次选择X次（X为用于转化的类别数）：1.摸一张牌；2.目标角色本回合非锁定技失效；3.此技能本回合可发动次数+1。若执行了所有项，此【杀】伤害+1。"},{"n":"佐军","d":"出牌阶段限一次，你可以选择一名角色，其摸三张牌并选择：1.直到其下个回合结束，其不能使用这些牌且不计入其手牌上限；2.失去1点体力再摸一张牌，然后使用其中任意张牌，弃置剩余的牌。"},{"n":"思锐","d":"出牌阶段限一次，你可以将一张牌当牌名字数相等的基本牌或普通锦囊牌使用（无距离和次数限制）。"},{"n":"趋舟","d":"出牌阶段限一次，你可以亮出牌堆顶一张牌，若此牌为：【杀】，你使用之；不为【杀】，你选择一项：1.获得此流程中亮出的所有牌；2.若此流程中亮出的牌数小于存活人数，你重复此流程。"},{"n":"强峙","d":"出牌阶段限一次，你可以弃置你和一名其他角色共计三张牌。若有角色因此弃置三张牌，其对另一名角色造成1点伤害。"},{"n":"间计","d":"出牌阶段限一次，你可以令至多X名相邻的角色各弃置一张牌（X为你的攻击范围），然后你令其中手牌数最多的一名角色选择是否视为对其中的另一名角色使用一张【杀】。"},{"n":"谏国","d":"出牌阶段各限一次，你可以令一名角色：1.摸一张牌，然后弃置一半手牌（向上取整）；2.弃置一张牌，然后摸当前手牌数一半的牌（向上取整）。"},{"n":"佯解","d":"出牌阶段限一次，你可以与一名角色拼点。若你没赢，你可以令另一名其他角色视为对与你拼点的角色使用一张无距离限制的火【杀】。"},{"n":"峻刑","d":"出牌阶段限一次，你可以弃置任意张手牌并令一名其他角色选择一项：1.弃置等量的牌并失去1点体力；2.翻面，然后摸等量的牌。"},{"n":"宴诛","d":"出牌阶段限一次，你可以令一名其他角色选择一项：1.令你获得其区域内的一张牌；2.令你获得其装备区里的所有牌（至少一张），然后你失去〖宴诛〗。"},{"n":"长标","d":"出牌阶段限一次，你可以将任意张手牌当【杀】使用（无距离限制），若此【杀】造成过伤害，此阶段结束时，你摸等量的牌。"},{"n":"宴戏","d":"出牌阶段限一次，你将一名其他角色的随机一张手牌与牌堆顶的两张牌混合后展示，你猜测哪张牌来自其手牌。若猜对，你获得三张牌；若猜错，你获得选中的牌。你以此法获得的牌本回合不计入手牌上限。"},{"n":"选备","d":"出牌阶段限一次，你可以选择一名其他角色区域内的一张牌，令其将此牌当无距离限制的【杀】对你使用，若此【杀】未对你造成伤害，你摸一张牌，否则你摸两张牌。"},{"n":"熨身","d":"出牌阶段限一次，你可以选择一名已受伤的其他角色并选择：1.令其回复1点体力，其视为对你使用冰【杀】；2.令其回复1点体力，你视为对其使用冰【杀】。"},{"n":"观虚","d":"出牌阶段限一次，你可以观看一名其他角色的手牌，然后你可以用其中一张牌交换牌堆顶的五张牌中的一张。若如此做，你弃置其手牌中三张相同花色的牌。"},{"n":"文灿","d":"出牌阶段限一次，你可以选择至多两名体力值不同的角色，这些角色依次选择一项：1.弃置两张花色不同的牌；2.本回合你对其使用牌无距离和次数限制。"},{"n":"相面","d":"出牌阶段限一次，你可以令一名其他角色进行一次判定，当该角色使用判定花色的牌或使用第X张牌后（X为判定点数），其失去所有体力。每名其他角色限一次。"},{"n":"铸刃","d":"出牌阶段限一次，你可以弃置一张手牌。根据此牌的花色点数，你有一定概率打造成功并获得一张武器牌（若打造失败或武器已有则改为摸一张【杀】，花色决定武器名称，点数决定成功率）。此武器牌进入弃牌堆时销毁。"},{"n":"长驱","d":"出牌阶段限一次，你可以开一艘战舰，从你的上家或下家开始选择任意名座次连续的其他角色，第一个目标角色获得战舰标记。获得战舰标记的角色选择一项：1.交给你X张手牌，然后将战舰标记移动至下一个目标；2.下次受到的属性伤害+X，然后横置武将牌（X为本次选择1的次数，至少为1）。"},{"n":"救陷","d":"出牌阶段限一次，你可以重铸一半手牌（向上取整），然后视为使用一张【决斗】。此牌对目标角色造成伤害后，你可以令其攻击范围内的一名其他角色回复1点体力。"},{"n":"彩妆","d":"出牌阶段限一次，你可以弃置任意张牌，然后重复摸牌直到手牌中的花色数等同于弃牌花色数。"},{"n":"悖逆","d":"出牌阶段限一次，你可以将手牌数调整至体力上限，然后令一名角色视为对另一名角色使用一张【杀】；这两名角色的非锁定技本回合失效。"},{"n":"寄春","d":"出牌阶段各限一次，你可以展示一张牌，然后选择一项：1.将此牌交给一名手牌数小于你的角色，然后摸X张牌；2.弃置此牌，然后弃置一名手牌数大于你的角色区域里至多X张牌。（X为此牌的牌名字数）"},{"n":"统围","d":"出牌阶段限一次，你可以指定一名其他角色并重铸两张牌。若如此做，其使用下一张牌结算后，若此牌点数介于你上次此法重铸牌点数之间，你视为对其使用一张【杀】或【过河拆桥】。"},{"n":"梁燕","d":"出牌阶段限一次，你可以选择一名其他角色并选择：1.你摸一至两张牌，其弃置等量的牌，若你与其手牌数相同，你跳过下个弃牌阶段；2.你弃置一至两张牌，其摸等量的牌，若你与其手牌数相同，其跳过下个弃牌阶段。"},{"n":"溃阵","d":"出牌阶段限一次，你可以交给一名其他角色任意张手牌并随机获得其等量的手牌，以此法留在其手中的牌称为“溃阵”牌。其他角色每次使用“溃阵”牌时，你摸一张牌。其失去全部“溃阵”牌的回合结束时，失去1点体力。"},{"n":"惠济","d":"出牌阶段限一次，你可以令一名角色摸两张牌或使用牌堆中的一张随机装备牌。然后若其手牌数不小于存活角色数，其视为使用一张【五谷丰登】（改为从该角色的手牌中挑选）。"},{"n":"狂战","d":"出牌阶段限一次，你可以将手牌摸至体力上限并依次拼点X次（X为你以此法摸牌数），每次拼点若你：赢，你视为对所有本回合拼点未赢的其他角色使用一张【杀】；没赢，其视为对你使用一张【杀】。"},{"n":"同礼","d":"出牌阶段，当你使用牌指定目标后，若你手牌中的花色数等于你此阶段已使用牌的张数，你可以令此牌效果额外执行X次（X为你手牌中的花色数）。"}],"guanning":{"称号":"承义秉文","体力":3,"势力":"蜀","技能":[["修文","你使用一张牌时，若此牌名是你本局游戏第一次使用，你摸一张牌。"],["龙诵","出牌阶段开始时，你可以交给或随机获得一名其他角色一张红色牌，然后你本阶段获得一个“出牌阶段”的技能（优先获得该角色的技能，若未获得则改为随机获得一个技能池中的技能，只能发动一次）。"]]}};
+
+const S = { used: [], skill: null, folded: false };
+
+/* ---------- 存取 ---------- */
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1500);
+}
+function save(){
+  try{ localStorage.setItem('guanning-tool', JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('guanning-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.used)) S.used = d.used.filter(n => DATA.cards.some(g => g.items.indexOf(n) >= 0));
+    if(typeof d.folded === 'boolean') S.folded = d.folded;
+  }catch(e){}
+}
+
+/* ---------- 修文 ---------- */
+function renderGroups(){
+  const box = $('groups');
+  box.innerHTML = '';
+  DATA.cards.forEach(g=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'group';
+    const lab = document.createElement('div');
+    lab.className = 'glabel'; lab.textContent = g.name;
+    const chips = document.createElement('div');
+    chips.className = 'chips';
+    g.items.forEach(nm=>{
+      const b = document.createElement('button');
+      b.className = 'chip' + (S.used.indexOf(nm) >= 0 ? ' on' : '');
+      b.textContent = nm;
+      b.addEventListener('click', ()=>toggleCard(nm));
+      chips.appendChild(b);
+    });
+    wrap.appendChild(lab); wrap.appendChild(chips);
+    box.appendChild(wrap);
+  });
+}
+function toggleCard(nm){
+  const i = S.used.indexOf(nm);
+  if(i >= 0) S.used.splice(i,1);
+  else S.used.push(nm);
+  save();
+  refreshCount();
+  renderChipState();
+}
+function renderChipState(){
+  document.querySelectorAll('.chip').forEach(b=>{
+    b.classList.toggle('on', S.used.indexOf(b.textContent) >= 0);
+  });
+}
+function refreshCount(){
+  const total = DATA.cards.reduce((a,g)=>a+g.items.length, 0);
+  $('usedCount').textContent = S.used.length;
+  $('totalCount').textContent = total;
+}
+function updateFold(){
+  $('xiuwenSec').classList.toggle('folded', !!S.folded);
+  $('foldCards').textContent = S.folded ? '展开' : '收起';
+}
+
+/* ---------- 龙诵 ---------- */
+function drawSkill(){
+  const pool = DATA.skills;
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  S.skill = pick;
+  save();
+  renderBoard();
+}
+function renderBoard(){
+  const board = $('board');
+  board.innerHTML = '';
+  if(!S.skill) return;
+  const card = document.createElement('div');
+  card.className = 'gcard';
+  const corners = document.createElement('div');
+  corners.className = 'corners';
+  card.appendChild(corners);
+
+  const nm = document.createElement('div');
+  nm.className = 'skname';
+  nm.textContent = S.skill.n;
+  card.appendChild(nm);
+
+  const ds = document.createElement('div');
+  ds.className = 'skdesc';
+  ds.textContent = S.skill.d;
+  card.appendChild(ds);
+
+  board.appendChild(card);
+}
+
+$('drawSkill').addEventListener('click', drawSkill);
+$('clearSkill').addEventListener('click', ()=>{ S.skill = null; save(); renderBoard(); });
+$('resetCards').addEventListener('click', ()=>{ S.used = []; save(); refreshCount(); renderChipState(); toast('已清空'); });
+$('foldCards').addEventListener('click', ()=>{ S.folded = !S.folded; save(); updateFold(); });
+
+/* ---------- 启动 ---------- */
+load();
+updateFold();
+$('poolCount').textContent = DATA.skills.length;
+renderGroups();
+refreshCount();
+renderBoard();
+</script>
+</body>
+</html>

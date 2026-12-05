@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>谋许攸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+        body {
+            background-color: #1a1a1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 60px;
+            gap: 30px;
+        }
+        h1 {
+            font-size: 36px;
+            color: #d4af37;
+            letter-spacing: 4px;
+            margin-bottom: 20px;
+        }
+        /* 双按钮行 */
+        .row-two {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        /* 谟猷单独一行 */
+        .row-one {
+            display: flex;
+            justify-content: center;
+        }
+        .btn-count {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+        .count-num {
+            font-size: 48px;
+            min-width: 80px;
+            text-align: center;
+            color: #ffc107;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            background-color: #333;
+            color: #eee;
+        }
+        button:hover {
+            background-color: #444;
+            color: #fff;
+        }
+        /* 触发谟猷 固定黄色，无hover变色 */
+        .btn-moyou {
+            background-color: #d4af37 !important;
+            color: #000 !important;
+        }
+        .btn-moyou:hover {
+            background-color: #d4af37 !important;
+            color: #000 !important;
+        }
+        .hide-btn {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>谋许攸</h1>
+
+    <!-- 双按钮行 -->
+    <div class="row-two">
+        <button id="btnJiBen" class="hide-btn">基本牌不计次数</button>
+        <button id="btnJinNang" class="hide-btn">锦囊牌不可响应</button>
+    </div>
+
+    <!-- 谟猷单独一行 -->
+    <div class="row-one">
+        <button id="btnMoYou" class="btn-moyou">触发谟猷</button>
+    </div>
+
+    <!-- 摸牌计数区域 -->
+    <div class="btn-count">
+        <button id="minus">-1</button>
+        <div class="count-num" id="countShow">0</div>
+        <button id="plus">+1</button>
+        <button id="reset">重置</button>
+    </div>
+
+    <script>
+        // 元素获取
+        const btnJiBen = document.getElementById('btnJiBen');
+        const btnJinNang = document.getElementById('btnJinNang');
+        const btnMoYou = document.getElementById('btnMoYou');
+        const countShow = document.getElementById('countShow');
+        const btnPlus = document.getElementById('plus');
+        const btnMinus = document.getElementById('minus');
+        const btnReset = document.getElementById('reset');
+
+        // 摸牌数
+        let count = 0;
+
+        // 触发谟猷：显示两个隐藏按钮
+        btnMoYou.addEventListener('click', () => {
+            btnJiBen.style.display = 'inline-block';
+            btnJinNang.style.display = 'inline-block';
+        });
+
+        // 点击后自身消失
+        btnJiBen.addEventListener('click', () => {
+            btnJiBen.style.display = 'none';
+        });
+        btnJinNang.addEventListener('click', () => {
+            btnJinNang.style.display = 'none';
+        });
+
+        // 计数逻辑
+        function updateCount() {
+            countShow.innerText = count;
+        }
+        btnPlus.onclick = () => {
+            count++;
+            updateCount();
+        };
+        btnMinus.onclick = () => {
+            count--;
+            updateCount();
+        };
+        btnReset.onclick = () => {
+            count = 0;
+            updateCount();
+        };
+    </script>
+</body>
+</html>

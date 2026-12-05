@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>族荀攸辅助器</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23FBF9F4'/%3E%3Cpath d='M12 3 20 12 12 21 4 12Z' fill='%23C0392B'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --paper:#FBF9F4;
+    --paper-raised:#FFFEFB;
+    --ink:#14130F;
+    --ink-soft:#4A463D;
+    --muted:#77726A;
+    --line:#D9D3C6;
+    --cell:#F4F1E9;
+    --red:#C0392B;
+    --focus:rgba(192,57,43,.32);
+    --radius:14px;
+  }
+
+  *{box-sizing:border-box}
+
+  html,body{margin:0;min-height:100%}
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans SC","Source Han Sans SC",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background-image:radial-gradient(rgba(20,19,15,.035) .6px, transparent .6px);
+    background-size:5px 5px;
+    opacity:.55;
+    z-index:0;
+  }
+
+  button{font:inherit;color:inherit}
+
+  /* ===== 顶栏 ===== */
+  .topbar{
+    position:relative;
+    z-index:1;
+    display:grid;
+    grid-template-columns:1fr auto 1fr;
+    align-items:center;
+    padding:26px 30px 18px;
+    max-width:1280px;
+    margin:0 auto;
+  }
+
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    color:var(--muted);
+    font-size:12px;
+    letter-spacing:.14em;
+  }
+
+  .brand-mark{
+    display:grid;
+    place-items:center;
+    width:26px;
+    height:26px;
+    border:1px solid var(--ink);
+    border-radius:4px;
+    font-family:"Songti SC","STSong","SimSun",serif;
+    font-size:15px;
+    line-height:1;
+    color:var(--ink);
+    letter-spacing:0;
+  }
+
+  .title{
+    margin:0;
+    font-size:22px;
+    font-weight:600;
+    letter-spacing:.1em;
+    text-indent:.1em;
+  }
+
+  .bar-right{
+    display:flex;
+    justify-content:flex-end;
+  }
+
+  .clear-btn{
+    appearance:none;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    font-size:13px;
+    padding:7px 14px;
+    border-radius:999px;
+    cursor:pointer;
+    transition:border-color .18s ease,color .18s ease,background .18s ease;
+  }
+
+  .clear-btn:hover:not(:disabled){
+    border-color:var(--ink);
+    color:var(--ink);
+    background:var(--paper-raised);
+  }
+
+  .clear-btn:disabled{
+    opacity:.42;
+    cursor:default;
+  }
+
+  .clear-btn:focus-visible{
+    outline:none;
+    box-shadow:0 0 0 3px var(--focus);
+  }
+
+  /* ===== 牌桌 ===== */
+  .board-wrap{
+    position:relative;
+    z-index:1;
+    max-width:1240px;
+    margin:0 auto;
+    padding:10px 30px 0;
+  }
+
+  .board{
+    border-top:1px solid var(--line);
+  }
+
+  .head-row{
+    display:grid;
+    grid-template-columns:104px repeat(3,minmax(0,1fr));
+    align-items:center;
+    padding:22px 0 26px;
+  }
+
+  .col-pill{
+    justify-self:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:150px;
+    height:50px;
+    padding:0 22px;
+    border:1.4px solid var(--ink);
+    border-radius:8px;
+    background:transparent;
+    box-shadow:none;
+    font-size:17px;
+    font-weight:600;
+    letter-spacing:.04em;
+  }
+
+  .col-pill.c-basic{color:#B83A2E}
+  .col-pill.c-trick{color:#2E5E9E}
+  .col-pill.c-equip{color:#3E6B4F}
+
+  .row{
+    display:grid;
+    grid-template-columns:104px repeat(3,minmax(0,1fr));
+    align-items:center;
+    border-top:1px solid var(--line);
+    padding:22px 0;
+  }
+
+  .suit{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  .suit svg{
+    width:44px;
+    height:44px;
+    display:block;
+  }
+
+  .suit.red svg{fill:var(--red)}
+  .suit.black svg{fill:var(--ink)}
+
+  .cellwrap{
+    display:flex;
+    justify-content:center;
+    min-width:0;
+  }
+
+  .cell{
+    appearance:none;
+    width:min(200px,100%);
+    height:86px;
+    padding:6px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--cell);
+    border:1.5px solid var(--ink);
+    border-radius:13px 15px 12px 15px;
+    font-size:19px;
+    font-weight:500;
+    letter-spacing:.02em;
+    color:var(--ink);
+    cursor:pointer;
+    transition:background .16s ease,transform .16s ease,box-shadow .16s ease;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+    touch-action:manipulation;
+  }
+
+  .cell:hover:not(.filled){
+    background:var(--paper-raised);
+    transform:translateY(-2px);
+    box-shadow:0 8px 18px rgba(20,19,15,.09);
+  }
+
+  .cell:active:not(.filled){
+    transform:translateY(0);
+    box-shadow:0 2px 6px rgba(20,19,15,.08);
+  }
+
+  .cell:focus-visible{
+    outline:none;
+    box-shadow:0 0 0 3px var(--focus),0 4px 12px rgba(20,19,15,.08);
+  }
+
+  .cell.filled{
+    cursor:default;
+    background:var(--paper-raised);
+    border-color:var(--ink);
+    font-weight:600;
+    box-shadow:inset 0 -3px 0 rgba(20,19,15,.04);
+  }
+
+  .cell.filled:focus-visible{
+    box-shadow:0 0 0 3px var(--focus);
+  }
+
+  .cell.filled.pressing{
+    background:#E9E3D7;
+    transform:scale(.97);
+    box-shadow:inset 0 0 0 2px rgba(192,57,43,.28);
+    transition:transform .12s ease,background .12s ease;
+  }
+
+  /* ===== 页脚 ===== */
+  .board-foot{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    border-top:1px solid var(--line);
+    padding:18px 2px 0;
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.6;
+  }
+
+  .counter{
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.04em;
+    white-space:nowrap;
+  }
+
+  .counter b{
+    color:var(--ink);
+    font-weight:600;
+  }
+
+  .page-pad{height:56px}
+
+  /* ===== 弹窗 ===== */
+  .overlay{
+    position:fixed;
+    inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:34px 24px;
+    background:rgba(20,19,15,.42);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .2s ease;
+  }
+
+  .overlay.open{
+    opacity:1;
+    pointer-events:auto;
+  }
+
+  .panel{
+    position:relative;
+    width:min(920px,100%);
+    max-height:calc(100vh - 68px);
+    overflow:auto;
+    background:var(--paper-raised);
+    border-radius:6px;
+    box-shadow:0 28px 90px rgba(12,11,8,.32),0 2px 0 rgba(255,255,255,.6) inset;
+    padding:40px 44px 44px;
+    transform:translateY(14px) scale(.985);
+    opacity:0;
+    transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease;
+  }
+
+  .overlay.open .panel{
+    transform:translateY(0) scale(1);
+    opacity:1;
+  }
+
+  .panel-close{
+    position:absolute;
+    top:12px;
+    right:12px;
+    width:36px;
+    height:36px;
+    display:grid;
+    place-items:center;
+    border:none;
+    background:transparent;
+    border-radius:50%;
+    color:#8C867A;
+    cursor:pointer;
+    transition:color .16s ease,background .16s ease;
+  }
+
+  .panel-close:hover{background:#F1EDE4;color:var(--ink)}
+  .panel-close:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}
+  .panel-close svg{width:14px;height:14px;fill:currentColor}
+
+  .card-grid{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:18px 20px;
+  }
+
+  .pick{
+    appearance:none;
+    min-height:62px;
+    padding:8px 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#F4F1E9;
+    border:1px solid transparent;
+    border-radius:7px;
+    font-size:17px;
+    font-weight:500;
+    letter-spacing:.02em;
+    cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,transform .12s ease,box-shadow .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  .pick:hover{
+    background:var(--paper-raised);
+    border-color:var(--ink);
+    box-shadow:0 6px 16px rgba(20,19,15,.08);
+  }
+
+  .pick:active{transform:scale(.985)}
+
+  .pick.used,
+  .pick.used:hover{
+    background:#F2EFE7;
+    border-color:transparent;
+    box-shadow:none;
+    color:#B6B0A3;
+    cursor:default;
+    transform:none;
+  }
+
+  .pick:focus-visible{
+    outline:none;
+    border-color:var(--ink);
+    box-shadow:0 0 0 3px var(--focus);
+  }
+
+  body.modal-open{overflow:hidden}
+
+  /* ===== 窄屏 ===== */
+  @media (max-width:760px){
+    .topbar{padding:18px 16px 10px}
+    .title{font-size:18px;letter-spacing:.06em}
+    .brand{display:none}
+    .brand-mark{display:none}
+    .clear-btn{font-size:12px;padding:6px 12px}
+
+    .board-wrap{padding:6px 14px 0}
+    .head-row{padding:14px 0 16px;grid-template-columns:46px repeat(3,minmax(0,1fr))}
+    .col-pill{min-width:0;width:100%;height:38px;padding:0 6px;font-size:14px;border-width:1.2px;border-radius:7px;box-shadow:none}
+
+    .row{grid-template-columns:46px repeat(3,minmax(0,1fr));padding:12px 0}
+    .suit svg{width:28px;height:28px}
+
+    .cell{height:58px;font-size:15px;border-radius:10px 12px 10px 12px;border-width:1.2px;padding:4px 5px}
+
+    .board-foot{padding:14px 0 0;font-size:12px}
+    .page-pad{height:32px}
+
+    .overlay{padding:18px 14px;align-items:flex-start;overflow:auto}
+    .panel{padding:34px 16px 20px;max-height:calc(100vh - 36px)}
+    .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .pick{min-height:52px;font-size:15px}
+    .panel-close{top:6px;right:6px}
+  }
+
+  @media (max-width:360px){
+    .head-row,.row{grid-template-columns:38px repeat(3,minmax(0,1fr))}
+    .col-pill{font-size:13px}
+    .cell{font-size:14px}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">牌</span>
+    <span>牌桌记录</span>
+  </div>
+  <h1 class="title">族荀攸</h1>
+  <div class="bar-right">
+    <button class="clear-btn" id="clearBtn" type="button" disabled>清空</button>
+  </div>
+</header>
+
+<main class="board-wrap">
+  <div class="board" id="board" aria-label="牌面记录表">
+    <div class="head-row" id="headRow">
+      <div aria-hidden="true"></div>
+      <div class="col-pill c-basic">基本牌</div>
+      <div class="col-pill c-trick">锦囊牌</div>
+      <div class="col-pill c-equip">装备牌</div>
+    </div>
+
+    <div class="row">
+      <div class="suit red" role="img" aria-label="红桃">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2 10.55 19.9C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.4L12 21.2z"/></svg>
+      </div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="0" data-c="0" aria-label="红桃 基本牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="0" data-c="1" aria-label="红桃 锦囊牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="0" data-c="2" aria-label="红桃 装备牌，未选择"></button></div>
+    </div>
+
+    <div class="row">
+      <div class="suit red" role="img" aria-label="方块">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2 21.3 12 12 21.8 2.7 12 12 2.2z"/></svg>
+      </div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="1" data-c="0" aria-label="方块 基本牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="1" data-c="1" aria-label="方块 锦囊牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="1" data-c="2" aria-label="方块 装备牌，未选择"></button></div>
+    </div>
+
+    <div class="row">
+      <div class="suit black" role="img" aria-label="黑桃">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8C9.1 6.6 3.9 9.5 3.9 13.7c0 2.5 1.9 4.4 4.4 4.4 1 0 1.9-.3 2.7-.9-.2 1.9-1 3.4-2.2 4.4h6.4c-1.2-1-2-2.5-2.2-4.4.8.6 1.7.9 2.7.9 2.5 0 4.4-1.9 4.4-4.4C20.1 9.5 14.9 6.6 12 1.8z"/></svg>
+      </div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="2" data-c="0" aria-label="黑桃 基本牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="2" data-c="1" aria-label="黑桃 锦囊牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="2" data-c="2" aria-label="黑桃 装备牌，未选择"></button></div>
+    </div>
+
+    <div class="row">
+      <div class="suit black" role="img" aria-label="梅花">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.8" r="4.3"/><circle cx="6.6" cy="12.6" r="4.1"/><circle cx="17.4" cy="12.6" r="4.1"/><path d="M10.2 14.6h3.6l1.5 7h-6.6z"/></svg>
+      </div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="3" data-c="0" aria-label="梅花 基本牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="3" data-c="1" aria-label="梅花 锦囊牌，未选择"></button></div>
+      <div class="cellwrap"><button class="cell" type="button" data-r="3" data-c="2" aria-label="梅花 装备牌，未选择"></button></div>
+    </div>
+  </div>
+
+  <div class="board-foot">
+    <span>点击选牌，长按清除</span>
+    <span class="counter">已填 <b id="filledCount">0</b> / 12</span>
+  </div>
+  <div class="page-pad"></div>
+</main>
+
+<div class="overlay" id="overlay" aria-hidden="true">
+  <div class="panel" role="dialog" aria-modal="true" aria-label="选择牌名" id="panel">
+    <button class="panel-close" id="closeBtn" type="button" aria-label="关闭">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.4 1.1 8 6.7 13.6 1.1 14.9 2.4 9.3 8 14.9 13.6 13.6 14.9 8 9.3 2.4 14.9 1.1 13.6 6.7 8Z"/></svg>
+    </button>
+    <div class="card-grid" id="cardGrid" aria-label="可选牌名">
+      <button class="pick" type="button">顺手牵羊</button>
+      <button class="pick" type="button">过河拆桥</button>
+      <button class="pick" type="button">五谷丰登</button>
+      <button class="pick" type="button">无中生有</button>
+      <button class="pick" type="button">决斗</button>
+      <button class="pick" type="button">南蛮入侵</button>
+      <button class="pick" type="button">万箭齐发</button>
+      <button class="pick" type="button">桃园结义</button>
+      <button class="pick" type="button">无懈可击</button>
+      <button class="pick" type="button">借刀杀人</button>
+      <button class="pick" type="button">铁索连环</button>
+      <button class="pick" type="button">火攻</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SUITS = [
+    { name: '红桃', tone: 'red' },
+    { name: '方块', tone: 'red' },
+    { name: '黑桃', tone: 'black' },
+    { name: '梅花', tone: 'black' }
+  ];
+
+  var COLUMNS = ['基本牌', '锦囊牌', '装备牌'];
+
+  var board = document.getElementById('board');
+  var overlay = document.getElementById('overlay');
+  var panel = document.getElementById('panel');
+  var cardGrid = document.getElementById('cardGrid');
+  var closeBtn = document.getElementById('closeBtn');
+  var clearBtn = document.getElementById('clearBtn');
+  var filledCount = document.getElementById('filledCount');
+
+  var state = SUITS.map(function(){ return ['', '', '']; });
+  var cells = [[], [], [], []];
+  var active = null;
+  var lastFocus = null;
+  var pressTimer = null;
+  var pressTarget = null;
+  var pressStartX = 0;
+  var pressStartY = 0;
+  var suppressClickUntil = 0;
+
+  // 绑定 12 个格子
+  var cellNodes = board.querySelectorAll('.cell');
+  for (var i = 0; i < cellNodes.length; i++){
+    (function(btn){
+      var r = parseInt(btn.getAttribute('data-r'), 10);
+      var c = parseInt(btn.getAttribute('data-c'), 10);
+      cells[r][c] = btn;
+
+      function cancelPress(){
+        if (pressTimer !== null){
+          window.clearTimeout(pressTimer);
+          pressTimer = null;
+        }
+        if (pressTarget){
+          pressTarget.classList.remove('pressing');
+          pressTarget = null;
+        }
+      }
+
+      btn.addEventListener('pointerdown', function(e){
+        if (btn.getAttribute('aria-disabled') !== 'true') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        cancelPress();
+        pressTarget = btn;
+        pressStartX = e.clientX;
+        pressStartY = e.clientY;
+        btn.classList.add('pressing');
+
+        pressTimer = window.setTimeout(function(){
+          pressTimer = null;
+          btn.classList.remove('pressing');
+          pressTarget = null;
+          suppressClickUntil = Date.now() + 550;
+          clearCell(r, c);
+        }, 550);
+      });
+
+      btn.addEventListener('pointermove', function(e){
+        if (pressTarget !== btn) return;
+        if (Math.abs(e.clientX - pressStartX) > 12 || Math.abs(e.clientY - pressStartY) > 12){
+          cancelPress();
+        }
+      });
+
+      btn.addEventListener('pointerup', cancelPress);
+      btn.addEventListener('pointercancel', cancelPress);
+      btn.addEventListener('pointerleave', cancelPress);
+
+      btn.addEventListener('contextmenu', function(e){
+        if (btn.getAttribute('aria-disabled') === 'true') e.preventDefault();
+      });
+
+      btn.addEventListener('click', function(e){
+        if (Date.now() < suppressClickUntil){
+          e.preventDefault();
+          return;
+        }
+        if (btn.getAttribute('aria-disabled') === 'true') return;
+        openPicker(r, c, btn, SUITS[r].name + ' ' + COLUMNS[c]);
+      });
+
+      btn.addEventListener('keydown', function(e){
+        if ((e.key === 'Delete' || e.key === 'Backspace') && btn.getAttribute('aria-disabled') === 'true'){
+          e.preventDefault();
+          clearCell(r, c);
+          btn.focus();
+        }
+      });
+    })(cellNodes[i]);
+  }
+
+  // 绑定 12 个选项
+  var pickNodes = cardGrid.querySelectorAll('.pick');
+  for (var p = 0; p < pickNodes.length; p++){
+    (function(pick){
+      var name = pick.textContent.replace(/\s+/g, '');
+      pick.addEventListener('click', function(){
+        if (!active || isUsed(name)) return;
+        var r = active.r, c = active.c;
+        state[r][c] = name;
+
+        var cell = cells[r][c];
+        cell.textContent = name;
+        cell.classList.add('filled');
+        cell.setAttribute('aria-disabled', 'true');
+        cell.setAttribute('aria-label', name + '，' + active.place + '，已选择，长按可清除');
+
+        updateCounter();
+        closePicker();
+      });
+    })(pickNodes[p]);
+  }
+
+  function openPicker(r, c, btn, place){
+    lastFocus = btn;
+    active = { r: r, c: c, place: place };
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
+
+    refreshPicks();
+
+    var firstOpen = null;
+    var options = cardGrid.querySelectorAll('.pick');
+    for (var i = 0; i < options.length; i++){
+      if (!options[i].disabled){ firstOpen = options[i]; break; }
+    }
+
+    window.setTimeout(function(){
+      if (firstOpen) firstOpen.focus();
+      else closeBtn.focus();
+    }, 60);
+  }
+
+  function isUsed(name){
+    for (var r = 0; r < state.length; r++){
+      for (var c = 0; c < state[r].length; c++){
+        if (state[r][c] === name) return true;
+      }
+    }
+    return false;
+  }
+
+  function refreshPicks(){
+    var options = cardGrid.querySelectorAll('.pick');
+    for (var i = 0; i < options.length; i++){
+      var pick = options[i];
+      var name = pick.textContent.replace(/\s+/g, '');
+      if (isUsed(name)){
+        pick.classList.add('used');
+        pick.disabled = true;
+        pick.setAttribute('aria-disabled', 'true');
+        pick.setAttribute('aria-label', name + '，已使用');
+      } else {
+        pick.classList.remove('used');
+        pick.disabled = false;
+        pick.removeAttribute('aria-disabled');
+        pick.removeAttribute('aria-label');
+      }
+    }
+  }
+
+  function closePicker(){
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
+    active = null;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    lastFocus = null;
+  }
+
+  function clearCell(r, c){
+    state[r][c] = '';
+    var cell = cells[r][c];
+    cell.textContent = '';
+    cell.classList.remove('filled');
+    cell.removeAttribute('aria-disabled');
+    cell.setAttribute('aria-label', SUITS[r].name + ' ' + COLUMNS[c] + '，未选择');
+    updateCounter();
+    refreshPicks();
+  }
+
+  function updateCounter(){
+    var n = 0;
+    for (var r = 0; r < state.length; r++){
+      for (var c = 0; c < state[r].length; c++){
+        if (state[r][c]) n++;
+      }
+    }
+    filledCount.textContent = String(n);
+    clearBtn.disabled = n === 0;
+  }
+
+  clearBtn.addEventListener('click', function(){
+    for (var r = 0; r < state.length; r++){
+      for (var c = 0; c < state[r].length; c++){
+        state[r][c] = '';
+        var cell = cells[r][c];
+        cell.textContent = '';
+        cell.classList.remove('filled');
+        cell.removeAttribute('aria-disabled');
+        cell.setAttribute('aria-label', SUITS[r].name + ' ' + COLUMNS[c] + '，未选择');
+      }
+    }
+    refreshPicks();
+    updateCounter();
+  });
+
+  closeBtn.addEventListener('click', closePicker);
+
+  overlay.addEventListener('mousedown', function(e){
+    if (e.target === overlay) closePicker();
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (!overlay.classList.contains('open')) return;
+
+    if (e.key === 'Escape'){
+      e.preventDefault();
+      closePicker();
+      return;
+    }
+
+    if (e.key !== 'Tab') return;
+
+    var focusables = panel.querySelectorAll('button');
+    var list = [];
+    for (var i = 0; i < focusables.length; i++){
+      if (!focusables[i].disabled) list.push(focusables[i]);
+    }
+    if (!list.length) return;
+
+    var first = list[0];
+    var last = list[list.length - 1];
+
+    if (e.shiftKey && document.activeElement === first){
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last){
+      e.preventDefault();
+      first.focus();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
