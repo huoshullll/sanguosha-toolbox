@@ -9,6 +9,7 @@
 """
 import json
 import os
+import re
 import shutil
 import sys
 from datetime import datetime, timezone, timedelta
@@ -22,6 +23,52 @@ DEFAULT_ICON = (
     '<path d="M14 2v5h5"/><path d="m10 12-2 2 2 2"/><path d="m14 12 2 2-2 2"/>'
     "</svg>"
 )
+
+TOOL_BACKBAR = (
+    '<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" '
+    'style="position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));'
+    "width:52px;height:52px;border-radius:16px;z-index:2147483647;"
+    "display:flex;flex-direction:column;align-items:center;justify-content:center;"
+    "gap:1px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);"
+    "color:#e9cb7b;text-decoration:none;"
+    "-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);"
+    'box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent">'
+    '<span style="font:600 15px/1 -apple-system,BlinkMacSystemFont,\'PingFang SC\',sans-serif">\u2190</span>'
+    '<span style="font:600 10px/1 -apple-system,BlinkMacSystemFont,\'PingFang SC\',sans-serif">返回</span>'
+    "</a>"
+)
+
+
+def inject_backbar(data):
+    """给工具页注入悬浮返回按钮，从列表点进去后能一键回主界面。
+
+    旧的按钮会先移除再注入，保证脚本改动后能生效；非 UTF-8 内容原样返回。
+    """
+    if isinstance(data, bytes):
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            return data
+        was_bytes = True
+    else:
+        text, was_bytes = data, False
+
+    # 先清掉历史注入的按钮，避免样式改动后残留旧版本
+    text = re.sub(r'\s*<a id="__tb_backbar".*?</a>', "", text, flags=re.S)
+
+    idx = text.lower().rfind("</body>")
+    if idx == -1:
+        text = text + "\n" + TOOL_BACKBAR + "\n"
+    else:
+        text = text[:idx] + TOOL_BACKBAR + "\n" + text[idx:]
+
+    if was_bytes:
+        try:
+            return text.encode("utf-8")
+        except UnicodeEncodeError:
+            return data
+    return text
+
 
 PAGE = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -329,7 +376,10 @@ def main():
             skipped.append((item["name"], f"内容过短 {size}B"))
             continue
         slug = item["id"][:8]
-        shutil.copyfile(path, os.path.join(tools_dir, slug + ".html"))
+        with open(path, "rb") as f:
+            raw = f.read()
+        with open(os.path.join(tools_dir, slug + ".html"), "wb") as f:
+            f.write(inject_backbar(raw))
 
         icon_url = ""
         icon_file = icon_map.get(item["id"])

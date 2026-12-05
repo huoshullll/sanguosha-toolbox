@@ -22,7 +22,7 @@ from http.cookiejar import CookieJar
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from build_site import DEFAULT_ICON, PAGE, fmt_time  # noqa: E402
+from build_site import DEFAULT_ICON, PAGE, fmt_time, inject_backbar  # noqa: E402
 
 BASE = os.environ.get(
     "MIAODA_BASE",
@@ -132,7 +132,7 @@ def main():
         )
 
         if status == 200 and len(body) >= MIN_HTML_BYTES:
-            write_if_changed(html_path, body, changed)
+            write_if_changed(html_path, inject_backbar(body), changed)
         elif os.path.exists(html_path):
             # 拉取失败但本地有旧文件：保留旧文件，仍收录
             failed.append((it["name"], f"内容拉取失败({status})，沿用旧文件"))
