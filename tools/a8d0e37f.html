@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>神华佗 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#0f1412;
+    --panel:#1a2420;
+    --panel-2:#233029;
+    --line:#3c5148;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --jade:#7fb69a;
+    --text:#e8efe9;
+    --muted:#8fa398;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #1d2a24 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:16px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.3em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.3em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:13px 13px 15px;margin-bottom:13px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.1em;color:var(--gold);font-weight:600;}
+  .sec-tag{font-size:.68rem;color:var(--muted);letter-spacing:.04em;margin-left:auto;}
+
+  /* ===== 五灵顺序 ===== */
+  .seq{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:thin;}
+  .seq::-webkit-scrollbar{height:6px;}
+  .seq::-webkit-scrollbar-thumb{background:#4a5a52;border-radius:6px;}
+  .ling{
+    flex:0 0 auto;width:96px;border:1px solid var(--line);border-radius:12px;
+    background:#131b17;padding:8px 8px 9px;text-align:center;position:relative;
+  }
+  .ling .no{
+    position:absolute;left:6px;top:6px;font-size:.6rem;color:var(--muted);
+    border:1px solid var(--line);border-radius:6px;padding:0 4px;
+  }
+  .ling .nm{font-size:1.15rem;font-weight:700;line-height:1.1;margin-top:6px;}
+  .ling .ds{font-size:.62rem;line-height:1.4;color:var(--muted);margin-top:5px;min-height:2.6em;}
+  .ling .mv{display:flex;gap:5px;justify-content:center;margin-top:7px;}
+  .mv button{
+    width:30px;height:24px;border-radius:7px;border:1px solid var(--line);
+    background:#1b2621;color:var(--text);font-size:.72rem;cursor:pointer;
+  }
+  .mv button:disabled{opacity:.3;}
+
+  /* ===== 按钮 ===== */
+  .btn-row{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;margin-top:4px;}
+  .btn{
+    border:1px solid var(--line);background:#1b2621;color:var(--text);
+    border-radius:10px;padding:9px 13px;font-size:.75rem;letter-spacing:.04em;
+    cursor:pointer;white-space:nowrap;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#252f29;}
+  .btn.ghost{color:var(--muted);}
+  .btn.wide{flex:1 1 auto;text-align:center;}
+  .btn:disabled{opacity:.45;}
+
+  /* ===== 目标行 ===== */
+  .tlist{display:flex;flex-direction:column;gap:10px;}
+  .tcard{
+    border:1px solid var(--line);border-radius:14px;background:#131b17;padding:10px 11px 11px;
+  }
+  .tcard.done{opacity:.55;}
+  .ttop{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+  .seat{
+    flex:1 1 auto;min-width:0;color:var(--text);font-size:.86rem;font-weight:600;
+    letter-spacing:.06em;font-variant-numeric:tabular-nums;
+    border-bottom:1px dashed #33443c;padding:3px 0 4px;
+  }
+  .tdel{
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);
+    background:#1b2621;color:var(--muted);font-size:.8rem;cursor:pointer;line-height:1;
+  }
+  .tnow{display:flex;align-items:flex-start;gap:10px;}
+  .nowbox{
+    flex:0 0 auto;width:52px;height:52px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.35rem;font-weight:700;border:1px solid var(--line);
+  }
+  .nowtxt{flex:1 1 auto;min-width:0;}
+  .nowtxt .cur{font-size:.8rem;font-weight:600;letter-spacing:.04em;}
+  .nowtxt .d{font-size:.7rem;line-height:1.5;color:#c3d2c9;margin-top:3px;}
+  .tseq{display:flex;gap:4px;margin-top:9px;flex-wrap:wrap;}
+  .chip{
+    font-size:.66rem;padding:2px 7px;border-radius:999px;border:1px solid #2f3d36;
+    color:#7d8c84;background:#16201b;
+  }
+  .chip.on{border-color:var(--gold);color:var(--gold);background:#243029;}
+  .chip.past{color:#5d6a63;text-decoration:line-through;}
+
+  .empty{
+    border:1px dashed #33443c;border-radius:12px;padding:14px;text-align:center;
+    font-size:.72rem;color:var(--muted);margin-bottom:10px;
+  }
+
+  /* ===== 位次选择弹层 ===== */
+  .mask{
+    position:fixed;inset:0;background:rgba(6,10,8,.78);display:none;
+    align-items:center;justify-content:center;z-index:60;padding:18px;
+  }
+  .mask.show{display:flex;}
+  .sheet{
+    width:100%;max-width:420px;background:linear-gradient(180deg,#243029,#1a2420);
+    border:1px solid var(--gold-dim);border-radius:16px;padding:16px 14px 14px;
+    box-shadow:0 18px 40px rgba(0,0,0,.5);
+  }
+  .sheet-head{
+    font-size:.82rem;letter-spacing:.1em;color:var(--gold);text-align:center;margin-bottom:13px;
+  }
+  .seats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
+  .seatbtn{
+    height:52px;border-radius:11px;border:1px solid var(--line);background:#131b17;
+    color:var(--text);font-size:1rem;font-weight:600;cursor:pointer;line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .seatbtn:active{background:#26332c;}
+  .seatbtn.taken{opacity:.32;cursor:not-allowed;text-decoration:line-through;}
+  .seatbtn.free:hover{border-color:var(--gold);}
+
+  /* ===== 快捷调序 ===== */
+  .sortlist{display:flex;flex-direction:column;gap:8px;}
+  .srow{
+    display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:11px;
+    border:1px solid var(--line);background:#131b17;
+  }
+  .sno{
+    flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--muted);
+  }
+  .snm{flex:0 0 auto;font-size:1rem;font-weight:700;width:20px;text-align:center;}
+  .sds{flex:1 1 auto;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .srow.sel{border-color:var(--gold);background:#25322b;}
+  .srow.sel .sno{border-color:var(--gold);color:var(--gold);}
+  .srow.sel .sds::after{content:'已选中';margin-left:8px;color:var(--gold);}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);
+    background:#1f2a25;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 15px;border-radius:10px;font-size:.75rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;max-width:88vw;text-align:center;line-height:1.5;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .ling{width:88px;}
+    .ren-num{width:88px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">神华佗</div>
+  </header>
+
+  <!-- ===== 五灵 · 授予顺序 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖五灵〗</div>
+      <div class="sec-tag">授予顺序</div>
+    </div>
+
+    <div class="seq" id="seq"></div>
+
+    <div class="btn-row">
+      <button class="btn ghost" id="resetOrder">默认顺序</button>
+      <button class="btn ghost" id="sortQuick">快捷调序</button>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn gold wide" id="addTarget">授予</button>
+    </div>
+  </section>
+
+  <!-- ===== 五灵 · 目标 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖五灵〗目标</div>
+      <div class="sec-tag">准备阶段自动切换</div>
+    </div>
+    <div class="empty" id="emptyTip">还没有授予对象</div>
+    <div class="tlist" id="tlist"></div>
+  </section>
+
+</div>
+
+<!-- 位次选择 -->
+<div class="mask" id="seatMask">
+  <div class="sheet">
+    <div class="sheet-head">选择授予的位次</div>
+    <div class="seats" id="seats"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 快捷调序 -->
+<div class="mask" id="sortMask">
+  <div class="sheet">
+    <div class="sheet-head">点一行选中，再点另一行即可交换</div>
+    <div class="sortlist" id="sortList"></div>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn ghost wide" id="sortDone">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- 五灵数据 ---------------- */
+const LING = {
+  hu:   { n:'虎', c:'#c6515a', short:'唯一目标牌伤害 +1',
+          long:'当你使用指定唯一目标的牌对目标角色造成伤害时，此伤害+1。' },
+  lu:   { n:'鹿', c:'#7fb69a', short:'回 1 血 · 清判定区',
+          long:'回复1点体力并弃置判定区里的所有牌，你不能成为延时锦囊牌的目标。' },
+  xiong:{ n:'熊', c:'#d8b071', short:'受伤 −1（每回合 1 次）',
+          long:'每回合限一次，当你受到伤害时，此伤害-1。' },
+  yuan: { n:'猿', c:'#9f8fd4', short:'获得他人装备 1 张',
+          long:'获得一名其他角色装备区里的一张牌。' },
+  he:   { n:'鹤', c:'#7ba7c9', short:'摸三张牌',
+          long:'你摸三张牌。' }
+};
+const DEFAULT_ORDER = ['he','hu','xiong','yuan','lu'];   // 源码默认
+const SEATS = [1,2,3,4,5,6,7,8,9,10];
+
+/* ---------------- 状态 ---------------- */
+const S = {
+  order: DEFAULT_ORDER.slice(),
+  targets: []           // {seat, order:[...], idx:0, done:false}
+};
+
+/* ---------------- 工具 ---------------- */
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1700);
+}
+function save(){
+  try{ localStorage.setItem('shenhuatuo-tool', JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('shenhuatuo-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.order) && d.order.length === 5) S.order = d.order;
+    if(Array.isArray(d.targets)) S.targets = d.targets.filter(t=>t && SEATS.indexOf(+t.seat) > -1).map(t=>({
+      seat: +t.seat,
+      order: (Array.isArray(t.order) && t.order.length === 5) ? t.order : DEFAULT_ORDER.slice(),
+      idx: Math.max(0, Math.min(5, +t.idx || 0)),
+      done: !!t.done
+    }));
+  }catch(e){}
+}
+
+/* ---------------- 五灵顺序 ---------------- */
+function renderSeq(){
+  const box = $('seq');
+  box.innerHTML = '';
+  S.order.forEach((key, i)=>{
+    const L = LING[key];
+    const card = document.createElement('div');
+    card.className = 'ling';
+
+    const no = document.createElement('div');
+    no.className = 'no'; no.textContent = (i + 1);
+    card.appendChild(no);
+
+    const nm = document.createElement('div');
+    nm.className = 'nm'; nm.textContent = L.n; nm.style.color = L.c;
+    card.appendChild(nm);
+
+    const ds = document.createElement('div');
+    ds.className = 'ds'; ds.textContent = L.short;
+    card.appendChild(ds);
+
+    const mv = document.createElement('div');
+    mv.className = 'mv';
+    const left = document.createElement('button');
+    left.textContent = '◀'; left.disabled = (i === 0);
+    left.addEventListener('click', ()=>swap(i, i - 1));
+    const right = document.createElement('button');
+    right.textContent = '▶'; right.disabled = (i === S.order.length - 1);
+    right.addEventListener('click', ()=>swap(i, i + 1));
+    mv.appendChild(left); mv.appendChild(right);
+    card.appendChild(mv);
+
+    box.appendChild(card);
+  });
+}
+function swap(a, b){
+  if(a < 0 || b < 0 || a >= S.order.length || b >= S.order.length) return;
+  const t = S.order[a]; S.order[a] = S.order[b]; S.order[b] = t;
+  renderSeq(); save();
+}
+
+/* ---------------- 目标行 ---------------- */
+function renderTargets(){
+  const list = $('tlist');
+  list.innerHTML = '';
+  $('emptyTip').style.display = S.targets.length ? 'none' : 'block';
+
+  S.targets.forEach((t, i)=>{
+    const card = document.createElement('div');
+    card.className = 'tcard' + (t.done ? ' done' : '');
+
+    /* 顶行 */
+    const top = document.createElement('div');
+    top.className = 'ttop';
+    const seat = document.createElement('div');
+    seat.className = 'seat';
+    seat.textContent = t.seat + ' 号位';
+    top.appendChild(seat);
+    const del = document.createElement('button');
+    del.className = 'tdel'; del.textContent = '×';
+    del.addEventListener('click', ()=>{
+      S.targets = S.targets.filter(x => x !== t);
+      renderTargets(); save();
+    });
+    top.appendChild(del);
+    card.appendChild(top);
+
+    /* 当前灵 */
+    const now = document.createElement('div');
+    now.className = 'tnow';
+    const nowbox = document.createElement('div');
+    nowbox.className = 'nowbox';
+
+    const nowtxt = document.createElement('div');
+    nowtxt.className = 'nowtxt';
+    const cur = document.createElement('div');
+    cur.className = 'cur';
+    const desc = document.createElement('div');
+    desc.className = 'd';
+
+    if(t.done || t.idx >= 5){
+      nowbox.textContent = '—';
+      nowbox.style.color = 'var(--muted)';
+      cur.textContent = '五禽戏已结束';
+      cur.style.color = 'var(--muted)';
+      desc.textContent = '标记已移除，可以再授予一次。';
+    }else{
+      const L = LING[t.order[t.idx]];
+      nowbox.textContent = L.n;
+      nowbox.style.color = L.c;
+      nowbox.style.borderColor = L.c + '88';
+      cur.textContent = '当前：' + L.n + '灵';
+      cur.style.color = L.c;
+      desc.textContent = L.long;
+    }
+    nowtxt.appendChild(cur); nowtxt.appendChild(desc);
+    now.appendChild(nowbox); now.appendChild(nowtxt);
+    card.appendChild(now);
+
+    /* 顺序 chips */
+    const seq = document.createElement('div');
+    seq.className = 'tseq';
+    t.order.forEach((key, j)=>{
+      const chip = document.createElement('span');
+      chip.className = 'chip' + (j === t.idx && !t.done && t.idx < 5 ? ' on' : '') + ((t.done || j < t.idx) ? ' past' : '');
+      chip.textContent = (j + 1) + ' ' + LING[key].n;
+      seq.appendChild(chip);
+    });
+    card.appendChild(seq);
+
+    /* 推进按钮 */
+    const act = document.createElement('div');
+    act.className = 'btn-row';
+    act.style.marginTop = '10px';
+    if(!t.done && t.idx < 5){
+      const adv = document.createElement('button');
+      adv.className = 'btn gold wide';
+      const nxt = t.idx + 1 < 5 ? LING[t.order[t.idx + 1]] : null;
+      adv.textContent = nxt ? ('准备阶段 ▶ ' + nxt.n) : '准备阶段 ▶ 结束';
+      adv.addEventListener('click', ()=>{
+        t.idx += 1;
+        if(t.idx >= 5){ t.done = true; toast(t.seat + ' 号位五禽戏走完，标记已移除'); }
+        else { toast(t.seat + ' 号位切换为 ' + LING[t.order[t.idx]].n + ' 灵'); }
+        renderTargets(); save();
+      });
+      act.appendChild(adv);
+    }else{
+      const again = document.createElement('button');
+      again.className = 'btn ghost wide';
+      again.textContent = '重新授予（当前顺序）';
+      again.addEventListener('click', ()=>{
+        t.order = S.order.slice();
+        t.idx = 0; t.done = false;
+        toast(t.seat + ' 号位重新授予 · 立即触发 ' + LING[t.order[0]].n + '：' + LING[t.order[0]].short);
+        renderTargets(); renderSeq(); save();
+      });
+      act.appendChild(again);
+    }
+    card.appendChild(act);
+
+    list.appendChild(card);
+  });
+}
+
+/* ---------------- 位次选择 ---------------- */
+function openSeatPicker(){
+  const box = $('seats');
+  box.innerHTML = '';
+  const used = new Set(S.targets.map(t => t.seat));
+  SEATS.forEach(n=>{
+    const b = document.createElement('button');
+    b.className = 'seatbtn ' + (used.has(n) ? 'taken' : 'free');
+    b.textContent = n;
+    if(used.has(n)){
+      b.disabled = true;
+    }else{
+      b.addEventListener('click', ()=>grantTo(n));
+    }
+    box.appendChild(b);
+  });
+  $('seatMask').classList.add('show');
+}
+function grantTo(n){
+  $('seatMask').classList.remove('show');
+  S.targets.push({ seat: n, order: S.order.slice(), idx: 0, done: false });
+  S.targets.sort((a, b) => a.seat - b.seat);   // 按号位排序
+  renderTargets(); renderSeq(); save();
+  toast(n + ' 号位已授予 · 立即触发 ' + LING[S.order[0]].n + '：' + LING[S.order[0]].short);
+}
+
+/* ---------------- 快捷调序（两两交换） ---------------- */
+let sortPick = null;
+function openSort(){
+  sortPick = null;
+  renderSortList();
+  $('sortMask').classList.add('show');
+}
+function renderSortList(){
+  const box = $('sortList');
+  box.innerHTML = '';
+  S.order.forEach((key, i)=>{
+    const row = document.createElement('div');
+    row.className = 'srow';
+    row.dataset.key = key;
+
+    const no = document.createElement('div');
+    no.className = 'sno'; no.textContent = (i + 1);
+    row.appendChild(no);
+
+    const nm = document.createElement('div');
+    nm.className = 'snm'; nm.textContent = LING[key].n; nm.style.color = LING[key].c;
+    row.appendChild(nm);
+
+    const ds = document.createElement('div');
+    ds.className = 'sds'; ds.textContent = LING[key].short;
+    row.appendChild(ds);
+
+    row.addEventListener('click', ()=> pickRow(row));
+    box.appendChild(row);
+  });
+}
+function pickRow(row){
+  if(!sortPick){
+    sortPick = row;
+    row.classList.add('sel');
+    toast('已选中 ' + LING[row.dataset.key].n + '，再点一行交换');
+    return;
+  }
+  if(sortPick === row){
+    row.classList.remove('sel');
+    sortPick = null;
+    toast('已取消选择');
+    return;
+  }
+  const keys = S.order.slice();
+  const i = keys.indexOf(sortPick.dataset.key);
+  const j = keys.indexOf(row.dataset.key);
+  const a = keys[i], b = keys[j];
+  keys[i] = b; keys[j] = a;
+  S.order = keys;
+  sortPick = null;
+  renderSortList(); renderSeq(); save();
+  toast(LING[a].n + ' ⇄ ' + LING[b].n + ' 已交换');
+}
+
+/* ---------------- 事件 ---------------- */
+$('addTarget').addEventListener('click', openSeatPicker);
+$('sortQuick').addEventListener('click', openSort);
+$('sortMask').addEventListener('click', (e)=>{
+  if(e.target === $('sortMask')) $('sortMask').classList.remove('show');
+});
+$('sortDone').addEventListener('click', ()=> $('sortMask').classList.remove('show'));
+$('seatMask').addEventListener('click', (e)=>{
+  if(e.target === $('seatMask')) $('seatMask').classList.remove('show');
+});
+$('resetOrder').addEventListener('click', ()=>{
+  S.order = DEFAULT_ORDER.slice();
+  renderSeq(); save();
+  toast('顺序已恢复默认（鹤 → 虎 → 熊 → 猿 → 鹿）');
+});
+/* ---------------- 启动 ---------------- */
+load();
+renderSeq();
+renderTargets();
+</script>
+</body>
+</html>

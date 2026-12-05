@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14100d">
+<title>三国杀 · 单将记录</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;min-height:100dvh;
+    display:flex;flex-direction:column;
+    background:radial-gradient(120% 70% at 50% -10%, #2c231b 0%, #15110e 45%, #0a0807 100%);
+    color:#e9dcc2;
+    font-family:"Songti SC","STSong","Noto Serif SC",serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;cursor:pointer;touch-action:manipulation;border:0;background:none;color:inherit;padding:0}
+
+
+  main{
+    flex:1;display:flex;align-items:center;justify-content:center;
+    padding:20px 12px 24px;
+  }
+
+  /* ---------- 武将牌 ---------- */
+  .pcard{
+    position:relative;width:100%;max-width:460px;border-radius:14px;
+    display:flex;flex-direction:column;
+    justify-content:space-between;
+    min-height:min(calc(100dvh - 220px), 620px);
+    padding:14px 16px 14px;color:#2a2218;
+    background:radial-gradient(circle at 18% 6%, rgba(255,255,255,.6), transparent 40%),
+               linear-gradient(158deg,#f9f2e0,#eee2c6 55%,#e5d4b0);
+    border:1px solid #bb9a5c;
+    box-shadow:0 16px 34px rgba(0,0,0,.55),0 1px 0 rgba(255,255,255,.45) inset;
+  }
+  .pcard::after{
+    content:"";position:absolute;inset:5px;border-radius:8px;
+    border:1px solid rgba(150,112,52,.28);pointer-events:none;
+  }
+
+  .phead{flex:0 0 auto;display:flex;align-items:flex-end;gap:8px;padding:2px 1px 12px;border-bottom:1px solid rgba(140,105,52,.28)}
+  .pname{
+    flex:1;min-width:0;font-family:inherit;font-size:23px;font-weight:700;
+    color:#2b2318;letter-spacing:.08em;background:transparent;border:0;outline:none;padding:2px 0;
+  }
+  .pname:focus{box-shadow:0 1px 0 rgba(140,105,52,.6)}
+  .hpnum{font-size:16px;color:#9a7c46;letter-spacing:.04em;padding-bottom:3px;white-space:nowrap}
+  .hpnum b{font-size:23px;color:#a3352f;font-weight:700}
+
+  .stat{flex:0 0 auto;padding:6px 1px 4px}
+  .stat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;min-height:38px}
+  .stat.mini{
+    display:flex;align-items:center;gap:10px;padding:6px 1px;
+    border-top:1px dashed rgba(140,105,52,.18);border-bottom:1px dashed rgba(140,105,52,.18);
+  }
+  .stat.mini .num-big{margin-left:auto}
+  .lab{display:flex;align-items:center;gap:4px;white-space:nowrap;font-size:13px;letter-spacing:.08em;color:#7a6440}
+  .lab svg{width:15px;height:15px;flex:none;color:#8b7043}
+
+  .pips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;align-items:center}
+  .pips > .stack{grid-column:1 / -1}
+  .pips > .num-big{grid-column:1 / -1}
+  .pip{width:100%;aspect-ratio:1/1;display:grid;place-items:center;border-radius:50%}
+  .pip svg{width:100%;height:100%;display:block}
+  .pip:active{transform:translateY(1px)}
+
+  .g circle,.g path{fill:currentColor}
+  .sh path{fill:currentColor;stroke:currentColor;stroke-width:.6}
+  .cd rect{fill:#fdf8e8;stroke:#9a7a42;stroke-width:1.2}
+  .cd path{fill:none;stroke:#b09055;stroke-width:1.2;stroke-linecap:round}
+
+  .pip.gem{color:var(--gmc,#ac2a2c)}
+  .pip.gem.off svg path{fill:none;stroke:currentColor;stroke-width:4.6;stroke-linejoin:round;opacity:.33}
+  .pip.sh{color:#4a6a90}
+  .pip.sh.off svg path{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.3}
+  .pip.cd{color:#8a6a34}
+
+  .stack{display:inline-flex;align-items:center;gap:5px}
+  .stack svg{width:26px;height:26px}
+  .stack .mult{font-size:17px;letter-spacing:.02em}
+  .stack .den{font-size:12px;color:#9b8256}
+
+  .num-big{font-size:23px;color:#3d3223;letter-spacing:.04em;padding-right:2px}
+
+  .val{font-size:12px;color:#93794d;text-align:right;white-space:nowrap}
+
+  .step{display:flex;gap:5px}
+  .step button{
+    width:38px;height:38px;border-radius:8px;font-size:17px;line-height:1;
+    display:grid;place-items:center;color:#4c3b23;
+    background:linear-gradient(180deg,#fffaee,#e9dabd);
+    border:1px solid rgba(140,105,52,.45);
+    box-shadow:0 1px 0 rgba(255,255,255,.6) inset;
+  }
+  .step button:active{background:#ddc9a3;transform:translateY(1px)}
+
+  .hmode{
+    flex:none;height:23px;padding:0 9px;border-radius:12px;white-space:nowrap;
+    font-size:10.5px;letter-spacing:.02em;
+    border:1px solid rgba(140,105,52,.5);color:#7a6035;background:rgba(255,255,255,.55);
+  }
+  .hmode:active{background:#e7d3a9}
+  .hmode.manual{background:#3a2c1c;border-color:#3a2c1c;color:#efdcb4}
+
+  /* ---------- 标记 ---------- */
+  .marks{
+    flex:0 0 auto;
+    display:flex;flex-direction:column;gap:0;
+    margin-top:10px;padding-top:4px;border-top:1px dashed rgba(140,105,52,.3);
+  }
+  .mblock{padding:5px 1px 3px;border-top:1px dashed rgba(140,105,52,.16)}
+  .mblock:first-child{border-top:0}
+  .mblock .lab{color:var(--mc)}
+  .mblock .lab svg{color:var(--mc)}
+  .mblock .stat-head{margin-bottom:7px}
+  .pip.tk{color:var(--mc)}
+  .tk path{fill:currentColor}
+  .maddrow{display:flex;align-items:center;gap:8px;padding:8px 1px 2px}
+  .madd{
+    width:34px;height:34px;border-radius:50%;font-size:17px;color:#8a6a3c;
+    border:1px dashed rgba(140,105,52,.6);display:grid;place-items:center;
+  }
+  .madd:active{background:rgba(140,105,52,.12)}
+
+</style>
+</head>
+<body>
+
+<main id="app"></main>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'sgs.single.v1';
+  var MAX_HP_LIMIT = 12;
+  var MARK_NAMES = ['标记一','标记二','标记三','标记四','标记五','标记六'];
+  var MARK_MAX = 6;
+  var MARK_COLORS = ['#8d3b3b','#4a6b4a','#3f5c86','#8a6a2f','#6b4a72','#2f6b66'];
+
+  var C_GOOD = '#3d7a3a', C_MID = '#bd8a22', C_BAD = '#ac2a2c';
+  function hpColor(o){
+    var r = o.maxHp ? o.hp / o.maxHp : 0;
+    if(r > 2/3) return C_GOOD;
+    if(r <= 1/3) return C_BAD;
+    return C_MID;
+  }
+
+  var I_GEM = '<svg class="g" viewBox="0 0 82.45 100.0"><path fill-rule="evenodd" d="M51.9 2.9 L49.2 2.1 L44.7 1.2 L38.4 0.7 L35.2 0.7 L30.0 1.1 L25.9 1.8 L22.1 2.8 L18.0 4.3 L15.5 5.5 L12.4 7.3 L8.7 10.1 L5.5 13.5 L3.9 15.8 L2.6 18.2 L1.6 21.1 L1.0 24.0 L0.7 27.7 L1.0 32.0 L1.6 34.6 L2.5 36.9 L4.0 39.4 L6.6 42.1 L8.4 43.4 L10.5 44.5 L13.2 45.5 L15.5 46.1 L19.6 46.7 L23.2 47.5 L25.6 48.4 L28.7 50.1 L31.5 52.7 L33.8 56.0 L35.6 60.4 L36.6 65.2 L36.5 69.0 L35.8 71.5 L35.1 73.0 L32.7 76.6 L28.7 80.6 L24.6 83.4 L20.4 85.6 L15.3 87.5 L10.8 88.6 L10.2 89.0 L8.9 89.2 L8.2 89.8 L7.6 89.9 L7.0 90.5 L6.7 91.2 L6.7 91.7 L7.5 93.2 L9.9 95.1 L12.7 96.5 L16.6 97.8 L21.8 98.8 L25.2 99.1 L31.1 99.1 L37.1 98.5 L40.8 97.8 L47.0 96.1 L52.0 94.1 L56.9 91.6 L61.5 88.6 L65.8 85.1 L69.2 81.8 L71.3 79.3 L74.0 75.5 L75.9 72.2 L77.7 68.4 L79.3 64.1 L80.3 60.5 L81.2 55.7 L81.7 50.5 L81.6 44.1 L80.8 38.1 L79.8 33.6 L77.8 27.5 L75.4 22.5 L72.7 18.2 L70.1 15.0 L67.3 12.1 L64.5 9.7 L60.0 6.6 L55.1 4.1 Z M28.3 11.0 L29.2 10.8 L31.9 10.8 L33.7 11.3 L34.7 11.8 L36.7 13.5 L37.4 14.5 L38.0 15.9 L38.2 16.8 L38.1 18.9 L37.8 19.9 L37.0 21.4 L35.0 23.4 L33.4 24.3 L32.2 24.7 L30.8 24.9 L28.8 24.8 L27.1 24.3 L25.2 23.2 L23.9 21.9 L22.8 19.7 L22.6 18.8 L22.6 17.1 L23.0 15.6 L23.7 14.3 L25.5 12.4 L26.4 11.8 Z"></path></svg>';
+  var I_SHIELD = '<svg class="sh" viewBox="0 0 24 24"><path d="M12 2.6 20 5.7v6c0 5.1-3.4 8.7-8 10.1-4.6-1.4-8-5-8-10.1v-6z"></path></svg>';
+  var I_TOKEN = '<svg class="tk" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.6a9.4 9.4 0 1 0 0 18.8 9.4 9.4 0 0 0 0-18.8Zm0 5.7a3.7 3.7 0 1 1 0 7.4 3.7 3.7 0 0 1 0-7.4Z"></path></svg>';
+  var I_CARD = '<svg class="cd" viewBox="0 0 24 24"><rect x="6" y="2.4" width="12" height="19.2" rx="2.2"></rect><path d="M9.2 7.2h5.6M9.2 10.6h5.6"></path></svg>';
+
+  var app = document.getElementById('app');
+
+  function uid(){ return Math.random().toString(36).slice(2,9); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+
+  function fresh(){
+    return {name:'武将',hp:4,maxHp:4,armor:0,auto:true,hand:4,marks:[]};
+  }
+  function load(){
+    try{
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if(s && typeof s === 'object'){
+        var old = Array.isArray(s.marks) ? s.marks : [];
+        s.marks = old.slice(0,MARK_MAX).map(function(m,i){
+          return {id:m.id || uid(), name:MARK_NAMES[i], count:clamp(+m.count || 1,1,99)};
+        });
+        s.auto = s.auto !== false;
+        s.maxHp = clamp(+s.maxHp || 4,1,MAX_HP_LIMIT);
+        s.hp = clamp(+s.hp || 4,0,s.maxHp);
+        s.armor = clamp(+s.armor || 0,0,12);
+        s.hand = clamp(+s.hand || 0,0,12);
+        s.name = s.name || '武将';
+        return s;
+      }
+    }catch(e){}
+    return fresh();
+  }
+  var p = load();
+
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
+  function sync(){ if(p.auto) p.hand = Math.max(0,p.hp); p.hp = clamp(p.hp,0,p.maxHp); }
+
+  /* ---------- 图案 ---------- */
+  function hpPips(){
+    if(p.maxHp > 12){
+      return '<span class="stack" style="color:'+hpColor(p)+'">'+I_GEM+'<b class="mult">×'+p.hp+'</b><span class="den">/ '+p.maxHp+'</span></span>';
+    }
+    var html = '';
+    for(var i=1;i<=p.maxHp;i++){
+      html += '<button class="pip gem'+(i<=p.hp?'':' off')+'" data-act="hp-set" data-v="'+i+'">'+I_GEM+'</button>';
+    }
+    return html;
+  }
+  function armorPips(){
+    if(p.armor === 0) return '<button class="pip sh off" data-act="armor-set" data-v="1">'+I_SHIELD+'</button>';
+    if(p.armor > 12) return '<span class="stack" style="color:#4a6a90">'+I_SHIELD+'<b class="mult">×'+p.armor+'</b></span>';
+    var html = '';
+    for(var i=1;i<=p.armor;i++) html += '<button class="pip sh" data-act="armor-set" data-v="'+i+'">'+I_SHIELD+'</button>';
+    return html;
+  }
+  function handPips(){
+    if(p.hand === 0) return '<span class="pip cd" style="opacity:.28">'+I_CARD+'</span>';
+    if(p.hand > 12) return '<span class="stack" style="color:#8a6a34">'+I_CARD+'<b class="mult">×'+p.hand+'</b></span>';
+    var html = '';
+    for(var i=1;i<=p.hand;i++) html += '<span class="pip cd">'+I_CARD+'</span>';
+    return html;
+  }
+
+  function markHTML(m,i){
+    var c = MARK_COLORS[i%MARK_COLORS.length];
+    var pips;
+    if(m.count > 12){
+      pips = '<span class="stack" style="color:'+c+'">'+I_TOKEN+'<b class="mult">×'+m.count+'</b></span>';
+    }else{
+      pips = '';
+      for(var k=1;k<=m.count;k++){
+        pips += '<button class="pip tk" data-act="mark-set" data-mid="'+m.id+'" data-v="'+k+'">'+I_TOKEN+'</button>';
+      }
+    }
+    return '<div class="mblock" style="--mc:'+c+'">'
+      + '<div class="stat-head"><span class="lab">'+I_TOKEN+m.name+'</span>'
+      + '<div class="step"><button data-act="mark-dec" data-mid="'+m.id+'">−</button>'
+      + '<button data-act="mark-inc" data-mid="'+m.id+'">＋</button></div></div>'
+      + '<div class="pips">'+pips+'</div>'
+      + '</div>';
+  }
+
+  function render(){
+    var marks = p.marks.map(markHTML).join('');
+    var addBtn = p.marks.length < MARK_MAX
+      ? '<div class="maddrow"><button class="madd" data-act="addmark">＋</button></div>'
+      : '';
+
+    app.innerHTML =
+      '<section class="pcard">'
+      + '<div class="phead">'
+        + '<input class="pname" maxlength="8" value="'+esc(p.name)+'" placeholder="武将名">'
+        + '<button class="hmode'+(p.auto?'':' manual')+'" data-act="hand-auto">'+(p.auto?'默认手牌上限':'特殊手牌上限')+'</button>'
+        + '<span class="hpnum"><b style="color:'+hpColor(p)+'">'+p.hp+'</b> / '+p.maxHp+'</span>'
+      + '</div>'
+
+      + '<div class="stat">'
+        + '<div class="stat-head"><span class="lab">'+I_GEM+'体力</span>'
+        + '<div class="step"><button data-act="hp-dec">−</button><button data-act="hp-inc">＋</button></div></div>'
+        + '<div class="pips" style="--gmc:'+hpColor(p)+'">'+hpPips()+'</div>'
+      + '</div>'
+
+      + '<div class="stat mini">'
+        + '<span class="lab">'+I_GEM+'上限</span>'
+        + '<span class="num-big">'+p.maxHp+'</span>'
+        + '<div class="step"><button data-act="max-dec">−</button><button data-act="max-inc">＋</button></div>'
+      + '</div>'
+
+      + '<div class="stat">'
+        + '<div class="stat-head"><span class="lab">'+I_SHIELD+'护甲</span>'
+        + '<div class="step"><button data-act="armor-dec">−</button><button data-act="armor-inc">＋</button></div></div>'
+        + '<div class="pips">'+armorPips()+'</div>'
+      + '</div>'
+
+      + '<div class="stat">'
+        + '<div class="stat-head"><span class="lab">'+I_CARD+'手牌上限</span>'
+        + '<div class="step"><button data-act="hand-dec">−</button><button data-act="hand-inc">＋</button></div></div>'
+        + '<div class="pips">'+handPips()+'</div>'
+      + '</div>'
+
+      + '<div class="marks">'+marks+addBtn+'</div>'
+      + '</section>';
+  }
+
+  /* ---------- 交互 ---------- */
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-act]');
+    if(!btn) return;
+    var act = btn.getAttribute('data-act');
+
+    switch(act){
+      case 'hp-inc': p.hp = clamp(p.hp+1,0,p.maxHp); break;
+      case 'hp-dec': p.hp = clamp(p.hp-1,0,p.maxHp); break;
+      case 'hp-set': p.hp = clamp(+btn.getAttribute('data-v'),0,p.maxHp); break;
+      case 'max-inc': p.maxHp = clamp(p.maxHp+1,1,MAX_HP_LIMIT); break;
+      case 'max-dec': p.maxHp = clamp(p.maxHp-1,1,MAX_HP_LIMIT); p.hp = Math.min(p.hp,p.maxHp); break;
+      case 'armor-inc': p.armor = clamp(p.armor+1,0,12); break;
+      case 'armor-dec': p.armor = clamp(p.armor-1,0,12); break;
+      case 'armor-set': p.armor = clamp(+btn.getAttribute('data-v'),0,12); break;
+      case 'hand-inc': p.auto = false; p.hand = clamp(p.hand+1,0,12); break;
+      case 'hand-dec': p.auto = false; p.hand = clamp(p.hand-1,0,12); break;
+      case 'hand-auto': p.auto = !p.auto; break;
+      case 'mark-set': {
+        var idu = btn.getAttribute('data-mid');
+        p.marks.forEach(function(m){ if(m.id === idu) m.count = clamp(+btn.getAttribute('data-v'),1,99); });
+        break;
+      }
+      case 'mark-inc': {
+        var id = btn.getAttribute('data-mid');
+        p.marks.forEach(function(m){ if(m.id === id) m.count = Math.min(99,m.count+1); });
+        break;
+      }
+      case 'mark-dec': {
+        var id2 = btn.getAttribute('data-mid');
+        p.marks.forEach(function(m){ if(m.id === id2) m.count--; });
+        p.marks = p.marks.filter(function(m){ return m.count > 0; });
+        break;
+      }
+      case 'addmark': {
+        if(p.marks.length >= MARK_MAX) break;
+        for(var i=0;i<MARK_NAMES.length;i++){
+          var used = false;
+          for(var j=0;j<p.marks.length;j++){ if(p.marks[j].name === MARK_NAMES[i]) used = true; }
+          if(!used){ p.marks.push({id:uid(),name:MARK_NAMES[i],count:1}); break; }
+        }
+        break;
+      }
+      default: return;
+    }
+
+    sync(); save(); render();
+  });
+
+  app.addEventListener('input', function(e){
+    if(!e.target.classList.contains('pname')) return;
+    p.name = e.target.value; save();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
