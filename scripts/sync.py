@@ -13,6 +13,7 @@
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -69,6 +70,24 @@ class Session:
             return r.status, r.read()
 
 
+def fetch_with_retry(fn, attempts=3, delays=(2, 5), min_bytes=0):
+    """妙搭接口偶发超时/断连，重试几次再放弃，避免把可用内容误判成缺失。"""
+    last = (0, b"")
+    for i in range(attempts):
+        try:
+            st, body = fn()
+            if st == 200 and len(body) >= min_bytes:
+                return st, body
+            last = (st, body)
+        except urllib.error.HTTPError as e:
+            last = (e.code, b"")
+        except Exception:
+            last = (0, b"")
+        if i < attempts - 1:
+            time.sleep(delays[min(i, len(delays) - 1)])
+    return last
+
+
 def write_if_changed(path, data, changed):
     """有变化才落盘，避免制造无意义的提交。"""
     if isinstance(data, str):
@@ -108,12 +127,9 @@ def main():
         html_path = os.path.join(tools_dir, slug + ".html")
 
         # 1) HTML 正文
-        try:
-            status, body = s.bytes(f"{BASE}/api/tools/{tid}/content")
-        except urllib.error.HTTPError as e:
-            status, body = e.code, b""
-        except Exception as e:  # 网络抖动
-            status, body = 0, b""
+        status, body = fetch_with_retry(
+            lambda: s.bytes(f"{BASE}/api/tools/{tid}/content")
+        )
 
         if status == 200 and len(body) >= MIN_HTML_BYTES:
             write_if_changed(html_path, body, changed)
@@ -132,10 +148,7 @@ def main():
         if icon_url_signed:
             ext = os.path.splitext(it.get("iconFilePath") or ".webp")[1].lower() or ".webp"
             icon_path = os.path.join(icons_dir, slug + ext)
-            try:
-                st, ib = s.bytes(icon_url_signed)
-            except Exception:
-                st, ib = 0, b""
+            st, ib = fetch_with_retry(lambda: s.bytes(icon_url_signed), min_bytes=1)
             if st == 200 and ib:
                 write_if_changed(icon_path, ib, changed)
             if os.path.exists(icon_path):
