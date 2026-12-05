@@ -1,0 +1,48 @@
+name: 同步妙搭 → GitHub Pages
+
+on:
+  # 每 30 分钟自动拉一次
+  schedule:
+    - cron: "*/30 * * * *"
+  # 手动触发
+  workflow_dispatch:
+  # 预留：妙搭侧变更后调用 repository_dispatch 可立即同步
+  repository_dispatch:
+    types: [miaoda-update]
+
+concurrency:
+  group: sync
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - id: sync
+        name: 拉取并重建
+        run: python3 scripts/sync.py
+
+      - name: 提交变更
+        run: |
+          git config user.name "toolbox-sync[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          # 每月 1 号留一个心跳提交，避免仓库长期无活动导致定时任务被 GitHub 停用
+          if [ "${{ steps.sync.outputs.changed }}" = "false" ] && [ "$(date -u +%d)" = "01" ]; then
+            date -u > .sync-heartbeat
+          fi
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有变化，跳过提交"
+          else
+            git commit -m "自动同步 $(date -u '+%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
