@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>念孙权 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014; --panel:#221a20; --panel2:#2b2028; --line:#4a3540;
+    --gold:#d8b071; --gold-dim:#9c7c4d; --text:#efe4d8; --muted:#a2938a;
+    --board:#2a2026; --empty:#170f14; --base:#54414c; --ok:#8fae6a; --bad:#c05a62;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:radial-gradient(900px 460px at 50% -10%, #2a1c24 0%, transparent 62%), var(--bg);
+    color:var(--text); font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:14px 10px 30px; overflow-x:hidden;
+  }
+  .wrap{width:100%;max-width:430px;margin:0 auto;}
+  header{text-align:center;margin-bottom:10px;}
+  .title{font-size:1.55rem;letter-spacing:.3em;font-weight:600;color:var(--gold);text-indent:.3em;
+    text-shadow:0 2px 12px rgba(216,176,113,.26);}
+  section{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);
+    border-radius:15px;padding:11px 11px 13px;margin-bottom:10px;box-shadow:0 10px 22px rgba(0,0,0,.32);}
+  .sec-title{font-size:.86rem;letter-spacing:.1em;color:var(--gold);font-weight:600;margin-bottom:9px;
+    display:flex;align-items:center;gap:8px;}
+  .sec-title .hint{margin-left:auto;font-size:.6rem;color:#7d6c66;letter-spacing:0;font-weight:400;}
+
+  /* 状态小药丸 */
+  .mstate{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+  .mchip{font-size:.58rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;
+    padding:2px 8px;cursor:pointer;user-select:none;}
+  .mchip.on{color:var(--gold);border-color:var(--gold-dim);background:#2a2027;}
+
+  /* 获取方块 */
+  .bld{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:relative;}
+  .bcell{border:1px solid var(--line);background:#1a1318;border-radius:11px;padding:6px 2px;text-align:center;
+    color:var(--text);cursor:pointer;font-size:.66rem;font-family:inherit;}
+  .bcell b{display:block;font-weight:600;}
+  .bcell span{display:block;font-size:.92rem;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.25;}
+  .bcell.act{border-color:var(--gold);background:#2a2027;}
+  .npick{display:none;grid-column:1/-1;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:5px;
+    background:#241a21;border:1px solid var(--gold-dim);border-radius:10px;padding:6px;}
+  .npick .np-t{grid-column:1/-1;font-size:.55rem;color:#9c8a80;font-weight:400;margin-bottom:1px;}
+  .npick button{height:26px;border-radius:6px;border:1px solid var(--line);background:#171014;
+    color:var(--text);font-size:.7rem;padding:0;cursor:pointer;font-family:inherit;}
+  .npick button.on{border-color:var(--gold);color:var(--gold);}
+  .brow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:7px;}
+  .brow .btn{text-align:center;}
+  .bout{font-size:.62rem;line-height:1.6;color:#8c7a72;margin-top:7px;min-height:1em;}
+  .bout b{color:var(--gold);font-weight:600;}
+
+  /* 天平 */
+  .scale{position:relative;padding:2px 0 0;}
+  .beam{height:8px;margin:0 8px;border-radius:4px;transform-origin:50% 50%;
+    background:linear-gradient(90deg,#8a6a45,#d8b071 45%,#d8b071 55%,#8a6a45);
+    transition:transform .28s ease;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+  .pan-row{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:5px;margin-top:14px;}
+  .side{transition:transform .28s ease;}
+  .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--board);
+    border:1px solid var(--line);border-radius:8px;padding:3px;}
+  .cell{aspect-ratio:1;border-radius:3px;background:var(--empty);border:1px solid #2c2027;
+    display:flex;align-items:center;justify-content:center;font-size:.5rem;color:#170e10;font-weight:700;
+    cursor:pointer;}
+  .cell.base{background:var(--base);border-color:#6a515d;}
+  .cell.ghost{opacity:.42;color:#160f13;}
+  .vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    font-size:.62rem;color:#8c7a72;}
+  .vs b{font-size:.82rem;color:var(--gold);font-variant-numeric:tabular-nums;}
+  .cnt-row{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);gap:5px;margin-top:5px;
+    font-size:.6rem;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums;}
+  .cnt-row b{color:var(--gold);font-size:.72rem;}
+
+  /* 25 秒计时 */
+  .timer{display:flex;align-items:center;gap:7px;margin:-1px 0 8px;}
+  .tbar{flex:1 1 auto;height:4px;border-radius:3px;background:#170f14;border:1px solid #33262f;overflow:hidden;}
+  .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8a6a45,#d8b071);}
+  .tbar.low i{background:#c05a62;}
+  .tnum{font-size:.62rem;color:var(--gold);font-variant-numeric:tabular-nums;min-width:30px;text-align:right;}
+  .tbar.low ~ .tnum{color:var(--bad);}
+  .tbtn{font-size:.56rem;color:var(--muted);background:transparent;border:1px solid var(--line);
+    border-radius:6px;padding:1px 6px;cursor:pointer;flex:0 0 auto;}
+  .lgd{font-size:.56rem;color:#7d6c66;margin:3px 1px 0;line-height:1.5;}
+
+  /* 方块栏 */
+  .barwrap{position:relative;margin:6px 0 3px;padding-top:36px;}
+  .bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;
+    background:#170f14;border:1px solid var(--line);border-radius:10px;padding:6px 4px;}
+  .piece{display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;border-radius:7px;
+    border:1px solid transparent;cursor:pointer;min-width:0;}
+  .piece.sel{border-color:var(--gold);background:#2b2128;}
+  .piece.zero{opacity:.55;border:1px dashed #3a2c34;}
+  .mini{display:grid;gap:1px;}
+  .mini i{width:6px;height:6px;border-radius:1px;background:transparent;}
+  .mini i.f{background:#cbb79f;}
+  .piece.sel .mini i.f{background:var(--gold);}
+  .pno{font-size:.58rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+  .piece.sel .pno{color:var(--gold);}
+  .plv{font-size:.5rem;line-height:1;color:#6f5f5a;}
+  .piece.sel .plv{color:var(--gold-dim);}
+  .opts{position:absolute;top:0;display:flex;gap:5px;}
+  .opts button{width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);
+    background:#332630;color:var(--gold);font-size:1.14rem;line-height:1;cursor:pointer;padding:0;
+    box-shadow:0 2px 6px rgba(0,0,0,.45);}
+  .opts button:disabled{opacity:.28;}
+  .pv{width:40px;height:34px;display:grid;place-items:center;border-radius:6px;background:#1c141a;
+    border:1px solid #3a2c34;margin-right:2px;}
+  .pv .pm{display:grid;gap:1px;}
+  .pv .pm i{display:block;width:7px;height:7px;border-radius:1px;background:transparent;}
+  .pv .pm i.f{background:currentColor;}
+  .dgpick .dgl{font-size:.5rem;color:#8c7a72;align-self:center;padding-right:1px;}
+  .dgpick button{width:auto;min-width:34px;height:22px;border-radius:7px;padding:0 7px;font-size:.58rem;}
+
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .btn{border:1px solid var(--line);background:#241a21;color:var(--text);border-radius:9px;
+    padding:7px 11px;font-size:.72rem;cursor:pointer;}
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+  .btn:disabled{opacity:.4;}
+
+  .result{margin-top:9px;font-size:.72rem;line-height:1.6;color:var(--muted);}
+  .result b{color:var(--gold);}
+
+  .steps{display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+  .step{display:flex;align-items:center;gap:7px;background:#1a1318;border:1px solid var(--line);
+    border-radius:9px;padding:6px 9px;font-size:.72rem;min-width:0;}
+  .step .no{flex:0 0 17px;height:17px;border-radius:50%;background:#33262f;color:var(--gold);
+    font-size:.58rem;display:flex;align-items:center;justify-content:center;}
+  .step .sw{flex:0 0 8px;height:8px;border-radius:2px;}
+  .step .txt{flex:1 1 auto;min-width:0;color:#ded1c6;}
+  .step.big{border-color:var(--gold);}
+  .step.big .txt{color:var(--gold);}
+
+  /* 念影 */
+  .ny{display:flex;flex-direction:column;gap:6px;}
+  .nycard{border:1px solid var(--line);background:#1a1318;border-radius:11px;padding:8px 10px;}
+  .nycard .hd{display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer;}
+  .nycard .nm{font-size:.82rem;font-weight:600;color:var(--gold);min-width:0;}
+  .nycard .tag{margin-left:auto;font-size:.58rem;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:1px 7px;white-space:nowrap;flex:0 0 auto;}
+  .nycard .ds{font-size:.69rem;line-height:1.5;color:#cdbcb0;margin-top:4px;}
+  .nycard.used{opacity:.45;}
+  .nycard.used .tag{color:var(--bad);border-color:#7b3b41;}
+
+  .note{font-size:.62rem;line-height:1.55;color:#7d6c66;margin:7px 2px 0;}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:#2b1f26;
+    border:1px solid var(--gold-dim);color:var(--gold);padding:7px 14px;border-radius:9px;
+    font-size:.72rem;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="title">念孙权</div></header>
+
+  <section>
+    <div class="sec-title">获取方块</div>
+    <div class="note" style="margin:0 2px 9px">根据对应血量的角色数获得等量的对应方块</div>
+    <div class="bld" id="bld">
+      <button class="bcell" id="b4"><b>四血+</b><span>0</span></button>
+      <button class="bcell" id="b3"><b>三血</b><span>0</span></button>
+      <button class="bcell" id="b2"><b>两血</b><span>0</span></button>
+      <button class="bcell" id="b1"><b>一血</b><span>0</span></button>
+      <div class="npick" id="npick"></div>
+    </div>
+    <div class="brow">
+      <button class="btn" id="rollRound">每轮开始时</button>
+      <button class="btn" id="rollEnd">结束阶段</button>
+      <button class="btn" id="rollUndo">撤销</button>
+    </div>
+    <div class="bout" id="rollOut">先点上面四个键设定各体力的角色数</div>
+  </section>
+
+  <section>
+    <div class="sec-title">权衡 <span class="hint" id="qhHint">点方块加数量 → 点格子落子</span></div>
+    <div class="timer">
+      <div class="tbar" id="tbar"><i id="tfill"></i></div>
+      <b class="tnum" id="tnum">25.0</b>
+      <button class="tbtn" id="tbtn">重置</button>
+    </div>
+    <div class="scale">
+      <div class="beam" id="beam"></div>
+      <div class="pan-row">
+        <div class="side" id="sideL"><div class="grid" id="gridL"></div></div>
+        <div class="vs"><b id="diffTxt">0</b><span>差</span></div>
+        <div class="side" id="sideR"><div class="grid" id="gridR"></div></div>
+      </div>
+      <div class="cnt-row" id="cntRow">
+        <div>左 <b id="cntL">0</b>/16</div>
+        <div></div>
+        <div>右 <b id="cntR">0</b>/16</div>
+      </div>
+    </div>
+
+    <div class="barwrap" id="barwrap">
+      <div class="opts" id="opts" style="left:0;display:none">
+        <div class="pv" id="pv"></div>
+        <button id="dgBtn" title="降级">↓</button>
+        <button id="rtBtn" title="旋转">↻</button>
+      </div>
+      <div class="opts dgpick" id="dgPick" style="left:0;display:none"></div>
+      <div class="bar" id="bar"></div>
+    </div>
+    <div class="lgd">④ 体力≥4 ｜ ③ 3 ｜ ② 2 ｜ ① 1 · 每名存活角色发一块，每种无上限</div>
+
+    <div class="tools">
+      <button class="btn gold" id="okBtn">确定</button>
+      <button class="btn" id="cancelBtn">取消</button>
+      <button class="btn" id="hintBtn">提示</button>
+      <button class="btn" id="editBtn">编辑盘面</button>
+      <button class="btn" id="resetBtn">清空</button>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="steps" id="steps"></div>
+    <div class="mstate">
+      <span class="mchip" id="qhChip">权衡 · 未用</span>
+      <span class="mchip" id="rcChip">任才 · 未用</span>
+      <span class="mchip" id="nyChip">念影 · 限一次</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">念影 <span class="hint">点卡片记已用</span></div>
+    <div class="ny" id="nyList"></div>
+  </section>
+
+  <div class="note" style="text-align:center;padding:0 6px">
+    权衡（25 秒）：向天平两端填入方块，点确定时两端格子数相等即成功；不相等、或 25 秒走完仍未平衡，则本次填入的方块全部退回、不消耗。平衡后令至多 X 名角色各回复或流失 1 点体力，X＝本次左侧新增格数÷2 向上取整。两端都铺满 16/16 则地块重置、未用方块保留、本回合念影无次数，并可令一名角色回复 4 点体力并摸 4 张牌。
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ 方块：官方四级 ④(4格: 1×4 / T / 2×2) ③(3格: 1×3 / L) ②(1×2) ①(1×1) ============ */
+var PIECES = [
+  {nm:'1×4', sh:[[1],[1],[1],[1]], col:'#c6515a', lv:4},
+  {nm:'T',   sh:[[0,1,0],[1,1,1]], col:'#d8b071', lv:4},
+  {nm:'2×2', sh:[[1,1],[1,1]],     col:'#5b8dee', lv:4},
+  {nm:'1×3', sh:[[1],[1],[1]],     col:'#4fae6a', lv:3},
+  {nm:'L',   sh:[[1,0],[1,1]],     col:'#8b76cc', lv:3},
+  {nm:'1×2', sh:[[1],[1]],         col:'#e08b4a', lv:2},
+  {nm:'1×1', sh:[[1]],             col:'#9fb2c9', lv:1}
+];
+var LVN = {4:'④',3:'③',2:'②',1:'①'};
+/* 降级：只能整级往下，同级里是「概率均等」随机，工具让你按抽到的实际形状选 */
+function nextLevelShapes(i){
+  var lv = PIECES[i].lv - 1, out = [];
+  if(lv < 1) return out;
+  PIECES.forEach(function(p, k){ if(p.lv === lv) out.push(k); });
+  return out;
+}
+function rot90(sh){
+  var R=sh.length, C=sh[0].length, o=[];
+  for(var c=0;c<C;c++){ var row=[]; for(var r=R-1;r>=0;r--) row.push(sh[r][c]); o.push(row); }
+  return o;
+}
+function cellList(sh){ var o=[]; sh.forEach(function(row,r){ row.forEach(function(v,c){ if(v) o.push([r,c]); }); }); return o; }
+function shKey(sh){ return sh.map(function(r){return r.join('');}).join('/'); }
+PIECES.forEach(function(p){
+  var seen={}, rots=[], cur=p.sh;
+  for(var i=0;i<4;i++){
+    var k=shKey(cur);
+    if(!seen[k]){ seen[k]=1; rots.push({cells:cellList(cur), w:cur[0].length, h:cur.length}); }
+    cur=rot90(cur);
+  }
+  p.rots=rots; p.area=cellList(p.sh).length;
+});
+
+/* ============ 念影 ============ */
+var NY = [
+  {n:'奖率三军', d:'令所有与你势力相同的其他角色各摸一张牌，然后交给你一张锦囊牌；若没有锦囊牌，则改为交给你因此获得的牌。', once:true},
+  {n:'斗破千军', d:'视为使用一张【决斗】，于此【决斗】结算完成前，你的手牌均视为【杀】。', once:true},
+  {n:'江东双壁', d:'令场上至多 2 名角色各获得 1 点护甲（至多为 5）。', once:true},
+  {n:'恣意而为', d:'选择一名其他角色，随机获得其一张指定花色的手牌。', once:true},
+  {n:'权御天下', d:'令当前回合角色重铸等同于当前体力值的牌，不足则全部重铸。', once:false},
+  {n:'反攻倒算', d:'令当前回合角色对你指定的其攻击范围内的一名角色使用一张无次数限制的【杀】，否则你视为对其使用一张【杀】。', once:true}
+];
+
+function zeros(n){ var a=[]; for(var i=0;i<n;i++) a.push(0); return a; }
+
+var S = {
+  baseL: zeros(16), baseR: zeros(16),
+  L: zeros(16), R: zeros(16),
+  groups: {}, gid: 0,
+  inv: [0,0,0,0,0,0,0],
+  sel: -1, rot: 0, dgOpen: false,
+  plan: null, planMode: 'max',
+  qhDone: null, edit: false,
+  qhUsed:false, rcUsed:false, nyFree:false,
+  cnt: {4:0, 3:0, 2:0, 1:0}, pick: 0, rolls: [],
+  nyUsed: [false,false,false,false,false,false]
+};
+var BTXT = {4:'四血+', 3:'三血', 2:'两血', 1:'一血'};
+
+/* ============ 获取方块 ============ */
+var NPBTNS = {};
+function buildNumPick(){
+  var np = $('npick');
+  np.innerHTML = '';
+  var t = document.createElement('div'); t.className = 'np-t'; np.appendChild(t);
+  for(var n=1;n<=10;n++){
+    (function(n){
+      var b = document.createElement('button');
+      b.textContent = n;
+      b.addEventListener('click', function(){
+        if(!S.pick) return;
+        var k = S.pick;
+        S.cnt[k] = (S.cnt[k] === n) ? 0 : n;
+        S.pick = 0;
+        render(); save();
+        toast(BTXT[k] + '：' + S.cnt[k] + ' 名角色');
+      });
+      NPBTNS[n] = b; np.appendChild(b);
+    })(n);
+  }
+}
+function cntTotal(){ return (S.cnt[4]|0) + (S.cnt[3]|0) + (S.cnt[2]|0) + (S.cnt[1]|0); }
+function renderBlock(){
+  [4,3,2,1].forEach(function(k){
+    var el = $('b'+k);
+    var sp = el.querySelector('span');
+    if(sp) sp.textContent = S.cnt[k];
+    el.className = 'bcell' + (S.pick === k ? ' act' : '');
+  });
+  var np = $('npick');
+  if(S.pick){
+    np.style.display = 'grid';
+    var tt = np.querySelector('.np-t');
+    if(tt) tt.textContent = '有几名' + BTXT[S.pick] + '角色（再点同数清零）';
+    for(var n=1;n<=10;n++) if(NPBTNS[n]) NPBTNS[n].className = (S.cnt[S.pick] === n ? 'on' : '');
+  }else{
+    np.style.display = 'none';
+  }
+}
+function shapeList(got){
+  var c = {}, order = [];
+  got.forEach(function(i){ if(!c[i]){ c[i]=0; order.push(i); } c[i]++; });
+  order.sort(function(a,b){ return a-b; });
+  return order.map(function(i){ return LVN[PIECES[i].lv] + PIECES[i].nm + '×' + c[i]; }).join('、');
+}
+function rollBlocks(label){
+  if(!cntTotal()){ toast('先点上面四个键设定角色数'); return; }
+  var got = [];
+  [4,3,2,1].forEach(function(lv){
+    var cand = [];
+    PIECES.forEach(function(p, i){ if(p.lv === lv) cand.push(i); });
+    for(var i=0;i<(S.cnt[lv]|0);i++) got.push(cand[Math.floor(Math.random()*cand.length)]);
+  });
+  got.forEach(function(i){ S.inv[i] = Math.min(99, S.inv[i] + 1); });
+  S.rolls.push({label: label, got: got});
+  render(); save();
+  $('rollOut').innerHTML = label + '：<b>' + got.length + '</b> 块 → ' + shapeList(got);
+  toast(label + '：获得 ' + got.length + ' 块');
+}
+function undoRoll(){
+  var last = S.rolls.pop();
+  if(!last){ toast('没有可撤销的发块'); return; }
+  last.got.forEach(function(i){ S.inv[i] = Math.max(0, S.inv[i] - 1); });
+  render(); save();
+  $('rollOut').textContent = '已撤销「' + last.label + '」的 ' + last.got.length + ' 块';
+  toast('已撤销');
+}
+
+/* ============ 盘面 ============ */
+function idxOf(r,c){ return r*4+c; }
+function countCells(b){ var n=0; for(var i=0;i<16;i++) if(b[i]) n++; return n; }
+function countNew(b){ var n=0; for(var i=0;i<16;i++) if(b[i]>0) n++; return n; }
+
+function loadBase(){
+  S.L = zeros(16); S.R = zeros(16); S.groups = {}; S.gid = 0;
+  for(var i=0;i<16;i++){
+    S.L[i] = S.baseL[i] ? -1 : 0;
+    S.R[i] = S.baseR[i] ? -1 : 0;
+  }
+  S.sel = -1; S.rot = 0; S.plan = null; S.qhDone = null;
+}
+
+/* 回退：把已填入的方块退回库存（官方：失败不消耗） */
+function rollback(){
+  Object.keys(S.groups).forEach(function(g){
+    var gr = S.groups[g];
+    if(gr && gr.shape >= 0) S.inv[gr.shape] = Math.min(99, S.inv[gr.shape] + 1);
+  });
+  loadBase();
+}
+
+/* 25 秒倒计时（官方时长） */
+var TIMER = {ms:25000, id:null};
+function timerPaint(){
+  $('tfill').style.width = (Math.max(0, TIMER.ms) / 250) + '%';
+  $('tnum').textContent = (Math.max(0, TIMER.ms) / 1000).toFixed(1);
+  $('tbar').className = 'tbar' + (TIMER.ms <= 5000 ? ' low' : '');
+}
+function stopTimer(){ if(TIMER.id){ clearInterval(TIMER.id); TIMER.id = null; } }
+function startTimer(){
+  if(TIMER.id) return;
+  if(TIMER.ms <= 0) TIMER.ms = 25000;   /* 上次超时后，放下第一块自动重新计时 */
+  TIMER.id = setInterval(function(){
+    TIMER.ms -= 100;
+    if(TIMER.ms <= 0){ TIMER.ms = 0; stopTimer(); timerPaint(); settle(true); return; }
+    timerPaint();
+  }, 100);
+}
+function resetTimer(){ stopTimer(); TIMER.ms = 25000; timerPaint(); }
+
+function tryPlace(side, p, rot, r0, c0){
+  var b = side === 'L' ? S.L : S.R;
+  var cells = PIECES[p].rots[rot].cells, list = [];
+  for(var k=0;k<cells.length;k++){
+    var rr = r0 + cells[k][0], cc = c0 + cells[k][1];
+    if(rr<0||rr>3||cc<0||cc>3) return null;
+    var bi = idxOf(rr,cc);
+    if(b[bi] !== 0) return null;
+    list.push(bi);
+  }
+  S.gid++;
+  for(var m=0;m<list.length;m++) b[list[m]] = S.gid;
+  S.groups[S.gid] = {shape:p, cells:list, side:side};
+  return list;
+}
+function removeAt(side, bi){
+  var b = side === 'L' ? S.L : S.R;
+  var gid = b[bi];
+  if(gid <= 0) return false;
+  var g = S.groups[gid];
+  if(!g) return false;
+  for(var i=0;i<g.cells.length;i++) b[g.cells[i]] = 0;
+  S.inv[g.shape] = Math.min(99, S.inv[g.shape] + 1);
+  delete S.groups[gid];
+  return true;
+}
+
+/* ============ 求解：允许降级（形状可变成链上更靠右的任一形状） ============ */
+function solvePlan(preL, preR, inv, ms){
+  var FL = preL.filter(Boolean).length, FR = preR.filter(Boolean).length;
+  var bL = preL.map(function(v){return v?1:0;});
+  var bR = preR.map(function(v){return v?1:0;});
+  var cnt = inv.slice();
+  var best=null, bestMin=null, nodes=0, t0=Date.now(), stop=false;
+
+  function firstEmpty(b){ for(var i=0;i<16;i++) if(b[i]===0) return i; return -1; }
+  function remainArea(){ var s=0; for(var i=0;i<7;i++) s += cnt[i]*PIECES[i].area; return s; }
+  function sourceFor(shape){
+    if(cnt[shape] > 0) return shape;
+    for(var i=shape-1;i>=0;i--) if(cnt[i] > 0) return i;
+    return -1;
+  }
+  function placeAt(b, cells, ar, ac){
+    var out=[], seen={};
+    for(var ci=0; ci<cells.length; ci++){
+      var r0 = ar-cells[ci][0], c0 = ac-cells[ci][1], ok = true, list=[];
+      for(var k=0;k<cells.length;k++){
+        var rr=r0+cells[k][0], cc2=c0+cells[k][1];
+        if(rr<0||rr>3||cc2<0||cc2>3){ ok=false; break; }
+        var bi=rr*4+cc2;
+        if(b[bi]!==0){ ok=false; break; }
+        list.push(bi);
+      }
+      if(ok){ var key=list.slice().sort(function(x,y){return x-y;}).join(',');
+        if(!seen[key]){ seen[key]=1; out.push({r0:r0,c0:c0,idxs:list}); } }
+    }
+    return out;
+  }
+  function rec(aL, aR, plan){
+    if(stop) return;
+    if((++nodes & 255) === 0 && Date.now()-t0 > ms){ stop=true; return; }
+    var Lc = FL+aL, Rc = FR+aR, area = aL+aR;
+    if(Lc === Rc && aL > 0){
+      if(!best || area > best.area) best = {aL:aL, aR:aR, area:area, plan:plan.slice()};
+      if(!bestMin || area < bestMin.area) bestMin = {aL:aL, aR:aR, area:area, plan:plan.slice()};
+    }
+    var rem = remainArea();
+    if(best && area + rem <= best.area) return;
+    if(Math.abs(Lc-Rc) > rem) return;
+    var iL = firstEmpty(bL), iR = firstEmpty(bR);
+    if(iL < 0 && iR < 0) return;
+
+    var tried=false;
+    for(var side=0; side<2; side++){
+      var b = side ? bR : bL, idx = side ? iR : iL;
+      if(idx < 0) continue;
+      var ar = (idx/4)|0, ac = idx%4;
+      for(var shape=0; shape<7; shape++){
+        var src = sourceFor(shape);
+        if(src < 0) continue;
+        var rots = PIECES[shape].rots;
+        for(var ri=0;ri<rots.length;ri++){
+          var r = rots[ri];
+          var places = placeAt(b, r.cells, ar, ac);
+          for(var q=0;q<places.length;q++){
+            var pl = places[q];
+            tried = true;
+            for(var m=0;m<pl.idxs.length;m++) b[pl.idxs[m]] = 1;
+            cnt[src]--;
+            plan.push({side:side, shape:shape, src:src, rot:ri, r0:pl.r0, c0:pl.c0,
+                       w:r.w, h:r.h, idxs:pl.idxs});
+            if(side === 0) rec(aL + r.cells.length, aR, plan);
+            else rec(aL, aR + r.cells.length, plan);
+            plan.pop(); cnt[src]++;
+            for(var m2=0;m2<pl.idxs.length;m2++) b[pl.idxs[m2]] = 0;
+            if(stop) return;
+          }
+        }
+      }
+    }
+    if(!tried){
+      var marks = [];
+      if(iL >= 0){ bL[iL] = 2; marks.push([bL, iL]); }
+      if(iR >= 0){ bR[iR] = 2; marks.push([bR, iR]); }
+      rec(aL, aR, plan);
+      for(var mi=0;mi<marks.length;mi++) marks[mi][0][marks[mi][1]] = 0;
+    }
+  }
+  rec(0, 0, []);
+  return {best:best, bestMin:bestMin, nodes:nodes, ms:Date.now()-t0, stopped:stop, FL:FL, FR:FR};
+}
+
+/* ============ 渲染 ============ */
+var $ = function(id){ return document.getElementById(id); };
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1400);
+}
+function save(){
+  try{
+    localStorage.setItem('nsq-qh-v2', JSON.stringify({baseL:S.baseL, baseR:S.baseR, inv:S.inv, ny:S.nyUsed, cnt:S.cnt}));
+  }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem('nsq-qh-v2');
+    if(raw){
+      var d = JSON.parse(raw);
+      if(Array.isArray(d.baseL) && d.baseL.length===16) S.baseL = d.baseL.map(function(v){return v?1:0;});
+      if(Array.isArray(d.baseR) && d.baseR.length===16) S.baseR = d.baseR.map(function(v){return v?1:0;});
+      if(Array.isArray(d.inv) && d.inv.length===7) S.inv = d.inv.map(function(v){return Math.max(0,Math.min(20,v|0));});
+      if(Array.isArray(d.ny)) S.nyUsed = NY.map(function(o,i){ return !!d.ny[i]; });
+      if(d.cnt && typeof d.cnt === 'object'){
+        [4,3,2,1].forEach(function(k){ S.cnt[k] = Math.max(0, Math.min(10, d.cnt[k]|0)); });
+      }
+    }
+  }catch(e){}
+}
+
+function ghostMap(){
+  var map = {};
+  if(!S.plan) return map;
+  var pl = S.planMode === 'min' ? S.plan.bestMin : S.plan.best;
+  if(!pl) return map;
+  pl.plan.forEach(function(st, i){
+    st.idxs.forEach(function(bi){ map[(st.side ? 'R' : 'L') + bi] = {no:i+1, col:PIECES[st.shape].col}; });
+  });
+  return map;
+}
+
+function renderBoards(){
+  var gm = ghostMap();
+  ['L','R'].forEach(function(side){
+    var box = $(side==='L' ? 'gridL' : 'gridR');
+    var b = side==='L' ? S.L : S.R;
+    box.innerHTML = '';
+    for(var i=0;i<16;i++){
+      var d = document.createElement('div');
+      var v = b[i];
+      d.className = 'cell' + (v < 0 ? ' base' : '');
+      if(v > 0){
+        var g = S.groups[v];
+        d.style.background = PIECES[g.shape].col;
+        d.style.borderColor = 'transparent';
+      }else if(v === 0 && gm[side + i]){
+        var gh = gm[side + i];
+        d.className += ' ghost';
+        d.style.background = gh.col;
+        d.style.borderColor = 'transparent';
+        d.textContent = gh.no;
+      }
+      (function(side, i, v, d){
+        d.addEventListener('click', function(){
+          if(S.edit){
+            var arr = side === 'L' ? S.baseL : S.baseR;
+            arr[i] = arr[i] ? 0 : 1;
+            loadBase(); render(); save();
+            return;
+          }
+          if(v > 0){ removeAt(side, i); S.plan = null; render(); }
+          else if(v === 0){ placeHere(side, i); }
+        });
+      })(side, i, v, d);
+      box.appendChild(d);
+    }
+  });
+  var l = countCells(S.L), r = countCells(S.R), d = l - r;
+  $('cntL').textContent = l; $('cntR').textContent = r;
+  $('diffTxt').textContent = d > 0 ? '+' + d : (d < 0 ? d : '0');
+  var k = Math.max(-3, Math.min(3, d));
+  $('beam').style.transform = 'rotate(' + (k * -1.2) + 'deg)';
+  $('sideL').style.transform = 'translateY(' + (k * 5) + 'px)';
+  $('sideR').style.transform = 'translateY(' + (-k * 5) + 'px)';
+  $('cntRow').style.marginTop = (5 + Math.abs(k) * 5) + 'px';
+}
+
+/* 当前显示方向的形状矩阵：选中的方块按已旋转的方向显示 */
+function matOf(i){
+  var p = PIECES[i];
+  if(i !== S.sel || !S.rot || !p.rots[S.rot]) return p.sh;
+  var r = p.rots[S.rot], m = [];
+  for(var y=0;y<r.h;y++){ var row=[]; for(var x=0;x<r.w;x++) row.push(0); m.push(row); }
+  r.cells.forEach(function(c){ m[c[0]][c[1]] = 1; });
+  return m;
+}
+function renderBar(){
+  var bar = $('bar'); bar.innerHTML = '';
+  PIECES.forEach(function(p, i){
+    var d = document.createElement('div');
+    var m = matOf(i);
+    d.className = 'piece' + (S.sel===i ? ' sel' : '') + (S.inv[i] ? '' : ' zero');
+    var mini = '<div class="mini" style="grid-template-columns:repeat(' + m[0].length + ',6px)">';
+    m.forEach(function(row){ row.forEach(function(v){ mini += '<i class="' + (v?'f':'') + '"></i>'; }); });
+    mini += '</div>';
+    d.innerHTML = '<div class="plv">' + LVN[p.lv] + '</div>' + mini + '<div class="pno">' + S.inv[i] + '</div>';
+    d.addEventListener('click', function(){
+      S.dgOpen = false;
+      if(S.inv[i] === 0){
+        S.inv[i] = 1; S.sel = i; S.rot = 0;
+        render(); save(); toast('加入一个 ' + p.nm);
+        return;
+      }
+      S.sel = (S.sel === i) ? -1 : i;
+      S.rot = 0;
+      render();
+    });
+    bar.appendChild(d);
+  });
+  var opts = $('opts'), dp = $('dgPick');
+  function put(el, w, pad){
+    var tgt = bar.children[S.sel];
+    var bw = bar.offsetWidth || 380;
+    var left = tgt.offsetLeft + tgt.offsetWidth/2 - w/2;
+    var lo = pad || 0;
+    el.style.left = Math.max(lo, Math.min(bw - w - lo, left)) + 'px';
+  }
+  if(S.sel >= 0 && S.dgOpen){
+    var cand = nextLevelShapes(S.sel);
+    dp.innerHTML = '';
+    cand.forEach(function(t){
+      var b = document.createElement('button');
+      b.textContent = PIECES[t].nm;
+      b.title = LVN[PIECES[t].lv] + '级';
+      b.addEventListener('click', function(){ doDowngrade(t); });
+      dp.appendChild(b);
+    });
+    var dw = cand.length * 48 + 12;
+    dp.style.display = 'flex'; put(dp, dw, 4);
+    opts.style.display = 'none';
+  }else{
+    dp.style.display = 'none';
+    S.dgOpen = false;
+    if(S.sel >= 0){
+      opts.style.display = 'flex'; put(opts, 120, 2);
+      var mm = matOf(S.sel), ph = '<div class="pm" style="grid-template-columns:repeat(' + mm[0].length + ',7px)">';
+      mm.forEach(function(row){ row.forEach(function(v){ ph += '<i class="' + (v?'f':'') + '"></i>'; }); });
+      ph += '</div>';
+      var pv = $('pv');
+      pv.style.color = PIECES[S.sel].col;
+      pv.innerHTML = ph;
+      $('dgBtn').disabled = (nextLevelShapes(S.sel).length === 0);
+      $('rtBtn').disabled = (PIECES[S.sel].rots.length < 2);
+    }else{
+      opts.style.display = 'none';
+    }
+  }
+}
+
+function placeHere(side, bi){
+  if(S.sel < 0){ toast('先点下方方块'); return; }
+  if(!S.inv[S.sel]){ toast('这个方块用完了'); return; }
+  var r0 = (bi/4)|0, c0 = bi%4;
+  var list = tryPlace(side, S.sel, S.rot, r0, c0);
+  if(!list){
+    var cells = PIECES[S.sel].rots[S.rot].cells;
+    var mr = 0, mc = 0;
+    for(var i=0;i<cells.length;i++){ mr = Math.max(mr, cells[i][0]); mc = Math.max(mc, cells[i][1]); }
+    list = tryPlace(side, S.sel, S.rot, Math.min(r0, 3-mr), Math.min(c0, 3-mc));
+    if(!list){ toast('这里放不下'); return; }
+  }
+  S.inv[S.sel]--;
+  if(!S.inv[S.sel]) S.sel = -1;
+  S.rot = 0; S.plan = null; S.dgOpen = false;
+  startTimer();
+  render(); save();
+}
+
+function pieceName(p){ return PIECES[p].nm; }
+function renderResult(){
+  var box = $('result'), st = $('steps');
+  box.innerHTML = ''; st.innerHTML = '';
+  var l = countCells(S.L), r = countCells(S.R), newL = countNew(S.L);
+  var d = l - r;
+  var txt = '当前 ' + l + ' : ' + r + (d === 0 ? '（平衡）' : '（' + (d>0?'左':'右') + '多 ' + Math.abs(d) + ' 格）');
+  if(S.qhDone) txt += ' · <b>' + (S.qhDone === 'ok' ? '已成功' : '本次未平衡 → 方块已退回') + '</b>';
+  if(newL > 0) txt += ' · 可指定 <b>' + Math.ceil(newL/2) + '</b> 名角色';
+  box.innerHTML = txt;
+
+  if(!S.plan) return;
+  var plan = S.planMode === 'min' ? S.plan.bestMin : S.plan.best;
+  if(!plan){
+    var e = document.createElement('div');
+    e.className = 'step';
+    e.innerHTML = '<span class="txt">' + (S.plan.stopped ? '搜索超时，再点一次提示或换个组合' : '这组方块平衡不了：试试降级，或等下一轮补块') + '</span>';
+    st.appendChild(e);
+    return;
+  }
+  plan.plan.forEach(function(pl, i){
+    var el = document.createElement('div');
+    el.className = 'step';
+    var r1 = pl.r0 + 1, c1 = pl.c0 + 1, r2 = pl.r0 + pl.h, c2 = pl.c0 + pl.w;
+    var pos = '第 ' + (r1 === r2 ? r1 : r1 + '-' + r2) + ' 行 · 第 ' + (c1 === c2 ? c1 : c1 + '-' + c2) + ' 列';
+    var dg = (pl.src !== pl.shape)
+      ? '<span style="color:#8c7a72">' + pieceName(pl.src) + LVN[PIECES[pl.src].lv] + ' 降 ' +
+        (PIECES[pl.src].lv - PIECES[pl.shape].lv) + ' 级 → </span>'
+      : '';
+    el.innerHTML = '<span class="no">' + (i+1) + '</span>' +
+      '<span class="sw" style="background:' + PIECES[pl.shape].col + '"></span>' +
+      '<span class="txt">' + dg + (pl.side ? '右' : '左') + ' · ' + pieceName(pl.shape) + ' → ' + pos + '</span>';
+    st.appendChild(el);
+  });
+  if(S.plan.best && S.plan.bestMin){
+    if(S.plan.best.plan.some(function(pl){ return pl.src !== pl.shape; })){
+      var w = document.createElement('div');
+      w.className = 'step';
+      w.innerHTML = '<span class="txt" style="color:#8c7a72">降级后抽到哪个形状是均等随机，按实际抽到的摆</span>';
+      st.appendChild(w);
+    }
+    if(S.plan.FL + S.plan.best.aL === 16 && S.plan.FR + S.plan.best.aR === 16){
+      var f = document.createElement('div');
+      f.className = 'step big';
+      f.innerHTML = '<span class="txt">按此摆法铺满 16/16：地块重置 · 本回合念影无次数 · 一名角色回 4 血摸 4 张</span>';
+      st.appendChild(f);
+    }
+    var alt = document.createElement('div');
+    alt.className = 'step';
+    alt.innerHTML = '<span class="txt" style="color:#8f7f72">' +
+      (S.planMode === 'min'
+        ? '最多解法：' + S.plan.best.plan.length + ' 步（左 +' + S.plan.best.aL + '）'
+        : '最省解法：' + S.plan.bestMin.plan.length + ' 步（左 +' + S.plan.bestMin.aL + '）') + '</span>';
+    st.appendChild(alt);
+  }
+}
+
+function renderChips(){
+  var q = $('qhChip');
+  q.textContent = '权衡 · ' + (S.qhUsed ? '已用' : '未用');
+  q.className = 'mchip' + (S.qhUsed ? ' on' : '');
+  var r = $('rcChip');
+  r.textContent = '任才 · ' + (S.rcUsed ? '已用' : '未用');
+  r.className = 'mchip' + (S.rcUsed ? ' on' : '');
+  var n = $('nyChip');
+  n.textContent = '念影 · ' + (S.nyFree ? '无次数' : '限一次');
+  n.className = 'mchip' + (S.nyFree ? ' on' : '');
+}
+function renderNy(){
+  var box = $('nyList'); box.innerHTML = '';
+  var order = [];
+  NY.forEach(function(o, i){ if(!o.once) order.push(i); });
+  NY.forEach(function(o, i){ if(o.once) order.push(i); });
+  order.forEach(function(i){
+    var o = NY[i];
+    var d = document.createElement('div');
+    d.className = 'nycard' + (o.once && S.nyUsed[i] ? ' used' : '');
+    d.innerHTML = '<div class="hd"><span class="nm">' + o.n + '</span><span class="tag">' +
+      (o.once ? (S.nyUsed[i] ? '已用' : '限一次') : '可重复') + '</span></div>' +
+      '<div class="ds">' + o.d + '</div>';
+    if(o.once){
+      d.querySelector('.hd').addEventListener('click', function(){
+        S.nyUsed[i] = !S.nyUsed[i]; renderNy(); save();
+      });
+    }
+    box.appendChild(d);
+  });
+}
+function render(){ renderBoards(); renderBar(); renderResult(); renderChips(); renderBlock();
+  var h = $('qhHint'); if(h) h.textContent = S.edit ? '编辑中：点格子记录已填格' : '点方块加数量 → 点格子落子'; }
+
+/* ============ 交互 ============ */
+function doDowngrade(to){
+  var from = S.sel;
+  if(from < 0 || !S.inv[from]) return;
+  S.inv[from]--; S.inv[to]++;
+  S.sel = to; S.rot = 0; S.dgOpen = false;
+  render(); save();
+  toast('降级：' + PIECES[from].nm + ' → ' + PIECES[to].nm);
+}
+$('dgBtn').addEventListener('click', function(){
+  if(S.sel < 0 || !S.inv[S.sel]) return;
+  var cand = nextLevelShapes(S.sel);
+  if(!cand.length){ toast('①级已是最低'); return; }
+  if(cand.length === 1){ doDowngrade(cand[0]); return; }
+  S.dgOpen = true; render();
+  toast('降级形状均等随机：点你实际抽到的那个');
+});
+$('rtBtn').addEventListener('click', function(){
+  if(S.sel < 0) return;
+  var n = PIECES[S.sel].rots.length;
+  if(n < 2) return;
+  S.rot = (S.rot + 1) % n;
+  render();
+});
+/* 结算：手动确定或 25 秒到，都走这里 */
+function settle(byTimeout){
+  var l = countCells(S.L), r = countCells(S.R);
+  var placed = countNew(S.L) + countNew(S.R), newL = countNew(S.L);
+  stopTimer();
+  if(l === r && placed > 0){
+    S.qhDone = 'ok';
+    S.baseL = S.L.map(function(v){ return v ? 1 : 0; });
+    S.baseR = S.R.map(function(v){ return v ? 1 : 0; });
+    if(l === 16 && r === 16){
+      S.baseL = zeros(16); S.baseR = zeros(16); S.nyFree = true;
+      toast('铺满 16/16：地块重置 · 未用方块保留 · 念影无次数');
+    }else{
+      toast((byTimeout ? '时间到，两端已平衡：成功' : '平衡成功') + ' · 可指定 ' + Math.ceil(newL/2) + ' 名角色');
+    }
+    loadBase(); S.qhDone = 'ok';
+  }else{
+    S.qhDone = 'fail';
+    rollback();
+    S.qhDone = 'fail';
+    if(placed === 0) toast(byTimeout ? '25 秒到：还没放方块' : '还没放方块');
+    else toast(byTimeout ? '25 秒到，仍未平衡：本次填入的方块全部退回（不消耗）'
+                         : '两端格数不等：本次填入的方块全部退回（不消耗）');
+  }
+  render(); save();
+}
+$('okBtn').addEventListener('click', function(){ settle(false); });
+$('cancelBtn').addEventListener('click', function(){
+  stopTimer();
+  var had = Object.keys(S.groups).length;
+  rollback(); render(); save();
+  toast(had ? '已回退：本次填入的方块退回（不消耗）' : '已回到发动前盘面');
+});
+$('resetBtn').addEventListener('click', function(){
+  S.baseL = zeros(16); S.baseR = zeros(16); S.inv = [0,0,0,0,0,0,0];
+  S.nyFree = false;
+  loadBase(); resetTimer(); render(); save(); toast('已清空');
+});
+$('tbtn').addEventListener('click', function(){ resetTimer(); });
+$('hintBtn').addEventListener('click', function(){
+  var total = S.inv.reduce(function(a,b){return a+b;},0);
+  if(!total){ toast('先给方块栏设数量'); return; }
+  var preL = S.L.map(function(v){ return v ? 1 : 0; });
+  var preR = S.R.map(function(v){ return v ? 1 : 0; });
+  S.plan = solvePlan(preL, preR, S.inv, 700);
+  renderResult();
+  if(!S.plan.best && !S.plan.bestMin) toast('这组方块平衡不了');
+});
+$('editBtn').addEventListener('click', function(){
+  S.edit = !S.edit;
+  $('editBtn').className = 'btn' + (S.edit ? ' gold' : '');
+  $('editBtn').textContent = S.edit ? '编辑中' : '编辑盘面';
+  if(S.edit) toast('点格子记录当前天平已填的格');
+  render();
+});
+$('qhChip').addEventListener('click', function(){ S.qhUsed = !S.qhUsed; renderChips(); });
+$('rcChip').addEventListener('click', function(){ S.rcUsed = !S.rcUsed; renderChips(); });
+$('nyChip').addEventListener('click', function(){ S.nyFree = !S.nyFree; renderChips(); });
+
+/* 获取方块 */
+[4,3,2,1].forEach(function(k){
+  $('b'+k).addEventListener('click', function(){
+    S.pick = (S.pick === k) ? 0 : k;
+    renderBlock();
+  });
+});
+$('rollRound').addEventListener('click', function(){ rollBlocks('每轮开始'); });
+$('rollEnd').addEventListener('click', function(){ rollBlocks('结束阶段'); });
+$('rollUndo').addEventListener('click', function(){ undoRoll(); });
+document.addEventListener('click', function(e){
+  if(!S.pick) return;
+  var bd = $('bld');
+  if(bd && bd.contains && bd.contains(e.target)) return;
+  S.pick = 0; renderBlock();
+});
+
+/* ============ 启动 ============ */
+load();
+loadBase();
+resetTimer();
+renderNy();
+buildNumPick();
+render();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

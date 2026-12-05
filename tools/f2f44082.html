@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>念吕布 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%), var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 36px;
+  }
+  .wrap{max-width:520px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:16px;}
+  .title{font-size:1.8rem;letter-spacing:.32em;font-weight:600;color:var(--gold);text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.32em;}
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:14px 13px 15px;margin-bottom:13px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:11px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+  .sec-tag{font-size:.66rem;color:var(--muted);letter-spacing:.04em;}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .stat{background:#1b1319;border:1px solid var(--line);border-radius:12px;padding:8px 4px 7px;text-align:center;}
+  .stat-label{font-size:.63rem;color:var(--muted);letter-spacing:.06em;}
+  .stat-value{font-size:1.35rem;font-weight:700;color:var(--gold);line-height:1.15;font-variant-numeric:tabular-nums;}
+  .stat-value.hot{color:var(--red-soft);text-shadow:0 0 14px rgba(198,81,90,.45);}
+  .stat-sub{font-size:.6rem;color:var(--muted);margin-top:1px;}
+  .stat-ctl{display:flex;gap:5px;justify-content:center;margin-top:5px;}
+  .mini{width:30px;height:24px;border-radius:7px;border:1px solid var(--line);background:#241a21;color:var(--text);font-size:.9rem;line-height:1;cursor:pointer;}
+  .mini:active{background:#33262f;}
+
+  .seg{display:flex;gap:6px;margin:12px 0 10px;background:#1b1319;border:1px solid var(--line);border-radius:11px;padding:4px;}
+  .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-size:.74rem;letter-spacing:.04em;padding:7px 0;border-radius:8px;cursor:pointer;font-family:inherit;}
+  .seg button.on{background:#3a2b33;color:var(--gold);font-weight:600;}
+
+  .grid-wrap{position:relative;}
+  .arrows{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5;}
+  .grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .cell{
+    position:relative;aspect-ratio:1/1.22;border-radius:12px;border:1px solid var(--line);
+    background:#1b1319;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    cursor:pointer;transition:.12s;overflow:hidden;
+  }
+  .cell .ct{font-size:1.2rem;font-weight:600;line-height:1;}
+  .cell .ch{font-size:.6rem;color:var(--muted);margin-top:4px;letter-spacing:.02em;}
+  .cell .ch.ef{font-size:.58rem;line-height:1.2;text-align:center;padding:0 2px;letter-spacing:0;}
+  .cell.slash .ch.ef{color:#c4737a;}
+  .cell.anal .ch.ef{color:#b99a63;}
+  .cell.horse .ch.ef{color:#6fa79c;}
+  .cell.blank{color:#8d787f;}
+  .cell.blank .ct{font-size:.82rem;letter-spacing:.02em;}
+  .cell.blank .ch.ef{color:#7c676e;}
+  .cell.slash{background:#2c1a1d;border-color:#6d2a31;color:#e2686f;}
+  .cell.anal{background:#2c2418;border-color:#6b5730;color:var(--gold);}
+  .cell.horse{background:#182a28;border-color:#2f5c56;color:#7fb3a8;}
+  .cell.gen{background:#33262c;border-color:#6b4d5a;color:#f0e4d6;}
+  .cell.gen .ct{font-size:.72rem;font-weight:500;letter-spacing:0;line-height:1.25;text-align:center;}
+  .cell.gen .ch{color:#c9b3a0;font-size:.62rem;margin-top:6px;}
+  .cell.gen .hp{border:1px solid #6b4d5a;border-radius:999px;padding:1px 8px;color:#e0cdb9;}
+  .cell.gen .hp:active{background:#4a3540;}
+  .cell.gen .hint{font-size:.5rem;color:#a98f84;margin-top:4px;letter-spacing:0;line-height:1.2;text-align:center;}
+  .cell.center::after{content:"";position:absolute;inset:6px;border:1px dashed rgba(216,176,113,.2);border-radius:8px;pointer-events:none;}
+  .cell .order{
+    position:absolute;top:5px;left:6px;font-size:.62rem;font-weight:700;color:var(--gold);
+    background:rgba(0,0,0,.4);border-radius:6px;padding:1px 5px;line-height:1.35;
+  }
+  .cell.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px rgba(216,176,113,.5),0 0 12px rgba(216,176,113,.12);}
+  .cell.locked{opacity:.3;}
+  .cell.dead{background:#3a1a20;border-color:var(--red-soft);color:#ffd7da;}
+  .cell.dead::before{content:"✕";position:absolute;font-size:2.8rem;color:rgba(198,81,90,.28);font-weight:700;}
+
+  .btn-row{display:flex;gap:8px;margin-top:11px;}
+  .btn{flex:1;border:1px solid var(--line);background:#241a21;color:var(--text);border-radius:10px;padding:9px 6px;font-size:.73rem;letter-spacing:.04em;cursor:pointer;font-family:inherit;}
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{color:var(--muted);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2028;font-weight:600;}
+
+  .rewards{margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+  .rew{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#1b1319;font-size:.72rem;color:var(--muted);}
+  .rew .rk{color:var(--gold-dim);flex:0 0 auto;}
+  .rew .rt{flex:0 0 auto;color:#cdbcb0;}
+  .rew .rs{flex:1;font-size:.68rem;line-height:1.35;}
+  .rew .rs b{font-weight:600;}
+  .rew.on{border-color:#3f6b56;background:#17231d;}
+  .rew.on .rt{color:#8fd0ae;}
+  .rew.on .rs{color:#bfe6d2;}
+  .rew.off{opacity:.5;}
+
+  .ny-list{display:flex;flex-direction:column;gap:8px;}
+  .ny{
+    border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:#1b1319;
+    cursor:pointer;transition:.15s;
+  }
+  .ny:active{background:#241a21;}
+  .ny-top{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+  .ny .bn{flex:1;font-size:.82rem;color:var(--gold);font-weight:600;letter-spacing:.05em;}
+  .ny .tag{flex:0 0 auto;font-size:.6rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--muted);letter-spacing:.04em;}
+  .ny .tag.rep{color:#8fd0ae;border-color:#3f6b56;}
+  .ny .tag.used{color:var(--red-soft);border-color:#6d2a31;}
+  .ny .bd{font-size:.7rem;color:#b7a79d;line-height:1.6;}
+  .ny.used{opacity:.45;}
+
+  details.rules{border-top:1px solid var(--line);margin-top:12px;padding-top:11px;}
+  details.rules summary{font-size:.74rem;color:var(--muted);cursor:pointer;letter-spacing:.06em;list-style:none;}
+  details.rules summary::-webkit-details-marker{display:none;}
+  details.rules summary::before{content:"▸ ";}
+  details.rules[open] summary::before{content:"▾ ";}
+  .rule{margin-top:9px;font-size:.71rem;line-height:1.6;color:#c2b2a7;}
+  .rule b{color:var(--gold);font-weight:600;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.75rem;opacity:0;pointer-events:none;transition:.25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header><div class="title">念吕布</div></header>
+
+  <!-- ===== 踏阵 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖踏阵〗</div>
+      <div class="sec-tag">步数 = 体力 + 1</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">体力</div>
+        <div class="stat-value" id="hpVal">5</div>
+        <div class="stat-ctl">
+          <button class="mini" data-hp="-1">−</button>
+          <button class="mini" data-hp="1">＋</button>
+        </div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">步数</div>
+        <div class="stat-value" id="stepVal">6</div>
+        <div class="stat-sub" id="restVal">剩 6</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">攻击力</div>
+        <div class="stat-value" id="atkVal">0</div>
+        <div class="stat-sub" id="buffVal">酒 0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">击败</div>
+        <div class="stat-value" id="killVal">0</div>
+        <div class="stat-sub" id="killSub">—</div>
+      </div>
+    </div>
+
+    <div class="seg" id="pcSeg">
+      <button data-pc="2">2人</button>
+      <button data-pc="3">3人</button>
+      <button data-pc="4" class="on">4人以上</button>
+    </div>
+
+    <div class="grid-wrap">
+      <div class="grid" id="grid"></div>
+      <svg class="arrows" id="arrows" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn gold" id="genBtn">随机阵型</button>
+      <button class="btn ghost" id="undoBtn">撤销</button>
+      <button class="btn ghost" id="clearPath">清空走位</button>
+    </div>
+
+    <div class="rewards">
+      <div class="rew" id="rewKill">
+        <span class="rk">成</span><span class="rt">击败≥1</span>
+        <span class="rs" id="rsKill"></span>
+      </div>
+      <div class="rew" id="rewCol">
+        <span class="rk">①</span><span class="rt">一整列</span>
+        <span class="rs" id="rsCol"></span>
+      </div>
+      <div class="rew" id="rewRow">
+        <span class="rk">②</span><span class="rt">一整行</span>
+        <span class="rs" id="rsRow"></span>
+      </div>
+      <div class="rew" id="rewMid">
+        <span class="rk">③</span><span class="rt">中心格</span>
+        <span class="rs" id="rsMid"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 念影 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖念影〗</div>
+      <div class="sec-tag">每回合限一次</div>
+    </div>
+
+    <div class="ny-list" id="nyList"></div>
+
+    <div class="btn-row">
+      <button class="btn ghost" id="resetNy">重置念影</button>
+    </div>
+  </section>
+
+  <!-- ===== 速查 ===== -->
+  <section>
+    <details class="rules">
+      <summary>技能原文</summary>
+      <div class="rule"><b>踏阵</b>　锁定技，回合开始时进行一次「踏阵」：15 秒内从九宫格任意格作起点，在步数（= 你当前体力值 + 1）内击败路径上至少一名武将即视为踏阵成功；成功后摸一张【杀】并获得〖无双〗直到你的下回合开始。每一步只能横、竖或斜向移动到相邻格。</div>
+      <div class="rule"><b>九宫分布</b>　①武将格（普通武将／本局「幸运儿」）；②道具格：杀、酒、马、禁止。道具格按人数固定：<br>· 2 人：5杀1酒1马1禁 / 4杀2酒2禁 / 3杀3酒1马1禁 / 2杀4酒1马1禁<br>· 3 人：5杀1酒1马 / 4杀2酒1禁 / 4杀1酒1马1禁 / 3杀2酒1马1禁<br>· 4 人以上：4杀1酒1马 / 4杀2酒 / 3杀3酒 / 3杀2酒1马</div>
+      <div class="rule"><b>武将格</b>　场上角色数 4／3／2 对应踏阵中 3／2／1 个武将格（4 人以上统一 3 个）；每个武将格的体力等于该角色当前体力值。场上不少于 5 人时随机 3 名角色定为「幸运儿」，其死亡后由其余普通角色均等概率接替：8／7／6／5 人局中武将格出现幸运儿的概率为 25／27／27／30%（同场出现 40／50／60／70%），普通角色为 6.25／6.3／9.5／10%。</div>
+      <div class="rule"><b>道具格</b>　【杀】对路径之后的角色各造成 1 点伤害；【酒】令路径的下个角色受到的【杀】伤害 +2×（上一位角色至该角色之间经过的【酒】数）；【马】行动步数 +2；【禁止】无法经过此格。</div>
+      <div class="rule"><b>斗破</b>　锁定技，你的【决斗】可额外指定至多两个目标，且改为：目标角色依次打出一张【杀】。均打出→你选择打出一张【杀】并重复此流程，或受到首个目标角色造成的 1 点伤害；有角色未打出→你立即对其造成 1 点伤害。结算后依次获得决斗失败的角色随机一张手牌。</div>
+      <div class="rule"><b>念影</b>　每回合限一次，当你本回合造成或受到累计 2 点及以上伤害时，可选择一项「念影」执行；除斗破千军外每局限一次。</div>
+      <div class="rule"><b>无双</b>　锁定技，你使用的【杀】需两张【闪】才能抵消；与你进行【决斗】的角色每次需打出两张【杀】。</div>
+    </details>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ======================= 数据 ======================= */
+// 格子内容：blank 空 / slash 杀 / anal 酒 / horse 马 / g<N> 角色(体力N)
+const NIANYING = [
+  {k:'dpqj', n:'斗破千军', d:'视为使用一张【决斗】，于此【决斗】结算完成前，你的手牌均视为【杀】。', once:false},
+  {k:'jssj', n:'奖率三军', d:'令所有与你势力相同的其他角色各摸一张牌，然后交给你一张锦囊牌；若没有锦囊牌，则改为交给你因此获得的牌。', once:true},
+  {k:'jdsb', n:'江东双壁', d:'令场上至多 2 名角色各获得 1 点护甲（至多为 5）。', once:true},
+  {k:'zyew', n:'恣意而为', d:'选择一名其他角色，随机获得其一张指定花色的手牌。', once:true},
+  {k:'qytx', n:'权御天下', d:'令当前回合角色重铸等同于当前体力值的牌，不足则全部重铸。', once:true},
+  {k:'fgds', n:'反攻倒算', d:'令当前回合角色对你指定的其攻击范围内的一名角色使用一张无次数限制的【杀】，否则你视为对其使用一张【杀】。', once:true},
+];
+
+const S = {
+  hp: 5,
+  pc: 4,                       // 人数档：2 / 3 / 4（4 表示 4 人及以上）
+  cells: new Array(9).fill('blank'),
+  path: [],
+  ny: {},
+};
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1500);
+}
+function save(){
+  try{ localStorage.setItem('nianlvbu-tool', JSON.stringify({hp:S.hp, pc:S.pc, cells:S.cells, path:S.path, ny:S.ny})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('nianlvbu-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(typeof d.hp === 'number') S.hp = Math.max(0, Math.min(12, d.hp));
+    if([2,3,4].indexOf(d.pc) > -1) S.pc = d.pc;
+    if(Array.isArray(d.cells) && d.cells.length === 9) S.cells = d.cells;
+    if(Array.isArray(d.path)) S.path = d.path.filter((v,i,a)=>typeof v === 'number' && v >= 0 && v < 9 && a.indexOf(v) === i);
+    if(d.ny && typeof d.ny === 'object') S.ny = d.ny;
+  }catch(e){}
+}
+
+/* ======================= 随机阵型（照实机配置表） ======================= */
+const rnd = n => Math.floor(Math.random() * n);
+const pickOne = arr => arr[rnd(arr.length)];
+
+// 道具格固定方案（官方：2人/3人/4人以上三张表）
+function composition(pc){
+  let slash, a, gens;
+  if(pc === 2){
+    slash = pickOne([2,3,4,5]);
+    const map = {2:[4,1,1], 3:[3,1,1], 4:[2,0,2], 5:[1,1,1]};
+    a = map[slash]; gens = 1;
+  }else if(pc === 3){
+    slash = pickOne([3,4,4,5]);
+    if(slash === 3) a = [2,1,1];
+    else if(slash === 4) a = pickOne([[2,0,1],[1,1,1]]);
+    else a = [1,1,0];
+    gens = 2;
+  }else{
+    slash = pickOne([3,4]);
+    if(slash === 3) a = pickOne([[3,0,0],[2,1,0]]);
+    else a = pickOne([[1,1,0],[2,0,0]]);
+    gens = 3;
+  }
+  return {slash:slash, anal:a[0], horse:a[1], blank:a[2], gens:gens};
+}
+
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = rnd(i + 1);
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function generate(){
+  const c = composition(S.pc);
+  const pool = [];
+  for(let i = 0; i < c.slash; i++) pool.push('slash');
+  for(let i = 0; i < c.anal; i++) pool.push('anal');
+  for(let i = 0; i < c.horse; i++) pool.push('horse');
+  for(let i = 0; i < c.blank; i++) pool.push('blank');
+  for(let i = 0; i < c.gens; i++) pool.push('g4');
+  while(pool.length < 9) pool.push('blank');
+  S.cells = shuffle(pool).slice(0, 9);
+  S.path = [];
+  renderAll(); save();
+  toast(c.slash + '杀 · ' + c.anal + '酒 · ' + c.horse + '马' + (c.blank ? ' · ' + c.blank + '禁止' : '') + ' · ' + c.gens + '角色');
+}
+
+/* ======================= 结算 ======================= */
+function sim(){
+  let rest = Math.max(0, S.hp) + 1;
+  let atk = 0, buff = 0;
+  const kills = [];
+  const rows = new Set(), cols = new Set();
+  for(const i of S.path){
+    rest -= 1;
+    const v = S.cells[i];
+    if(v === 'horse') rest += 2;
+    else if(v === 'slash') atk += 1;
+    else if(v === 'anal') buff += 2;
+    else if(v[0] === 'g'){
+      if(atk + buff >= +v.slice(1)) kills.push(i);
+      buff = 0;
+    }
+    rows.add(Math.floor(i / 3));
+    cols.add(i % 3);
+  }
+  return {rest:rest, atk:atk, buff:buff, kills:kills, rows:rows.size, cols:cols.size, mid:S.path.indexOf(4) > -1};
+}
+
+function adjacent(a, b){
+  const ax = a % 3, ay = Math.floor(a / 3);
+  const bx = b % 3, by = Math.floor(b / 3);
+  return Math.abs(ax - bx) <= 1 && Math.abs(ay - by) <= 1;
+}
+
+function canEnter(i){
+  if(S.cells[i] === 'blank') return false;
+  if(S.path.indexOf(i) > -1) return false;
+  if(S.path.length === 0) return true;
+  if(!adjacent(S.path[S.path.length - 1], i)) return false;
+  return sim().rest > 0;
+}
+
+/* ======================= 渲染 ======================= */
+const LABEL = {blank:'禁止', slash:'杀', anal:'酒', horse:'马'};
+const EFFECT = {blank:'无法经过', slash:'攻击 +1', anal:'攻击 +2', horse:'步数 +2'};
+const HP_CYCLE = [3,4,5,6];
+
+function renderGrid(){
+  const g = $('grid');
+  const r = sim();
+  g.innerHTML = '';
+  for(let i = 0; i < 9; i++){
+    const v = S.cells[i];
+    const el = document.createElement('div');
+    el.className = 'cell ' + (v === 'blank' ? 'blank' : (v[0] === 'g' ? 'gen' : v));
+    if(i === 4) el.classList.add('center');
+
+    const ord = S.path.indexOf(i);
+    if(ord > -1){
+      el.classList.add('on');
+      const o = document.createElement('span');
+      o.className = 'order';
+      o.textContent = String(ord + 1);
+      el.appendChild(o);
+    }else if(!canEnter(i)){
+      el.classList.add('locked');
+    }
+
+    if(v[0] === 'g'){
+      if(r.kills.indexOf(i) > -1) el.classList.add('dead');
+      const t = document.createElement('span');
+      t.className = 'ct';
+      t.textContent = '任意角色';
+      const h = document.createElement('span');
+      h.className = 'ch hp';
+      h.textContent = '体力 ' + v.slice(1);
+      h.addEventListener('click', function(ev){
+        ev.stopPropagation();
+        const cur = HP_CYCLE.indexOf(+v.slice(1));
+        S.cells[i] = 'g' + HP_CYCLE[(cur + 1) % HP_CYCLE.length];
+        renderAll(); save();
+      });
+      el.appendChild(t);
+      el.appendChild(h);
+      const hint = document.createElement('span');
+      hint.className = 'ch hint';
+      hint.textContent = '攻击≥体力即击败';
+      el.appendChild(hint);
+    }else{
+      const t = document.createElement('span');
+      t.className = 'ct';
+      t.textContent = LABEL[v];
+      const d = document.createElement('span');
+      d.className = 'ch ef';
+      d.textContent = EFFECT[v] || '';
+      el.appendChild(t);
+      el.appendChild(d);
+    }
+
+    el.addEventListener('click', function(){ onCell(i); });
+    g.appendChild(el);
+  }
+  drawArrows();
+}
+
+/* 画走位小箭头 */
+function drawArrows(){
+  const svg = $('arrows');
+  const grid = $('grid');
+  if(!svg || !grid || typeof document.createElementNS !== 'function') return;
+  svg.innerHTML = '';
+  if(S.path.length < 2) return;
+  if(typeof grid.offsetWidth !== 'number' || !grid.offsetWidth) return;
+
+  const cs = [];
+  for(let i = 0; i < grid.children.length; i++){
+    const c = grid.children[i];
+    cs.push({x: c.offsetLeft + c.offsetWidth / 2, y: c.offsetTop + c.offsetHeight / 2});
+  }
+  const NS = 'http://www.w3.org/2000/svg';
+  for(let k = 0; k < S.path.length - 1; k++){
+    const a = cs[S.path[k]];
+    const b = cs[S.path[k + 1]];
+    if(!a || !b) continue;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const len = Math.sqrt(dx * dx + dy * dy) || 1;
+    const ux = dx / len, uy = dy / len;
+    const pad = Math.min(42, len * 0.34);
+    const x1 = a.x + ux * pad, y1 = a.y + uy * pad;
+    const x2 = b.x - ux * pad, y2 = b.y - uy * pad;
+
+    const lx2 = x2 - ux * 7, ly2 = y2 - uy * 7;
+    const line = document.createElementNS(NS, 'line');
+    line.setAttribute('x1', x1.toFixed(1));
+    line.setAttribute('y1', y1.toFixed(1));
+    line.setAttribute('x2', lx2.toFixed(1));
+    line.setAttribute('y2', ly2.toFixed(1));
+    line.setAttribute('stroke', 'rgba(240,200,120,.9)');
+    line.setAttribute('stroke-width', '3.5');
+    line.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(line);
+
+    const h = 15, w = 4;
+    const px = -uy, py = ux;
+    const poly = document.createElementNS(NS, 'polygon');
+    poly.setAttribute('points',
+      x2.toFixed(1) + ',' + y2.toFixed(1) + ' ' +
+      (x2 - ux * h + px * w).toFixed(1) + ',' + (y2 - uy * h + py * w).toFixed(1) + ' ' +
+      (x2 - ux * h - px * w).toFixed(1) + ',' + (y2 - uy * h - py * w).toFixed(1));
+    poly.setAttribute('fill', 'rgba(240,200,120,.95)');
+    svg.appendChild(poly);
+  }
+}
+
+function renderStats(){
+  const r = sim();
+  $('hpVal').textContent = S.hp;
+  $('stepVal').textContent = Math.max(0, S.hp) + 1;
+  $('restVal').textContent = '剩 ' + r.rest;
+  $('atkVal').textContent = r.atk;
+  $('buffVal').textContent = '酒 ' + r.buff;
+  $('killVal').textContent = r.kills.length;
+  $('killVal').classList.toggle('hot', r.kills.length > 0);
+  $('killSub').textContent = S.path.length === 0 ? '—' : (r.kills.length ? '摸1杀·得无双' : '失败');
+}
+
+function renderRewards(){
+  const r = sim();
+  $('rsKill').innerHTML = '→ <b>摸一张【杀】并获得〖无双〗</b>直到你的下回合开始';
+  $('rewKill').classList.toggle('on', r.kills.length > 0);
+  $('rewKill').classList.toggle('off', S.path.length === 0);
+  const set = function(id, rsId, on, text){
+    const box = $(id);
+    box.classList.toggle('on', on);
+    box.classList.toggle('off', !on && S.path.length === 0);
+    $(rsId).innerHTML = text;
+  };
+  set('rewCol', 'rsCol', r.cols < 3,
+    r.cols < 3 ? '未路经 → <b>击败者各给你一张牌</b>' : '已路经 → 不触发');
+  set('rewRow', 'rsRow', r.rows < 3,
+    r.rows < 3 ? '未路经 → <b>视为对其各出一张【杀】</b>' : '已路经 → 不触发');
+  set('rewMid', 'rsMid', !r.mid,
+    !r.mid ? '未路经 → <b>其不能对你使用【杀】</b>' : '已路经 → 不触发');
+}
+
+function renderNy(){
+  const list = $('nyList');
+  list.innerHTML = '';
+  const items = NIANYING.slice().sort(function(a, b){ return (a.once ? 1 : 0) - (b.once ? 1 : 0); });
+  items.forEach(function(item){
+    const used = S.ny[item.k] || 0;
+    const el = document.createElement('div');
+    el.className = 'ny' + (item.once && used > 0 ? ' used' : '');
+    el.addEventListener('click', function(){
+      S.ny[item.k] = (S.ny[item.k] || 0) + 1;
+      if(item.once && S.ny[item.k] > 1) S.ny[item.k] = 0;
+      renderNy(); save();
+    });
+
+    const top = document.createElement('div');
+    top.className = 'ny-top';
+    const bn = document.createElement('span');
+    bn.className = 'bn';
+    bn.textContent = item.n;
+
+    const tag = document.createElement('span');
+    if(item.once && used > 0){
+      tag.className = 'tag used';
+      tag.textContent = '已用';
+    }else if(!item.once){
+      tag.className = 'tag rep';
+      tag.textContent = used > 0 ? ('可重复 · ' + used) : '可重复';
+    }else{
+      tag.className = 'tag';
+      tag.textContent = '限一次';
+    }
+    top.appendChild(bn);
+    top.appendChild(tag);
+
+    const bd = document.createElement('div');
+    bd.className = 'bd';
+    bd.textContent = item.d;
+
+    el.appendChild(top);
+    el.appendChild(bd);
+    list.appendChild(el);
+  });
+}
+
+function renderAll(){
+  renderStats();
+  renderGrid();
+  renderRewards();
+}
+
+/* ======================= 交互 ======================= */
+function onCell(i){
+  const ord = S.path.indexOf(i);
+  if(ord > -1){
+    S.path = S.path.slice(0, ord);
+    renderAll(); save();
+    return;
+  }
+  if(S.cells[i] === 'blank'){ toast('空格不能进入'); return; }
+  if(!canEnter(i)){
+    if(sim().rest <= 0) toast('步数已用完');
+    else if(S.path.length && !adjacent(S.path[S.path.length - 1], i)) toast('只能走相邻格');
+    return;
+  }
+  S.path.push(i);
+  renderAll(); save();
+  if(sim().kills.indexOf(i) > -1) toast('击败！');
+}
+
+document.querySelectorAll('#pcSeg button').forEach(function(b){
+  b.addEventListener('click', function(){
+    S.pc = +b.dataset.pc;
+    document.querySelectorAll('#pcSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+    generate();
+  });
+});
+
+document.querySelectorAll('.stat .mini').forEach(function(b){
+  b.addEventListener('click', function(){
+    S.hp = Math.max(0, Math.min(12, S.hp + (+b.dataset.hp)));
+    renderAll(); save();
+  });
+});
+
+$('genBtn').addEventListener('click', generate);
+$('undoBtn').addEventListener('click', function(){ S.path.pop(); renderAll(); save(); });
+$('clearPath').addEventListener('click', function(){ S.path = []; renderAll(); save(); });
+$('resetNy').addEventListener('click', function(){ S.ny = {}; renderNy(); save(); toast('念影已重置'); });
+
+/* ======================= 启动 ======================= */
+load();
+document.querySelectorAll('#pcSeg button').forEach(function(b){ b.classList.toggle('on', +b.dataset.pc === S.pc); });
+var needNew = S.cells.some(function(v){ return !/^(blank|slash|anal|horse|g\d+)$/.test(v); });
+if(needNew) generate(); else renderAll();
+renderNy();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

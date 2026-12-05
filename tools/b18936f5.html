@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>念诸葛亮 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014; --panel:#231a20; --panel-2:#2d2229; --line:#4a3540;
+    --gold:#d8b071; --gold-dim:#9c7c4d; --red:#9e2f38; --red-soft:#c6515a;
+    --text:#efe4d8; --muted:#a2938a;
+    --c1:#3f6fd0; --c2:#3f9e5e; --c3:#8b76cc; --c4:#d9a531;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:radial-gradient(900px 480px at 50% -8%, #2a1c24 0%, transparent 62%), var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 11px 34px;
+  }
+  .wrap{max-width:430px;margin:0 auto;}
+  header{text-align:center;margin-bottom:14px;}
+  .title{font-size:1.65rem;letter-spacing:.3em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.28);text-indent:.3em;}
+  section{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:12px 12px 14px;margin-bottom:12px;
+    box-shadow:0 10px 24px rgba(0,0,0,.34);}
+  .sec-title{font-size:.9rem;letter-spacing:.12em;color:var(--gold);font-weight:600;margin-bottom:10px;}
+
+  /* 势力 */
+  .kin-row{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+  .kin{border:1px solid var(--line);background:#1b1319;border-radius:12px;padding:8px 2px 7px;
+    text-align:center;cursor:pointer;position:relative;transition:.15s;}
+  .kin .nm{font-size:.95rem;font-weight:700;letter-spacing:.08em;}
+  .kin[data-k="1"] .nm{color:#7ba4ef;} .kin[data-k="2"] .nm{color:#6fc98c;}
+  .kin[data-k="3"] .nm{color:#b3a1ea;} .kin[data-k="4"] .nm{color:#e8c375;}
+  .kin .st{font-size:.6rem;color:var(--muted);margin-top:2px;}
+  .kin.on{background:#2a2027;border-color:var(--gold);}
+  .kin.on .st{color:var(--gold);}
+  .hp{margin-top:9px;font-size:.72rem;color:var(--muted);display:flex;align-items:baseline;gap:6px;}
+  .hp b{font-size:1.05rem;color:var(--gold);font-variant-numeric:tabular-nums;}
+  .hp .tail{margin-left:auto;font-size:.63rem;color:#7d6c66;}
+
+  /* 开局选择 */
+  .maps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:11px;}
+  .mapbtn{border:1px solid var(--line);background:#1b1319;border-radius:10px;padding:5px 2px 4px;
+    cursor:pointer;transition:.15s;}
+  .mapbtn.on{border-color:var(--gold);background:#2a2027;}
+  .mapbtn .prev{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;height:34px;align-items:end;padding:0 2px;}
+  .mapbtn .pp{display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:1px;height:100%;}
+  .mapbtn .pd{height:6px;border-radius:2px;background:rgba(255,255,255,.05);}
+  .mapbtn .pd.v1{background:var(--c1);} .mapbtn .pd.v2{background:var(--c2);}
+  .mapbtn .pd.v3{background:var(--c3);} .mapbtn .pd.v4{background:var(--c4);}
+  .mapbtn .lb{font-size:.6rem;color:var(--muted);text-align:center;margin-top:3px;letter-spacing:.05em;}
+  .mapbtn.on .lb{color:var(--gold);}
+  .mapbtn.rand .rp{height:34px;display:flex;align-items:center;justify-content:center;
+    font-size:1.05rem;font-weight:600;color:var(--gold);letter-spacing:0;}
+
+  /* 棋盘 */
+  .board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:2px 0 4px;}
+  .tube{aspect-ratio:1/4.15;border-radius:5px 5px 13px 13px;padding:4px 4px 6px;
+    display:flex;flex-direction:column-reverse;justify-content:flex-start;gap:3px;
+    background:linear-gradient(180deg,#24503f 0%,#1a3a2e 46%,#17332a 100%);
+    border:1px solid #35604e;box-shadow:inset 0 0 10px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35);
+    cursor:pointer;transition:transform .14s,border-color .14s,box-shadow .14s;position:relative;}
+  .tube.sel{transform:translateY(-6px);border-color:var(--gold);
+    box-shadow:0 0 0 1px var(--gold),0 8px 16px rgba(0,0,0,.5);}
+  .tube.done{border-color:var(--gold);box-shadow:0 0 14px rgba(216,176,113,.45),inset 0 0 10px rgba(216,176,113,.18);}
+  .tube.shake{animation:shake .3s;}
+  .tube.hintfrom{border-color:#ffd98a;box-shadow:0 0 0 2px #ffd98a,0 0 16px rgba(255,217,138,.5);}
+  .tube.hintto{animation:pulse 1.05s infinite;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 1px rgba(255,217,138,.5)}50%{box-shadow:0 0 0 3px rgba(255,217,138,.9),0 0 16px rgba(255,217,138,.55)}}
+  .ball{width:100%;aspect-ratio:1;border-radius:50%;position:relative;flex:0 0 auto;
+    box-shadow:inset 0 -3px 6px rgba(0,0,0,.28),inset 0 2px 4px rgba(255,255,255,.18);}
+  .ball::after{content:"";position:absolute;left:18%;top:12%;width:36%;height:28%;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.72),rgba(255,255,255,0));}
+  .b1{background:radial-gradient(circle at 34% 28%,#8fb4f6,#3f6fd0 58%,#274a97);}
+  .b2{background:radial-gradient(circle at 34% 28%,#95e0ad,#3f9e5e 58%,#2a7444);}
+  .b3{background:radial-gradient(circle at 34% 28%,#d2c6f7,#8b76cc 58%,#6a56ad);}
+  .b4{background:radial-gradient(circle at 34% 28%,#ffe3a0,#d9a531 58%,#a97c1e);}
+  .slot{width:100%;aspect-ratio:1;border-radius:50%;border:1px dashed rgba(255,255,255,.12);flex:0 0 auto;}
+  .done-flag{position:absolute;right:-2px;top:-7px;font-size:.62rem;color:#1a1319;background:var(--gold);
+    border-radius:999px;padding:0 4px;line-height:1.3;}
+
+  .legend{display:flex;justify-content:center;gap:14px;margin:6px 0 2px;}
+  .lg{display:flex;align-items:center;gap:4px;font-size:.66rem;color:var(--muted);}
+  .lg i{width:9px;height:9px;border-radius:50%;display:block;}
+  .lg i.v1{background:var(--c1);} .lg i.v2{background:var(--c2);}
+  .lg i.v3{background:var(--c3);} .lg i.v4{background:var(--c4);}
+  .cnum{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:9px;}
+  .cnum span{text-align:center;font-size:.58rem;color:#6d5c58;}
+
+  .timer{display:flex;align-items:center;gap:7px;margin-bottom:10px;}
+  .tbar-bg{flex:1;height:5px;border-radius:3px;background:#1b1319;overflow:hidden;border:1px solid #3a2b33;}
+  .tbar{height:100%;width:100%;background:linear-gradient(90deg,#d8b071,#c6515a);transition:width .1s linear;}
+  .tleft{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:right;}
+
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .btn{border:1px solid var(--line);background:#241a21;color:var(--text);border-radius:10px;
+    padding:8px 12px;font-size:.74rem;letter-spacing:.04em;cursor:pointer;transition:.15s;}
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+  .btn.on{border-color:var(--gold);color:var(--gold);background:#312630;}
+  .palette{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px;}
+  .pal{height:34px;border-radius:9px;border:1px solid var(--line);background:#1b1319;color:var(--text);
+    font-size:.74rem;cursor:pointer;}
+  .pal.on{border-color:var(--gold);background:#33262f;color:var(--gold);}
+
+  .meta{font-size:.72rem;color:var(--muted);margin-bottom:8px;}
+  .meta b{color:var(--gold);}
+  .steps{display:flex;flex-direction:column;gap:6px;}
+  .step{display:flex;align-items:center;gap:8px;background:#1b1319;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;font-size:.76rem;}
+  .step.now{border-color:var(--gold);background:#291f26;}
+  .step .no{flex:0 0 19px;height:19px;border-radius:50%;background:#33262f;color:var(--gold);
+    font-size:.62rem;display:flex;align-items:center;justify-content:center;}
+  .step .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;}
+  .step .dot.v1{background:var(--c1);} .step .dot.v2{background:var(--c2);}
+  .step .dot.v3{background:var(--c3);} .step .dot.v4{background:var(--c4);}
+  .step .txt{color:#ded1c6;}
+  .step.win{border-color:var(--gold);background:#2a1f26;}
+  .step.win .txt{color:var(--gold);font-weight:600;}
+
+  /* 念影 */
+  .ny{display:flex;flex-direction:column;gap:7px;}
+  .nycard{border:1px solid var(--line);background:#1b1319;border-radius:12px;padding:9px 11px;cursor:pointer;transition:.15s;}
+  .nycard .hd{display:flex;align-items:center;gap:7px;}
+  .nycard .nm{font-size:.84rem;font-weight:600;color:var(--gold);}
+  .nycard .tag{margin-left:auto;font-size:.6rem;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:1px 8px;white-space:nowrap;}
+  .nycard .ds{font-size:.71rem;line-height:1.55;color:#cdbcb0;margin-top:5px;}
+  .nycard.used{opacity:.45;}
+  .nycard.used .tag{color:var(--red-soft);border-color:var(--red);}
+
+  .foot{font-size:.66rem;line-height:1.6;color:#7d6c66;text-align:center;padding:0 8px;}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:8px 15px;border-radius:10px;font-size:.74rem;opacity:0;pointer-events:none;
+    transition:.22s;z-index:50;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (max-width:360px){
+    .title{font-size:1.4rem;}
+    .board{gap:6px;} .cnum{gap:6px;}
+    .btn{padding:7px 10px;font-size:.7rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="title">念诸葛亮</div></header>
+
+  <section>
+    <div class="sec-title">定乱</div>
+    <div class="kin-row" id="kinRow"></div>
+    <div class="hp">体力上限 <b id="hpVal">3</b><span class="tail">每势力限一次 ｜ 场上无神可改选</span></div>
+  </section>
+
+  <section>
+    <div class="sec-title">小游戏</div>
+    <div class="maps" id="maps"></div>
+    <div class="board" id="board"></div>
+    <div class="cnum" id="cnum"></div>
+    <div class="legend">
+      <span class="lg"><i class="v1"></i>魏</span>
+      <span class="lg"><i class="v2"></i>吴</span>
+      <span class="lg"><i class="v3"></i>群</span>
+      <span class="lg"><i class="v4"></i>神</span>
+    </div>
+    <div class="timer"><div class="tbar-bg"><div class="tbar" id="tbar"></div></div><span class="tleft" id="tleft">30.0s</span></div>
+    <div class="tools">
+      <button class="btn gold" id="hintBtn">提示</button>
+      <button class="btn" id="undoBtn">撤销</button>
+      <button class="btn" id="reBtn">重来</button>
+      <button class="btn" id="editBtn">编辑</button>
+    </div>
+    <div class="palette" id="palette" style="display:none"></div>
+    <div class="meta" id="meta"></div>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">念影</div>
+    <div class="ny" id="nyList"></div>
+  </section>
+
+  <div class="foot">燎原：出牌阶段限一次，视为使用一张【火攻】，且【火攻】可指定任意名角色为目标。</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- 数据 ---------------- */
+var KN = {1:'魏', 2:'吴', 3:'群', 4:'神'};
+var MAXP = 4;
+/* 游戏内 5 套开局（自底向上，与 FreeKill maps 表一致） */
+var MAPS = [
+  [[1],[4,4,2],[3,3,1],[3,4,2],[3,2,4,1],[2,1]],
+  [[2,2,1],[3,3],[3,4,2,4],[3,2,4,4],[1,1,1],[]],
+  [[2,2,1],[3,3,3],[3,4,2],[2,4,4],[1,1],[1,4]],
+  [[2,4,4],[3,3,1],[3,4,2],[3,2,4,1],[2,1,1],[]],
+  [[2,4,1,1],[2,1,3,3],[3,4,2,4],[3,2,4,1],[],[]]
+];
+var NY = [
+  {n:'奖率三军', d:'令所有与你势力相同的其他角色各摸一张牌，然后交给你一张锦囊牌；若没有锦囊牌，则改为交给你因此获得的牌。', once:true},
+  {n:'斗破千军', d:'视为使用一张【决斗】，于此【决斗】结算完成前，你的手牌均视为【杀】。', once:true},
+  {n:'江东双壁', d:'令场上至多 2 名角色各获得 1 点护甲（至多为 5）。', once:true},
+  {n:'恣意而为', d:'选择一名其他角色，随机获得其一张指定花色的手牌。', once:true},
+  {n:'权御天下', d:'令当前回合角色重铸等同于当前体力值的牌，不足则全部重铸。', once:true},
+  {n:'反攻倒算', d:'令当前回合角色对你指定的其攻击范围内的一名角色使用一张无次数限制的【杀】，否则你视为对其使用一张【杀】。', once:false}
+];
+
+/* ---------------- 状态 ---------------- */
+var S = {
+  kin: [],
+  cols: [[],[],[],[],[],[]],
+  mapIdx: -1,
+  snap: null,
+  sel: -1,
+  hist: [],
+  edit: false,
+  tool: 1,
+  sol: null,
+  hint: null,
+  t0: 0,
+  tid: null,
+  over: false
+};
+
+/* ---------------- 求解（每次搬 1 颗，任何版本都合法） ---------------- */
+function keyOf(st){ return st.map(function(c){return c.join('');}).join('|'); }
+function goalOf(st){
+  for(var i=0;i<st.length;i++){
+    var c = st[i];
+    if(c.length === MAXP && c.every(function(x){return x===c[0];})) return c[0];
+  }
+  return 0;
+}
+function legalMoves(st){
+  var out = [];
+  for(var i=0;i<st.length;i++){
+    var s = st[i];
+    if(!s.length) continue;
+    var t = s[s.length-1];
+    for(var j=0;j<st.length;j++){
+      if(j===i) continue;
+      var d = st[j];
+      if(d.length >= MAXP) continue;
+      if(d.length && d[d.length-1] !== t) continue;
+      out.push([i,j,t]);
+    }
+  }
+  return out;
+}
+function solve(st, banned){
+  banned = banned || [];
+  var g0 = goalOf(st);
+  if(g0) return {color:g0, steps:[], done:true};
+  var start = st.map(function(c){return c.slice();});
+  var seen = {}; seen[keyOf(start)] = 1;
+  var layer = [{st:start, path:[]}];
+  var fallback = null;
+  for(var depth=0; depth<30 && layer.length; depth++){
+    var next = [];
+    for(var a=0;a<layer.length;a++){
+      var cur = layer[a];
+      var ms = legalMoves(cur.st);
+      for(var b=0;b<ms.length;b++){
+        var mv = ms[b];
+        var ns = cur.st.map(function(c){return c.slice();});
+        ns[mv[0]].pop(); ns[mv[1]].push(mv[2]);
+        var path = cur.path.concat([mv]);
+        var g = goalOf(ns);
+        if(g){
+          var ban = banned.indexOf(g) > -1;
+          if(!ban) return {color:g, steps:path, done:false};
+          if(!fallback) fallback = {color:g, steps:path, done:false, warn:true};
+        }
+        var k = keyOf(ns);
+        if(seen[k]) continue;
+        seen[k] = 1;
+        next.push({st:ns, path:path});
+      }
+    }
+    layer = next;
+  }
+  return fallback;
+}
+
+/* ---------------- 工具 ---------------- */
+var $ = function(id){ return document.getElementById(id); };
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1500);
+}
+function save(){
+  try{ localStorage.setItem('nzgl-tool-2', JSON.stringify({kin:S.kin, ny:S.nyUsed, mapIdx:S.mapIdx})); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem('nzgl-tool-2');
+    if(raw){
+      var d = JSON.parse(raw);
+      if(Array.isArray(d.kin)) S.kin = d.kin.filter(function(k){return k>=1&&k<=4;});
+      if(Array.isArray(d.ny)) S.nyUsed = d.ny.map(function(x){return !!x;});
+      if(typeof d.mapIdx === 'number') S.mapIdx = d.mapIdx;
+    }
+  }catch(e){}
+  S.nyUsed = NY.map(function(o,i){ return !!(S.nyUsed && S.nyUsed[i]); });
+}
+
+/* ---------------- 势力 ---------------- */
+function renderKin(){
+  var row = $('kinRow');
+  row.innerHTML = '';
+  for(var k=1;k<=4;k++){
+    (function(k){
+      var d = document.createElement('div');
+      d.className = 'kin' + (S.kin.indexOf(k) > -1 ? ' on' : '');
+      d.dataset.k = k;
+      d.innerHTML = '<div class="nm">' + KN[k] + '</div><div class="st">' +
+        (S.kin.indexOf(k) > -1 ? '已成功' : '未成功') + '</div>';
+      d.addEventListener('click', function(){
+        var i = S.kin.indexOf(k);
+        if(i > -1) S.kin.splice(i,1); else S.kin.push(k);
+        renderKin(); refresh(); save();
+        toast(i > -1 ? KN[k] + ' 取消成功' : KN[k] + ' 记成功，上限 +1');
+      });
+      row.appendChild(d);
+    })(k);
+  }
+  $('hpVal').textContent = 3 + S.kin.length;
+}
+
+/* ---------------- 开局缩略 ---------------- */
+function renderMaps(){
+  var box = $('maps');
+  box.innerHTML = '';
+  MAPS.forEach(function(m, i){
+    var b = document.createElement('div');
+    b.className = 'mapbtn' + (S.mapIdx === i ? ' on' : '');
+    var prev = '<div class="prev">';
+    m.forEach(function(col){
+      prev += '<div class="pp">';
+      for(var r=0;r<4;r++) prev += col[r] ? '<div class="pd v' + col[r] + '"></div>' : '<div class="pd"></div>';
+      prev += '</div>';
+    });
+    prev += '</div>';
+    b.innerHTML = prev + '<div class="lb">' + (i+1) + '</div>';
+    b.addEventListener('click', function(){ loadMap(i, true); });
+    box.appendChild(b);
+  });
+  var rb = document.createElement('div');
+  rb.className = 'mapbtn rand';
+  rb.innerHTML = '<div class="rp">?</div><div class="lb">随机</div>';
+  rb.addEventListener('click', randMap);
+  box.appendChild(rb);
+}
+
+/* 随机：从 5 套开局里抽一套（尽量不重复上一次） */
+function randMap(){
+  var i = Math.floor(Math.random() * MAPS.length);
+  if(MAPS.length > 1 && i === S.mapIdx){
+    i = (i + 1 + Math.floor(Math.random() * (MAPS.length - 1))) % MAPS.length;
+  }
+  loadMap(i, true);
+  toast('随机开局 ' + (i + 1));
+}
+
+/* ---------------- 棋盘 ---------------- */
+function renderBoard(){
+  var b = $('board');
+  b.innerHTML = '';
+  S.cols.forEach(function(col, ci){
+    var t = document.createElement('div');
+    t.className = 'tube';
+    var isDone = col.length === MAXP && col.every(function(x){return x===col[0];});
+    if(S.sel === ci) t.classList.add('sel');
+    if(isDone) t.classList.add('done');
+    if(S.hint && S.hint[0] === ci) t.classList.add('hintfrom');
+    if(S.hint && S.hint[1] === ci) t.classList.add('hintto');
+    for(var r=0;r<MAXP;r++){
+      var c = document.createElement('div');
+      if(col[r]) c.className = 'ball b' + col[r];
+      else c.className = 'slot';
+      t.appendChild(c);
+    }
+    if(isDone){
+      var f = document.createElement('div'); f.className = 'done-flag'; f.textContent = '成';
+      t.appendChild(f);
+    }
+    t.addEventListener('click', function(){ tapTube(ci); });
+    b.appendChild(t);
+  });
+  var cn = $('cnum');
+  cn.innerHTML = '';
+  for(var i=0;i<6;i++){
+    var s = document.createElement('span'); s.textContent = (i+1); cn.appendChild(s);
+  }
+}
+
+function tapTube(i){
+  if(S.edit){
+    var col = S.cols[i];
+    if(S.tool === 0){
+      if(!col.length){ toast('这个礼器是空的'); return; }
+      col.pop();
+    }else{
+      if(col.length >= MAXP){ toast('一个礼器最多 4 颗'); return; }
+      col.push(S.tool);
+    }
+    S.mapIdx = -1; S.hist = []; S.sel = -1; S.hint = null; resolve(); renderAll(); return;
+  }
+  var c = S.cols[i];
+  if(c.length === MAXP && c.every(function(x){return x===c[0];})){ toast('这个礼器已完成'); return; }
+  if(S.sel === -1){
+    if(!c.length){ toast('空礼器不能选，先点有球的'); return; }
+    S.sel = i; S.hint = null; renderBoard();
+    return;
+  }
+  if(S.sel === i){ S.sel = -1; renderBoard(); return; }
+  tryMove(S.sel, i);
+}
+
+function tryMove(a, b){
+  var src = S.cols[a], dst = S.cols[b];
+  var t = src[src.length-1];
+  if(dst.length >= MAXP){ shake(b); toast('礼器满了'); S.sel = -1; renderBoard(); return; }
+  if(dst.length && dst[dst.length-1] !== t){ shake(b); toast('只能放到同色种子或空礼器上'); S.sel = -1; renderBoard(); return; }
+  S.hist.push(S.cols.map(function(c){return c.slice();}));
+  src.pop(); dst.push(t);
+  S.sel = -1; S.hint = null;
+  resolve();
+  renderAll();
+  var g = goalOf(S.cols);
+  if(g){
+    stopTimer();
+    toast(KN[g] + ' 集齐 4 颗，定乱成功');
+  }
+}
+function shake(i){
+  var tubes = $('board').children;
+  if(tubes[i]){ var t = tubes[i]; t.classList.add('shake'); setTimeout(function(){ t.classList.remove('shake'); }, 320); }
+}
+
+/* ---------------- 计算与渲染 ---------------- */
+function resolve(){
+  S.sol = solve(S.cols, S.kin);
+}
+function renderMeta(){
+  var m = $('meta');
+  var total = S.cols.reduce(function(s,c){return s+c.length;},0);
+  if(!total){ m.innerHTML = '点上面 5 个开局载入，或点「编辑」自己摆'; return; }
+  if(!S.sol){ m.innerHTML = '这个局面<b>无解</b>'; return; }
+  if(S.sol.done){
+    m.innerHTML = '<b>' + KN[S.sol.color] + '</b> 已集齐 4 颗，定乱成功';
+    return;
+  }
+  var extra = S.sol.warn ? '（该色已成功过，仅供参考）' : '';
+  m.innerHTML = '还需 <b>' + S.sol.steps.length + '</b> 步 → ' + KN[S.sol.color] + extra;
+}
+function renderSteps(){
+  var box = $('steps');
+  box.innerHTML = '';
+  if(!S.sol) return;
+  if(S.sol.done){
+    var row = document.createElement('div');
+    row.className = 'step win';
+    row.innerHTML = '<span class="dot v' + S.sol.color + '"></span><span class="txt">' +
+      KN[S.sol.color] + ' 集齐 · 记为该势力已成功（上限 +1）</span>';
+    row.addEventListener('click', function(){
+      if(S.kin.indexOf(S.sol.color) > -1){ toast(KN[S.sol.color] + ' 已记成功'); return; }
+      S.kin.push(S.sol.color); renderKin(); refresh(); save();
+      toast('已记 ' + KN[S.sol.color] + ' 成功，体力上限 +1');
+    });
+    box.appendChild(row);
+    return;
+  }
+  S.sol.steps.forEach(function(s, i){
+    var d = document.createElement('div');
+    d.className = 'step' + (i === 0 ? ' now' : '');
+    d.innerHTML = '<span class="no">' + (i+1) + '</span><span class="dot v' + s[2] + '"></span>' +
+      '<span class="txt">' + KN[s[2]] + '：礼器 ' + (s[0]+1) + ' → 礼器 ' + (s[1]+1) + '</span>';
+    d.addEventListener('click', function(){ S.hint = s; renderBoard(); });
+    box.appendChild(d);
+  });
+}
+function renderAll(){
+  renderMaps(); renderBoard(); renderMeta(); renderSteps();
+}
+function refresh(){ resolve(); renderAll(); }
+
+/* ---------------- 计时 ---------------- */
+function startTimer(){
+  stopTimer();
+  S.t0 = Date.now(); S.over = false;
+  tickTimer();
+  S.tid = setInterval(tickTimer, 100);
+}
+function stopTimer(){
+  if(S.tid){ clearInterval(S.tid); S.tid = null; }
+}
+function tickTimer(){
+  var left = Math.max(0, 30000 - (Date.now() - S.t0));
+  $('tbar').style.width = (left / 300) + '%';
+  $('tleft').textContent = (left/1000).toFixed(1) + 's';
+  if(left === 0 && !S.over){
+    S.over = true; stopTimer();
+    $('tbar').style.width = '0%';
+  }
+}
+
+/* ---------------- 载入 ---------------- */
+function loadMap(i, reset){
+  S.mapIdx = i;
+  S.cols = MAPS[i].map(function(c){ return c.slice(); });
+  S.snap = S.cols.map(function(c){ return c.slice(); });
+  S.sel = -1; S.hist = []; S.hint = null; S.edit = false;
+  $('editBtn').classList.remove('on');
+  $('palette').style.display = 'none';
+  refresh();
+  if(reset) startTimer();
+  save();
+}
+
+/* ---------------- 念影 ---------------- */
+function renderNy(){
+  var box = $('nyList');
+  box.innerHTML = '';
+  NY.forEach(function(o, i){
+    var d = document.createElement('div');
+    d.className = 'nycard' + (o.once && S.nyUsed[i] ? ' used' : '');
+    d.innerHTML = '<div class="hd"><span class="nm">' + o.n + '</span><span class="tag">' +
+      (o.once ? (S.nyUsed[i] ? '已用' : '限一次') : '可重复') + '</span></div>' +
+      '<div class="ds">' + o.d + '</div>';
+    if(o.once){
+      d.addEventListener('click', function(){
+        S.nyUsed[i] = !S.nyUsed[i]; renderNy(); save();
+      });
+    }
+    box.appendChild(d);
+  });
+}
+
+/* ---------------- 事件 ---------------- */
+$('hintBtn').addEventListener('click', function(){
+  if(!S.sol){ toast('先载入局面'); return; }
+  if(S.sol.done){ toast('已经成功了'); return; }
+  if(!S.sol.steps.length){ toast('无解'); return; }
+  S.hint = S.sol.steps[0];
+  renderBoard();
+  var s = S.hint;
+  toast('点礼器 ' + (s[0]+1) + ' 再点礼器 ' + (s[1]+1));
+});
+$('undoBtn').addEventListener('click', function(){
+  if(!S.hist.length){ toast('没有可撤销的步骤'); return; }
+  S.cols = S.hist.pop();
+  S.sel = -1; S.hint = null;
+  refresh();
+});
+$('reBtn').addEventListener('click', function(){
+  if(S.snap){
+    S.cols = S.snap.map(function(c){ return c.slice(); });
+  }else{
+    S.cols = [[],[],[],[],[],[]];
+  }
+  S.sel = -1; S.hist = []; S.hint = null; S.mapIdx = S.snap ? S.mapIdx : -1;
+  refresh(); startTimer();
+});
+$('editBtn').addEventListener('click', function(){
+  S.edit = !S.edit;
+  $('editBtn').classList.toggle('on', S.edit);
+  $('palette').style.display = S.edit ? 'grid' : 'none';
+  S.sel = -1;
+  if(S.edit){
+    stopTimer();
+    $('tbar').style.width = '100%'; $('tleft').textContent = '编辑';
+    toast('选颜色，点礼器放种子');
+  }
+  renderBoard();
+});
+
+function renderPalette(){
+  var p = $('palette');
+  p.innerHTML = '';
+  [[1,'魏'],[2,'吴'],[3,'群'],[4,'神'],[0,'退格']].forEach(function(item){
+    var b = document.createElement('button');
+    b.className = 'pal' + (S.tool === item[0] ? ' on' : '');
+    b.textContent = item[1];
+    b.addEventListener('click', function(){ S.tool = item[0]; renderPalette(); });
+    p.appendChild(b);
+  });
+}
+
+/* ---------------- 启动 ---------------- */
+load();
+renderKin(); renderPalette(); renderNy();
+if(S.mapIdx >= 0 && S.mapIdx < MAPS.length){ loadMap(S.mapIdx, false); startTimer(); }
+else { refresh(); }
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

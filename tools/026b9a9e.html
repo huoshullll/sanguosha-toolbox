@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>念董卓 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014; --panel:#231a20; --panel-2:#2d2229; --line:#4a3540;
+    --gold:#d8b071; --gold-dim:#9c7c4d; --red:#9e2f38; --red-soft:#c6515a;
+    --text:#efe4d8; --muted:#a2938a;
+    --c1:#4f7fe0; --c2:#8b76cc; --c3:#e06fb0; --c4:#4fae6a; --c5:#e6b23f; --c6:#c64545;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:radial-gradient(900px 480px at 50% -8%, #2a1c24 0%, transparent 62%), var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 11px 34px;
+  }
+  .wrap{max-width:430px;margin:0 auto;}
+  header{text-align:center;margin-bottom:14px;}
+  .title{font-size:1.65rem;letter-spacing:.3em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.28);text-indent:.3em;}
+  section{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:12px 12px 14px;margin-bottom:12px;
+    box-shadow:0 10px 24px rgba(0,0,0,.34);}
+  .sec-title{font-size:.9rem;letter-spacing:.12em;color:var(--gold);font-weight:600;margin-bottom:10px;}
+
+  /* 开局选择 */
+  .maps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:11px;}
+  .mapbtn{border:1px solid var(--line);background:#1b1319;border-radius:10px;padding:5px 2px 4px;cursor:pointer;transition:.15s;}
+  .mapbtn.on{border-color:var(--gold);background:#2a2027;}
+  .mapbtn .prev{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;height:30px;align-items:end;padding:0 2px;}
+  .mapbtn .pd{height:6px;border-radius:2px;background:rgba(255,255,255,.06);}
+  .mapbtn .pd.v1{background:var(--c1);} .mapbtn .pd.v2{background:var(--c2);}
+  .mapbtn .pd.v3{background:var(--c3);} .mapbtn .pd.v4{background:var(--c4);}
+  .mapbtn .pd.v5{background:var(--c5);} .mapbtn .pd.v6{background:var(--c6);}
+  .mapbtn .lb{font-size:.6rem;color:var(--muted);text-align:center;margin-top:3px;letter-spacing:.05em;}
+  .mapbtn.on .lb{color:var(--gold);}
+  .mapbtn.rand .rp{height:30px;display:flex;align-items:center;justify-content:center;
+    font-size:1.05rem;font-weight:600;color:var(--gold);}
+
+  /* 绳子棋盘 */
+  .rope-wrap{position:relative;margin:2px 0 6px;}
+  svg{width:100%;display:block;}
+  .peg,.slot{cursor:pointer;}
+  .peg circle,.slot circle{transition:stroke .15s;}
+  .slot.sel circle{stroke:var(--gold);stroke-width:2.5;}
+  .slot.hintfrom circle{stroke:#ffd98a;stroke-width:3;}
+  .slot.hintto circle{stroke:#ffd98a;stroke-width:3;animation:pulsec 1.05s infinite;}
+  @keyframes pulsec{0%,100%{stroke-opacity:.6}50%{stroke-opacity:1}}
+  .slotnum{font-size:.56rem;fill:#6d5c58;text-anchor:middle;}
+
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+  .btn{border:1px solid var(--line);background:#241a21;color:var(--text);border-radius:10px;
+    padding:8px 12px;font-size:.74rem;letter-spacing:.04em;cursor:pointer;transition:.15s;}
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+
+  .meta{font-size:.72rem;color:var(--muted);margin-bottom:8px;}
+  .meta b{color:var(--gold);}
+  .steps{display:flex;flex-direction:column;gap:6px;}
+  .step{display:flex;align-items:center;gap:8px;background:#1b1319;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;font-size:.76rem;}
+  .step.now{border-color:var(--gold);background:#291f26;}
+  .step .no{flex:0 0 19px;height:19px;border-radius:50%;background:#33262f;color:var(--gold);
+    font-size:.62rem;display:flex;align-items:center;justify-content:center;}
+  .step .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;}
+  .step .dot.v1{background:var(--c1);} .step .dot.v2{background:var(--c2);}
+  .step .dot.v3{background:var(--c3);} .step .dot.v4{background:var(--c4);}
+  .step .dot.v5{background:var(--c5);} .step .dot.v6{background:var(--c6);}
+  .step .txt{color:#ded1c6;}
+  .step.win{border-color:var(--gold);background:#2a1f26;}
+  .step.win .txt{color:var(--gold);font-weight:600;}
+
+  /* 六烦 */
+  .fan{display:flex;flex-direction:column;gap:7px;}
+  .fancard{border:1px solid var(--line);background:#1b1319;border-radius:12px;padding:9px 11px;cursor:pointer;transition:.15s;}
+  .fancard .hd{display:flex;align-items:center;gap:8px;}
+  .fancard .dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px;}
+  .fancard .nm{font-size:.84rem;font-weight:600;letter-spacing:.05em;}
+  .fancard .tag{margin-left:auto;font-size:.6rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;}
+  .fancard .ds{font-size:.71rem;line-height:1.55;color:#cdbcb0;margin-top:5px;}
+  .fancard.on{background:#2a2027;border-color:var(--gold);}
+  .fancard.on .tag{color:var(--gold);border-color:var(--gold);}
+
+  /* 念影 */
+  .ny{display:flex;flex-direction:column;gap:7px;}
+  .nycard{border:1px solid var(--line);background:#1b1319;border-radius:12px;padding:9px 11px;cursor:pointer;transition:.15s;}
+  .nycard .hd{display:flex;align-items:center;gap:7px;}
+  .nycard .nm{font-size:.84rem;font-weight:600;color:var(--gold);}
+  .nycard .tag{margin-left:auto;font-size:.6rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;}
+  .nycard .ds{font-size:.71rem;line-height:1.55;color:#cdbcb0;margin-top:5px;}
+  .nycard.used{opacity:.45;}
+  .nycard.used .tag{color:var(--red-soft);border-color:var(--red);}
+
+  .foot{font-size:.66rem;line-height:1.6;color:#7d6c66;text-align:center;padding:0 8px;}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:8px 15px;border-radius:10px;font-size:.74rem;opacity:0;pointer-events:none;
+    transition:.22s;z-index:50;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* 号位选择弹窗 */
+  .mask{position:fixed;inset:0;background:rgba(10,7,10,.62);display:flex;align-items:center;justify-content:center;z-index:60;padding:0 16px;}
+  .mask.hide{display:none;}
+  .sheet{width:min(340px,88vw);background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 18px 40px rgba(0,0,0,.5);}
+  .sheet-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:600;color:var(--gold);letter-spacing:.06em;}
+  .sheet-x{background:none;border:none;color:var(--muted);font-size:1.15rem;cursor:pointer;line-height:1;padding:2px 4px;}
+  .seat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;}
+  .seat-grid button{aspect-ratio:1;border:1px solid var(--line);background:#1b1319;color:var(--text);border-radius:10px;font-size:.88rem;cursor:pointer;}
+  .seat-grid button.on{background:#2a2027;border-color:var(--gold);color:var(--gold);}
+  .seat-ok{width:100%;}
+  .fancard .seats{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;}
+  .fancard .seat{font-size:.62rem;border:1px solid var(--gold-dim);color:var(--gold);border-radius:999px;padding:1px 8px;letter-spacing:.05em;}
+  @media (max-width:360px){
+    .title{font-size:1.4rem;}
+    .btn{padding:7px 10px;font-size:.7rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="title">念董卓</div></header>
+
+  <section>
+    <div class="sec-title">理烦 · 解绳</div>
+    <div class="maps" id="maps"></div>
+    <div class="rope-wrap" id="ropeWrap"></div>
+    <div class="tools">
+      <button class="btn gold" id="hintBtn">提示</button>
+      <button class="btn" id="undoBtn">撤销</button>
+      <button class="btn" id="reBtn">重来</button>
+    </div>
+    <div class="meta" id="meta"></div>
+    <div class="steps" id="steps"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">六烦</div>
+    <div class="fan" id="fanList"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">疏财</div>
+    <div class="ny" id="scBox"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">念影</div>
+    <div class="ny" id="nyList"></div>
+  </section>
+
+  <div class="foot">念影：每回合限一次，当你获得其他角色的牌后，可选择一项“念影”效果执行。</div>
+</div>
+<div class="mask hide" id="seatMask">
+  <div class="sheet">
+    <div class="sheet-hd"><span id="seatTitle"></span><button class="sheet-x" id="seatClose">×</button></div>
+    <div class="seat-grid" id="seatGrid"></div>
+    <button class="btn gold seat-ok" id="seatOk">确定</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- 数据 ---------------- */
+var FRU = [
+  {id:1, n:'贪', d:'其每次摸牌后，你摸一张牌；'},
+  {id:2, n:'嗔', d:'其每回合首次使用【杀】结算后，你可立即使用一张【杀】；'},
+  {id:3, n:'痴', d:'每回合限一次，当你成为单体锦囊或【杀】的目标时，可将目标更改为其；'},
+  {id:4, n:'慢', d:'其每回合首次回复体力后，你回复 1 点体力；'},
+  {id:5, n:'疑', d:'你每次弃牌后，其随机弃一张牌；'},
+  {id:6, n:'恶', d:'你每回合首次受到伤害后，其失去 1 点体力。'}
+];
+var COLORS = {1:'var(--c1)',2:'var(--c2)',3:'var(--c3)',4:'var(--c4)',5:'var(--c5)',6:'var(--c6)'};
+var COLOR_HEX = {1:'#4f7fe0',2:'#8b76cc',3:'#e06fb0',4:'#4fae6a',5:'#e6b23f',6:'#c64545'};
+function shade(hex, f){
+  var n = parseInt(hex.slice(1), 16);
+  var r = Math.round(((n>>16)&255)*f), g = Math.round(((n>>8)&255)*f), b = Math.round((n&255)*f);
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+/* 三套绳子排列（8 槽位，0=空位；自左向右） */
+var MAPS = [
+  [1,2,4,5,3,6,0,0],
+  [1,4,2,3,6,5,0,0],
+  [3,2,1,4,6,5,0,0]
+];
+var GOAL = [1,2,3,4,5,6,0,0];
+var NY = [
+  {n:'反攻倒算', d:'令当前回合角色对你指定的其攻击范围内的一名角色使用一张无次数限制的【杀】，否则你视为对其使用一张【杀】。', once:false},
+  {n:'奖率三军', d:'令所有与你势力相同的其他角色各摸一张牌，然后交给你一张锦囊牌；若没有锦囊牌，则改为交给你因此获得的牌。', once:true},
+  {n:'斗破千军', d:'视为使用一张【决斗】，于此【决斗】结算完成前，你的手牌均视为【杀】。', once:true},
+  {n:'江东双壁', d:'令场上至多 2 名角色各获得 1 点护甲（至多为 5）。', once:true},
+  {n:'恣意而为', d:'选择一名其他角色，随机获得其一张指定花色的手牌。', once:true},
+  {n:'权御天下', d:'令当前回合角色重铸等同于当前体力值的牌，不足则全部重铸。', once:true}
+];
+var SC_TEXT = '出牌阶段限一次，你可以令至多 3 名其他角色各摸一张牌；然后当其下次使用牌后，你随机获得其 1 张牌且可选择任意项：1. 你随机弃置 1 张手牌；2. 令其摸一张牌；3. 你受到 1 点伤害；4. 令其回复 1 点体力。';
+
+/* ---------------- 状态 ---------------- */
+var S = {
+  slots: GOAL.slice(),
+  mapIdx: -1,
+  snap: null,
+  sel: -1,
+  hist: [],
+  sol: null,
+  hint: null,
+  bound: [],
+  seats: {},
+  scUsed: false,
+  nyUsed: {}
+};
+
+/* ---------------- 求解（绳头只能拖到空位） ---------------- */
+function keyOf(st){ return st.join(''); }
+function solve(start){
+  if(keyOf(start) === keyOf(GOAL)) return {steps:[]};
+  var seen = {}; seen[keyOf(start)] = 1;
+  var layer = [{st:start.slice(), path:[]}];
+  while(layer.length){
+    var next = [];
+    for(var a=0;a<layer.length;a++){
+      var cur = layer[a];
+      var empties = [];
+      for(var i=0;i<8;i++) if(cur.st[i]===0) empties.push(i);
+      for(var e=0;e<empties.length;e++){
+        var j = empties[e];
+        for(var i=0;i<8;i++){
+          if(i===j || cur.st[i]===0) continue;
+          var ns = cur.st.slice();
+          ns[j] = ns[i]; ns[i] = 0;
+          var k = keyOf(ns);
+          if(seen[k]) continue;
+          var path = cur.path.concat([{from:i, to:j, token:cur.st[i]}]);
+          if(keyOf(ns) === keyOf(GOAL)) return {steps:path};
+          seen[k] = 1;
+          next.push({st:ns, path:path});
+        }
+      }
+    }
+    layer = next;
+  }
+  return null;
+}
+
+/* ---------------- 工具 ---------------- */
+var $ = function(id){ return document.getElementById(id); };
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1500);
+}
+function save(){
+  try{ localStorage.setItem('nzgl-tool-1', JSON.stringify({bound:S.bound, seats:S.seats, scUsed:S.scUsed, nyUsed:S.nyUsed, mapIdx:S.mapIdx})); }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem('nzgl-tool-1');
+    if(raw){
+      var d = JSON.parse(raw);
+      if(Array.isArray(d.bound)) S.bound = d.bound.filter(function(x){return x>=1&&x<=6;});
+      if(d.seats && typeof d.seats === 'object'){
+        var seatMap = {};
+        Object.keys(d.seats).forEach(function(k){
+          var id = parseInt(k, 10);
+          if(id>=1 && id<=6 && Array.isArray(d.seats[k])){
+            var ns = d.seats[k].filter(function(x){return x>=1 && x<=10;});
+            if(ns.length) seatMap[id] = ns.sort(function(a,b){return a-b;});
+          }
+        });
+        S.seats = seatMap;
+        S.bound = Object.keys(seatMap).map(Number).filter(function(id){return seatMap[id].length;});
+      }
+      if(typeof d.scUsed === 'boolean') S.scUsed = d.scUsed;
+      if(typeof d.mapIdx === 'number') S.mapIdx = d.mapIdx;
+      var used = {};
+      if(Array.isArray(d.nyUsed)){
+        // 旧版按顺序存储，按当时顺序迁移到名称
+        var OLD = ['奖率三军','斗破千军','江东双壁','恣意而为','权御天下','反攻倒算'];
+        d.nyUsed.forEach(function(v,i){ if(OLD[i]) used[OLD[i]] = !!v; });
+      }else if(d.nyUsed && typeof d.nyUsed === 'object'){
+        Object.keys(d.nyUsed).forEach(function(k){ used[k] = !!d.nyUsed[k]; });
+      }
+      S.nyUsed = used;
+    }
+  }catch(e){}
+}
+
+/* ---------------- 开局缩略 ---------------- */
+function renderMaps(){
+  var box = $('maps');
+  box.innerHTML = '';
+  MAPS.forEach(function(m, i){
+    var b = document.createElement('div');
+    b.className = 'mapbtn' + (S.mapIdx === i ? ' on' : '');
+    var prev = '<div class="prev">';
+    m.forEach(function(v){ prev += '<div class="pd' + (v ? ' v'+v : '') + '"></div>'; });
+    prev += '</div>';
+    b.innerHTML = prev + '<div class="lb">图' + (i+1) + '</div>';
+    b.addEventListener('click', function(){ loadMap(i, true); });
+    box.appendChild(b);
+  });
+  var rb = document.createElement('div');
+  rb.className = 'mapbtn rand';
+  rb.innerHTML = '<div class="rp">?</div><div class="lb">随机</div>';
+  rb.addEventListener('click', randMap);
+  box.appendChild(rb);
+}
+function randMap(){
+  var i = Math.floor(Math.random() * MAPS.length);
+  if(MAPS.length > 1 && i === S.mapIdx) i = (i + 1 + Math.floor(Math.random() * (MAPS.length - 1))) % MAPS.length;
+  loadMap(i, true);
+  toast('随机开局 图' + (i+1));
+}
+
+/* ---------------- 绳子棋盘 ---------------- */
+var NS = 'http://www.w3.org/2000/svg';
+function slotX(i){ return 22 + i * (316 / 7); }
+function pegX(j){ return 22 + j * (316 / 5); }
+function renderBoard(){
+  var wrap = $('ropeWrap');
+  wrap.innerHTML = '';
+  var svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 360 300');
+  svg.setAttribute('role', 'img');
+
+  // 顶柱轨道横杆
+  var rail = document.createElementNS(NS, 'line');
+  rail.setAttribute('x1', 22); rail.setAttribute('x2', 338);
+  rail.setAttribute('y1', 36); rail.setAttribute('y2', 36);
+  rail.setAttribute('stroke', 'rgba(255,255,255,.08)'); rail.setAttribute('stroke-width', '4');
+  svg.appendChild(rail);
+
+  // 绳轨：连续贝塞尔曲线 + 描边 + 编织人字纹
+  var ropes = [];
+  var SEG_N = 40;
+  S.slots.forEach(function(token, i){
+    if(!token) return;
+    var x0 = pegX(token - 1), y0 = 36 + 15;
+    var x3 = slotX(i), y3 = 252 - 15;
+    var dx = x3 - x0;
+    var h = (token * 7 + i * 13) % 10;
+    var sa = ((h % 5) - 2) * 10;
+    var sb = (((h >> 1) % 5) - 2) * 10;
+    var x1 = x0 + dx * 0.25 + sa, y1 = 36 + 82;
+    var x2 = x0 + dx * 0.75 + sb, y2 = 252 - 82;
+    var pts = [];
+    for(var k = 0; k <= SEG_N; k++){
+      var t = k / SEG_N, mt = 1 - t;
+      var bx = mt*mt*mt*x0 + 3*mt*mt*t*x1 + 3*mt*t*t*x2 + t*t*t*x3;
+      var by = mt*mt*mt*y0 + 3*mt*mt*t*y1 + 3*mt*t*t*y2 + t*t*t*y3;
+      pts.push({x:bx, y:by});
+    }
+    ropes.push({token:token, pts:pts});
+  });
+
+  function pathD(pts){
+    var d = 'M ' + pts[0].x.toFixed(2) + ' ' + pts[0].y.toFixed(2);
+    for(var i = 1; i < pts.length; i++) d += ' L ' + pts[i].x.toFixed(2) + ' ' + pts[i].y.toFixed(2);
+    return d;
+  }
+
+  ropes.forEach(function(r){
+    var hex = COLOR_HEX[r.token];
+    var pts = r.pts;
+    var d = pathD(pts);
+    var out = document.createElementNS(NS, 'path');
+    out.setAttribute('d', d); out.setAttribute('fill', 'none');
+    out.setAttribute('stroke', shade(hex, .7));
+    out.setAttribute('stroke-width', '11.5');
+    out.setAttribute('stroke-linecap', 'round'); out.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(out);
+
+    var body = document.createElementNS(NS, 'path');
+    body.setAttribute('d', d); body.setAttribute('fill', 'none');
+    body.setAttribute('stroke', hex);
+    body.setAttribute('stroke-width', '9');
+    body.setAttribute('stroke-linecap', 'round'); body.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(body);
+
+    var braid = document.createElementNS(NS, 'g');
+    braid.setAttribute('stroke', 'rgba(255,255,255,.38)');
+    braid.setAttribute('stroke-width', '1.7');
+    braid.setAttribute('stroke-linecap', 'round'); braid.setAttribute('fill', 'none');
+    for(var i = 2; i < pts.length - 2; i += 2){
+      var p = pts[i], pa = pts[i-1], pb = pts[i+1];
+      var tx = pb.x - pa.x, ty = pb.y - pa.y;
+      var tm = Math.hypot(tx, ty) || 1; tx /= tm; ty /= tm;
+      var nx = -ty, ny = tx;
+      var ax = p.x - tx*2.5, ay = p.y - ty*2.5;
+      var a1x = ax + nx*4.4, a1y = ay + ny*4.4;
+      var a2x = ax - nx*4.4, a2y = ay - ny*4.4;
+      var apexx = p.x + tx*2.5, apexy = p.y + ty*2.5;
+      var pl = document.createElementNS(NS, 'path');
+      pl.setAttribute('d', 'M ' + a1x.toFixed(2) + ' ' + a1y.toFixed(2) + ' L ' + apexx.toFixed(2) + ' ' + apexy.toFixed(2) + ' L ' + a2x.toFixed(2) + ' ' + a2y.toFixed(2));
+      braid.appendChild(pl);
+    }
+    svg.appendChild(braid);
+  });
+
+  // 顶柱（固定）
+  FRU.forEach(function(f, j){
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'peg');
+    var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', pegX(j)); c.setAttribute('cy', 36); c.setAttribute('r', 15);
+    c.setAttribute('fill', COLOR_HEX[f.id]);
+    var t = document.createElementNS(NS, 'text');
+    t.setAttribute('x', pegX(j)); t.setAttribute('y', 41); t.setAttribute('text-anchor', 'middle');
+    t.setAttribute('font-size', '12'); t.setAttribute('fill', '#fff'); t.textContent = f.n;
+    g.appendChild(c); g.appendChild(t);
+    svg.appendChild(g);
+  });
+
+  // 底槽
+  S.slots.forEach(function(token, i){
+    var g = document.createElementNS(NS, 'g');
+    var cls = 'slot';
+    if(S.sel === i) cls += ' sel';
+    if(S.hint && S.hint.from === i) cls += ' hintfrom';
+    if(S.hint && S.hint.to === i) cls += ' hintto';
+    g.setAttribute('class', cls);
+    var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', slotX(i)); c.setAttribute('cy', 252); c.setAttribute('r', 15);
+    if(token){
+      c.setAttribute('fill', COLOR_HEX[token]);
+      var t = document.createElementNS(NS, 'text');
+      t.setAttribute('x', slotX(i)); t.setAttribute('y', 257); t.setAttribute('text-anchor', 'middle');
+      t.setAttribute('font-size', '12'); t.setAttribute('fill', '#fff'); t.textContent = FRU[token-1].n;
+      g.appendChild(t);
+    }else{
+      c.setAttribute('fill', '#1b1319');
+      c.setAttribute('stroke', 'rgba(255,255,255,.14)'); c.setAttribute('stroke-dasharray', '4 3');
+    }
+    g.insertBefore(c, g.firstChild);
+    var num = document.createElementNS(NS, 'text');
+    num.setAttribute('x', slotX(i)); num.setAttribute('y', 282); num.setAttribute('class', 'slotnum');
+    num.textContent = (i+1);
+    g.appendChild(num);
+    g.addEventListener('click', function(){ tapSlot(i); });
+    svg.appendChild(g);
+  });
+
+  wrap.appendChild(svg);
+}
+
+function tapSlot(i){
+  var token = S.slots[i];
+  if(!token){
+    if(S.sel === -1){ toast('先点一根绳头'); return; }
+    moveHead(S.sel, i);
+    return;
+  }
+  if(S.sel === -1){ S.sel = i; S.hint = null; renderBoard(); return; }
+  if(S.sel === i){ S.sel = -1; renderBoard(); return; }
+  // 选中另一根绳头：直接切换选择
+  S.sel = i; S.hint = null; renderBoard();
+}
+function moveHead(a, b){
+  var token = S.slots[a];
+  S.hist.push(S.slots.slice());
+  S.slots[b] = token; S.slots[a] = 0;
+  S.sel = -1; S.hint = null;
+  resolve(); renderAll();
+  if(keyOf(S.slots) === keyOf(GOAL)) toast('理烦完成');
+}
+
+/* ---------------- 计算与渲染 ---------------- */
+function resolve(){ S.sol = solve(S.slots); }
+function renderMeta(){
+  var m = $('meta');
+  if(S.slots.every(function(v,i){ return v === GOAL[i]; })){
+    m.innerHTML = '<b>绳子已解开</b>，可以绑定本次梳理出的“烦”';
+    return;
+  }
+  if(!S.sol){ m.innerHTML = '这个局面<b>解不开</b>'; return; }
+  m.innerHTML = '还需 <b>' + S.sol.steps.length + '</b> 步';
+}
+function renderSteps(){
+  var box = $('steps');
+  box.innerHTML = '';
+  if(!S.sol) return;
+  if(S.sol.steps.length === 0){
+    var win = document.createElement('div');
+    win.className = 'step win';
+    win.innerHTML = '<span class="no">✓</span><span class="txt">理烦完成</span>';
+    box.appendChild(win);
+    return;
+  }
+  S.sol.steps.forEach(function(s, i){
+    var d = document.createElement('div');
+    d.className = 'step' + (i === 0 ? ' now' : '');
+    var f = FRU[s.token - 1];
+    d.innerHTML = '<span class="no">' + (i+1) + '</span>' +
+      '<span class="dot v' + s.token + '"></span>' +
+      '<span class="txt">' + f.n + '：槽位 ' + (s.from+1) + ' → 槽位 ' + (s.to+1) + '</span>';
+    d.addEventListener('click', function(){ S.hint = s; renderBoard(); });
+    box.appendChild(d);
+  });
+}
+function renderAll(){ renderMaps(); renderBoard(); renderMeta(); renderSteps(); }
+
+/* ---------------- 六烦 ---------------- */
+var seatEdit = {id:0, picks:[]};
+function renderFan(){
+  var box = $('fanList');
+  box.innerHTML = '';
+  FRU.forEach(function(f){
+    var seats = S.seats[f.id] || [];
+    var on = S.bound.indexOf(f.id) > -1;
+    var d = document.createElement('div');
+    d.className = 'fancard' + (on ? ' on' : '');
+    var seatTags = seats.length
+      ? '<div class="seats">' + seats.map(function(n){ return '<span class="seat">' + n + '</span>'; }).join('') + '</div>'
+      : '';
+    d.innerHTML = '<div class="hd"><span class="dot" style="background:' + COLOR_HEX[f.id] + '"></span>' +
+      '<span class="nm">' + f.n + '</span><span class="tag">' + (on ? '已绑定' : '未绑定') + '</span></div>' +
+      '<div class="ds">' + f.d + '</div>' + seatTags;
+    d.addEventListener('click', function(){ openSeat(f); });
+    box.appendChild(d);
+  });
+}
+
+function openSeat(f){
+  seatEdit.id = f.id;
+  seatEdit.picks = (S.seats[f.id] || []).slice();
+  $('seatTitle').textContent = f.n + ' · 号位';
+  renderSeatGrid();
+  $('seatMask').classList.remove('hide');
+}
+function renderSeatGrid(){
+  var g = $('seatGrid');
+  g.innerHTML = '';
+  for(var n = 1; n <= 10; n++){
+    (function(n){
+      var b = document.createElement('button');
+      b.textContent = n;
+      if(seatEdit.picks.indexOf(n) > -1) b.className = 'on';
+      b.addEventListener('click', function(){
+        var ix = seatEdit.picks.indexOf(n);
+        if(ix > -1) seatEdit.picks.splice(ix, 1); else seatEdit.picks.push(n);
+        renderSeatGrid();
+      });
+      g.appendChild(b);
+    })(n);
+  }
+}
+function closeSeat(){ $('seatMask').classList.add('hide'); }
+function confirmSeat(){
+  var id = seatEdit.id;
+  var picks = seatEdit.picks.slice().sort(function(a,b){ return a - b; });
+  if(picks.length) S.seats[id] = picks; else delete S.seats[id];
+  S.bound = Object.keys(S.seats).map(Number).filter(function(x){ return S.seats[x].length; });
+  renderFan(); save(); closeSeat();
+}
+
+/* ---------------- 疏财 ---------------- */
+function renderSc(){
+  var box = $('scBox');
+  box.innerHTML = '';
+  var d = document.createElement('div');
+  d.className = 'nycard' + (S.scUsed ? ' used' : '');
+  d.innerHTML = '<div class="hd"><span class="nm">疏财</span><span class="tag">' +
+    (S.scUsed ? '已发动' : '出牌阶段限一次') + '</span></div><div class="ds">' + SC_TEXT + '</div>';
+  d.addEventListener('click', function(){ S.scUsed = !S.scUsed; renderSc(); save(); });
+  box.appendChild(d);
+}
+
+/* ---------------- 念影 ---------------- */
+function renderNy(){
+  var box = $('nyList');
+  box.innerHTML = '';
+  NY.forEach(function(o){
+    var d = document.createElement('div');
+    d.className = 'nycard' + (o.once && S.nyUsed[o.n] ? ' used' : '');
+    d.innerHTML = '<div class="hd"><span class="nm">' + o.n + '</span><span class="tag">' +
+      (o.once ? (S.nyUsed[o.n] ? '已用' : '限一次') : '可重复') + '</span></div>' +
+      '<div class="ds">' + o.d + '</div>';
+    if(o.once){
+      d.addEventListener('click', function(){ S.nyUsed[o.n] = !S.nyUsed[o.n]; renderNy(); save(); });
+    }
+    box.appendChild(d);
+  });
+}
+
+/* ---------------- 载入 ---------------- */
+function loadMap(i, reset){
+  S.mapIdx = i;
+  S.slots = MAPS[i].slice();
+  S.snap = S.slots.slice();
+  S.sel = -1; S.hist = []; S.hint = null;
+  resolve(); renderAll(); save();
+}
+
+/* ---------------- 事件 ---------------- */
+$('hintBtn').addEventListener('click', function(){
+  if(!S.sol){ toast('先载入局面'); return; }
+  if(!S.sol.steps.length){ toast('已经解开了'); return; }
+  S.hint = S.sol.steps[0];
+  renderBoard();
+  var s = S.hint;
+  toast(FRU[s.token-1].n + '：槽位 ' + (s.from+1) + ' → 槽位 ' + (s.to+1));
+});
+$('undoBtn').addEventListener('click', function(){
+  if(!S.hist.length){ toast('没有可撤销的步骤'); return; }
+  S.slots = S.hist.pop();
+  S.sel = -1; S.hint = null;
+  resolve(); renderAll();
+});
+$('reBtn').addEventListener('click', function(){
+  if(S.snap) S.slots = S.snap.slice(); else S.slots = GOAL.slice();
+  S.sel = -1; S.hist = []; S.hint = null;
+  resolve(); renderAll();
+});
+
+/* ---------------- 启动 ---------------- */
+$('seatClose').addEventListener('click', closeSeat);
+$('seatOk').addEventListener('click', confirmSeat);
+$('seatMask').addEventListener('click', function(e){ if(e && e.target === this) closeSeat(); });
+load();
+renderFan(); renderSc(); renderNy();
+if(S.mapIdx >= 0 && S.mapIdx < MAPS.length){ loadMap(S.mapIdx, false); }
+else { loadMap(0, false); }
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

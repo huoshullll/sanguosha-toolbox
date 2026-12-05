@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>念周瑜 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#0f1214;
+    --panel:#1a2126;
+    --panel-2:#222b31;
+    --line:#33434c;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#e7e2d8;
+    --muted:#8d9aa2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 560px at 50% -12%, #1d2a33 0%, transparent 62%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:16px;}
+  .title{
+    font-size:1.85rem;letter-spacing:.34em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.22);text-indent:.34em;
+  }
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:13px 13px 15px;margin-bottom:13px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.94rem;letter-spacing:.1em;color:var(--gold);font-weight:600;}
+  .sec-tag{font-size:.66rem;color:var(--muted);letter-spacing:.04em;margin-left:auto;}
+
+  /* ===== 奏乐盘面 ===== */
+  .board{display:flex;gap:6px;}
+  .slot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;}
+  .lock{
+    width:100%;height:23px;padding:0;border-radius:16px;
+    border:1px solid var(--line);background:#151b20;color:#6f7d86;
+    font-size:.6rem;letter-spacing:.08em;line-height:1;font-family:inherit;
+    cursor:pointer;transition:.14s;
+  }
+  .lock:active{background:#20282e;}
+  .slot.on .lock{background:#3b2f16;border-color:var(--gold-dim);color:var(--gold);}
+  .card{
+    width:100%;padding:9% 8%;border-radius:11px;
+    border:1px solid #b9cdbb;
+    background:linear-gradient(180deg,#f0f7ec,#dcecde);
+    display:flex;align-items:center;justify-content:center;
+    transition:background .15s,border-color .15s;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.10);
+  }
+  .slot.on .card{
+    border-color:#dcae5d;
+    background:linear-gradient(180deg,#f9e5b2,#eecb84);
+  }
+  .dot{
+    width:100%;aspect-ratio:1;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(.95rem,4.6vw,1.3rem);font-weight:700;line-height:1;
+    border:1px solid transparent;transition:.14s;
+  }
+
+  .board-hint{font-size:.62rem;color:#63707a;text-align:center;margin-top:8px;letter-spacing:.03em;}
+
+  /* 结果 */
+  .verdict{
+    display:flex;align-items:center;gap:12px;margin:12px 0 8px;
+    background:#151b20;border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+    transition:border-color .25s;
+  }
+  .verdict.hit{border-color:var(--gold-dim);}
+  .v-num{
+    font-size:2rem;font-weight:700;color:var(--gold);line-height:1;
+    font-variant-numeric:tabular-nums;flex:0 0 auto;
+  }
+  .v-num span{font-size:.66rem;margin-left:3px;color:var(--muted);font-weight:400;}
+  .v-num.bad{color:#6d7a83;}
+  .v-txt{font-size:.76rem;line-height:1.45;}
+  .v-txt small{display:block;color:var(--muted);font-size:.67rem;margin-top:3px;line-height:1.4;}
+
+  .prob{font-size:.73rem;color:var(--muted);line-height:1.7;margin-bottom:10px;}
+  .prob b{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums;}
+  .prob .hint{color:#b9c6cd;}
+
+  .btn-row{display:flex;gap:8px;align-items:center;}
+  .btn{
+    border:1px solid var(--line);background:#151b20;color:var(--text);
+    border-radius:10px;padding:10px 13px;font-size:.76rem;letter-spacing:.06em;
+    cursor:pointer;font-family:inherit;transition:.15s;flex:0 0 auto;
+  }
+  .btn:hover{border-color:var(--gold-dim);}
+  .btn:active{transform:translateY(1px);}
+  .btn.main{
+    flex:1 1 0;background:linear-gradient(180deg,#e8c886,#cfa25c);
+    color:#221a05;font-weight:700;border-color:#e2c184;
+  }
+  .btn.main.off{opacity:.4;color:#e7e2d8;background:#151b20;border-color:var(--line);font-weight:400;}
+  .btn.ghost{color:var(--muted);font-size:.7rem;padding:10px 10px;}
+
+  /* 重奏 */
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+  .num-card{
+    background:#151b20;border:1px solid var(--line);border-radius:12px;
+    padding:9px 6px 8px;text-align:center;
+  }
+  .num-label{font-size:.68rem;color:var(--muted);letter-spacing:.06em;margin-bottom:5px;}
+  .num-value{
+    font-size:1.6rem;font-weight:700;color:var(--gold);line-height:1;
+    font-variant-numeric:tabular-nums;transition:color .2s;
+  }
+  .num-value.hot{color:var(--red-soft);}
+  .num-ctl{display:flex;gap:6px;justify-content:center;margin-top:7px;}
+  .mini{
+    width:36px;height:28px;border-radius:8px;border:1px solid var(--line);
+    background:#1c242a;color:var(--text);font-size:.95rem;cursor:pointer;line-height:1;
+    font-family:inherit;
+  }
+  .mini:active{background:#26313a;}
+  .sum{margin-top:10px;font-size:.74rem;color:var(--muted);}
+  .sum b{color:var(--gold);font-size:.9rem;font-weight:700;}
+
+  /* 念影 */
+  .ny{
+    padding:11px 12px 12px;border:1px solid var(--line);border-radius:12px;
+    background:#151b20;margin-bottom:8px;cursor:pointer;transition:.15s;
+  }
+  .ny:active{background:#1c242a;}
+  .ny-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+  .ny-name{font-size:.86rem;color:var(--gold);font-weight:600;line-height:1.3;}
+  .ny-tag{
+    margin-left:auto;flex:0 0 auto;font-size:.6rem;letter-spacing:.04em;
+    color:#93a0a8;border:1px solid var(--line);border-radius:20px;padding:2px 9px;
+    white-space:nowrap;
+  }
+  .ny.rep .ny-tag{color:var(--gold);border-color:var(--gold-dim);}
+  .ny-desc{font-size:.73rem;line-height:1.6;color:#c7d2d8;}
+  .ny.rep{cursor:default;border-color:var(--gold-dim);background:#1b232a;}
+  .ny.used{opacity:.42;}
+
+  @media (max-width:520px){
+    .title{font-size:1.45rem;}
+    .v-num{font-size:1.7rem;}
+    .ny-name{font-size:.82rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">念周瑜</div>
+  </header>
+
+  <!-- ===== 溯洄 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖溯洄〗奏乐</div>
+      <div class="sec-tag">≥3 同生效</div>
+    </div>
+
+    <div class="board" id="board"></div>
+    <div class="board-hint" id="bhint">点上锁固定 · 谱乐只重掷未锁定的音</div>
+
+    <div class="verdict" id="verdict">
+      <div class="v-num" id="vNum">0<span>同</span></div>
+      <div class="v-txt" id="vTxt">—<small>—</small></div>
+    </div>
+
+    <div class="prob" id="prob"></div>
+
+    <div class="btn-row">
+      <button class="btn main" id="rollBtn">谱乐 ×3</button>
+      <button class="btn main" id="playBtn">奏乐</button>
+      <button class="btn ghost" id="resetAll">重开</button>
+    </div>
+  </section>
+
+  <!-- ===== 重奏 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖重奏〗</div>
+      <div class="sec-tag">每类每回合限一次</div>
+    </div>
+
+    <div class="nums" id="cz">
+      <div class="num-card" data-i="0">
+        <div class="num-label">基本牌</div>
+        <div class="num-value">0</div>
+        <div class="num-ctl"><button class="mini" data-d="-1">−</button><button class="mini" data-d="1">＋</button></div>
+      </div>
+      <div class="num-card" data-i="1">
+        <div class="num-label">锦囊牌</div>
+        <div class="num-value">0</div>
+        <div class="num-ctl"><button class="mini" data-d="-1">−</button><button class="mini" data-d="1">＋</button></div>
+      </div>
+      <div class="num-card" data-i="2">
+        <div class="num-label">装备牌</div>
+        <div class="num-value">0</div>
+        <div class="num-ctl"><button class="mini" data-d="-1">−</button><button class="mini" data-d="1">＋</button></div>
+      </div>
+    </div>
+
+    <div class="sum">本次奏乐谱乐 <b id="nextTimes">3</b> 次</div>
+  </section>
+
+  <!-- ===== 念影 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖念影〗</div>
+      <div class="sec-tag">对方回合 ≥2 组同名牌</div>
+    </div>
+    <div id="nylist"></div>
+  </section>
+
+</div>
+
+<script>
+/* ================= 音符与颜色 ================= */
+const NOTES = ['宫', '商', '角', '徵', '羽'];
+const NOTE_STYLE = [
+  ['#e5b23c', '#2a1d02'],   // 宫 金
+  ['#fbfbfb', '#20262a'],   // 商 白
+  ['#5cbb6a', '#08260f'],   // 角 绿
+  ['#d2453f', '#2c0503'],   // 徵 红
+  ['#3f6fb5', '#eef4ff']    // 羽 蓝
+];
+
+/* ================= 状态 ================= */
+const S = {
+  board: [0, 1, 2, 3, 4],          // 每格音符索引
+  locked: [false, false, false, false, false],
+  r: 3,                             // 剩余谱乐次数
+  cz: [0, 0, 0],                    // 重奏：基本 / 锦囊 / 装备
+  ny: {}                            // 念影已用
+};
+
+const NYS = [
+  { k: 'jdsb', name: '江东双壁', repeat: true, desc: '令场上至多 2 名角色各获得 1 点护甲（至多为 5）。' },
+  { k: 'jssj', name: '奖率三军', desc: '令所有与你势力相同的其他角色各摸一张牌，然后交给你一张锦囊牌；若没有锦囊牌，则改为交给你因此获得的牌。' },
+  { k: 'dpqj', name: '斗破千军', desc: '视为使用一张【决斗】，于此【决斗】结算完成前，你的手牌均视为【杀】。' },
+  { k: 'zyew', name: '恣意而为', desc: '选择一名其他角色，随机获得其一张指定花色的手牌。' },
+  { k: 'qytx', name: '权御天下', desc: '令当前回合角色重铸等同于当前体力值的牌，不足则全部重铸。' },
+  { k: 'fqds', name: '反攻倒算', desc: '令当前回合角色对你指定的其攻击范围内的一名角色使用一张无次数限制的【杀】，否则你视为对其使用一张【杀】。' }
+];
+
+/* ================= 概率引擎 =================
+   状态 = 5 格中每种音符的数量（和为 5）
+   一次谱乐：锁定一个音符 v，保留所有 v，其余格子各以 1/5 独立重掷
+   最优策略下，R 次谱乐后「最多同音数 ≥ k」的概率
+*/
+const VECS = [], VIDX = new Map();
+for (let a = 0; a <= 5; a++)
+  for (let b = 0; b <= 5 - a; b++)
+    for (let c = 0; c <= 5 - a - b; c++)
+      for (let d = 0; d <= 5 - a - b - c; d++) {
+        const e = 5 - a - b - c - d;
+        const v = [a, b, c, d, e];
+        VIDX.set(v.join(','), VECS.length);
+        VECS.push(v);
+      }
+
+const FACT = [1, 1, 2, 6, 24, 120];
+function compositions(n, k) {
+  const out = [];
+  (function rec(i, left, cur) {
+    if (i === k - 1) { cur.push(left); out.push(cur.slice()); cur.pop(); return; }
+    for (let x = 0; x <= left; x++) { cur.push(x); rec(i + 1, left - x, cur); cur.pop(); }
+  })(0, n, []);
+  return out;
+}
+const TRANS = VECS.map(v => v.map((cnt, keep) => {
+  const n = 5 - cnt;                        // 要重掷的格数
+  const dist = [];
+  for (const comp of compositions(n, 5)) {
+    let ways = FACT[n];
+    for (const x of comp) ways /= FACT[x];
+    const nv = [0, 0, 0, 0, 0];
+    nv[keep] = cnt;                         // 保留的那一组
+    for (let i = 0; i < 5; i++) nv[i] += comp[i];
+    dist.push([ways / Math.pow(5, n), VIDX.get(nv.join(','))]);
+  }
+  return dist;
+}));
+
+const MAXR = 12;
+function solve(target) {
+  const table = [VECS.map(v => Math.max(v[0], v[1], v[2], v[3], v[4]) >= target ? 1 : 0)];
+  for (let r = 1; r <= MAXR; r++) {
+    const prev = table[r - 1];
+    table[r] = VECS.map((v, i) => {
+      let best = prev[i];                       // 停手
+      for (let a = 0; a < 5; a++) {
+        let s = 0;
+        for (const [p, j] of TRANS[i][a]) s += p * prev[j];
+        if (s > best) best = s;
+      }
+      return best;
+    });
+  }
+  return table;
+}
+const T3 = solve(3), T4 = solve(4), T5 = solve(5);
+
+/* ================= 渲染：奏乐盘面 ================= */
+const board = document.getElementById('board');
+function buildBoard() {
+  board.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.dataset.i = String(i);
+
+    const lock = document.createElement('button');
+    lock.className = 'lock';
+    lock.type = 'button';
+    lock.textContent = '锁定';
+    lock.addEventListener('click', () => {
+      S.locked[i] = !S.locked[i];
+      renderBoard(); renderVerdict();
+    });
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    card.appendChild(dot);
+
+    slot.appendChild(lock);
+    slot.appendChild(card);
+    board.appendChild(slot);
+  }
+}
+
+function renderBoard() {
+  board.querySelectorAll('.slot').forEach(slot => {
+    const i = +slot.dataset.i, n = S.board[i];
+    slot.classList.toggle('on', !!S.locked[i]);
+    const dot = slot.querySelector('.dot');
+    dot.textContent = NOTES[n];
+    dot.style.background = NOTE_STYLE[n][0];
+    dot.style.color = NOTE_STYLE[n][1];
+    dot.style.borderColor = n === 1 ? '#c3ced3' : 'transparent';
+    slot.querySelector('.lock').textContent = S.locked[i] ? '已锁' : '锁定';
+  });
+}
+
+const PHASES = {
+  5: ['回准备阶段', '依次执行 准备 › 判定 › 摸牌 › 出牌 › 弃牌 › 结束'],
+  4: ['回出牌阶段', '依次执行 出牌 › 弃牌 › 结束'],
+  3: ['回弃牌阶段', '依次执行 弃牌 › 结束']
+};
+
+function counts() {
+  const cnt = [0, 0, 0, 0, 0];
+  S.board.forEach(n => cnt[n]++);
+  return cnt;
+}
+
+function renderVerdict() {
+  const cnt = counts();
+  const mx = Math.max(cnt[0], cnt[1], cnt[2], cnt[3], cnt[4]);
+  const vNum = document.getElementById('vNum');
+  const vTxt = document.getElementById('vTxt');
+  const verdict = document.getElementById('verdict');
+
+  vNum.innerHTML = mx + '<span>同</span>';
+  vNum.classList.toggle('bad', mx < 3);
+  verdict.classList.toggle('hit', mx >= 3);
+
+  if (mx >= 3) {
+    const p = PHASES[mx];
+    vTxt.innerHTML = p[0] + '<small>' + p[1] + ' · 手牌上限+' + mx + ' · 取回本回合进弃牌堆的手牌</small>';
+  } else {
+    vTxt.innerHTML = '不足 3 同，奏乐无效<small>继续谱乐，或点上锁固定想保的音</small>';
+  }
+
+  /* 概率 */
+  const idx = VIDX.get(cnt.join(','));
+  const r = Math.max(0, Math.min(MAXR, S.r));
+  const p3 = T3[r][idx], p4 = T4[r][idx], p5 = T5[r][idx];
+  const pc = x => Math.round(x * 100) + '%';
+
+  let hint = '';
+  const unlocked = S.locked.filter(x => !x).length;
+  if (r > 0 && mx < 5 && unlocked > 0) {
+    let bestA = 0, bestV = -1;
+    for (let a = 0; a < 5; a++) {
+      let s = 0;
+      for (const [p, j] of TRANS[idx][a]) s += p * T3[r - 1][j];
+      if (s > bestV) { bestV = s; bestA = a; }
+    }
+    hint = '建议锁 <b>' + NOTES[bestA] + ' ×' + cnt[bestA] + '</b>，重投 ' + (5 - cnt[bestA]) + ' 格';
+  } else if (r > 0 && mx < 5 && unlocked === 0) {
+    hint = '五格全锁，谱乐不会改变任何音';
+  }
+
+  document.getElementById('prob').innerHTML =
+    '再谱 ' + r + ' 次 → 至少 3 同 <b>' + pc(p3) + '</b> · 至少 4 同 <b>' + pc(p4) + '</b> · 5 同 <b>' + pc(p5) + '</b>' +
+    (hint ? '<br><span class="hint">' + hint + '</span>' : '');
+
+  const rollBtn = document.getElementById('rollBtn');
+  rollBtn.textContent = '谱乐 ×' + r;
+  rollBtn.classList.toggle('off', r <= 0);
+}
+
+/* ================= 重奏 ================= */
+function renderCz() {
+  document.querySelectorAll('#cz .num-card').forEach(card => {
+    const i = +card.dataset.i;
+    const v = S.cz[i];
+    const el = card.querySelector('.num-value');
+    el.textContent = v;
+    el.classList.toggle('hot', v > 0);
+  });
+  document.getElementById('nextTimes').textContent = 3 + S.cz.reduce((a, b) => a + b, 0);
+}
+
+/* ================= 念影 ================= */
+function renderNy() {
+  const box = document.getElementById('nylist');
+  box.innerHTML = '';
+  NYS.forEach(it => {
+    const used = !!S.ny[it.k];
+    const d = document.createElement('div');
+    d.className = 'ny' + (it.repeat ? ' rep' : '') + (used ? ' used' : '');
+
+    const head = document.createElement('div');
+    head.className = 'ny-head';
+    const nm = document.createElement('div');
+    nm.className = 'ny-name';
+    nm.textContent = it.name;
+    const tag = document.createElement('div');
+    tag.className = 'ny-tag';
+    tag.textContent = it.repeat ? '可重复' : (used ? '已用' : '限一次');
+    head.appendChild(nm); head.appendChild(tag);
+
+    const desc = document.createElement('div');
+    desc.className = 'ny-desc';
+    desc.textContent = it.desc;
+
+    d.appendChild(head);
+    d.appendChild(desc);
+    if (!it.repeat) {
+      d.addEventListener('click', () => { S.ny[it.k] = !S.ny[it.k]; renderNy(); save(); });
+    }
+    box.appendChild(d);
+  });
+}
+
+/* ================= 持久化 ================= */
+const KEY = 'nianzhouyu-tool';
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ cz: S.cz, ny: S.ny })); } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (Array.isArray(d.cz) && d.cz.length === 3) S.cz = d.cz.map(n => Math.max(0, +n || 0));
+    if (d.ny && typeof d.ny === 'object') S.ny = d.ny;
+  } catch (e) {}
+}
+
+/* ================= 洗牌 / 谱乐 / 奏乐 ================= */
+function deal() {
+  S.board = [0, 1, 2, 3, 4].map(() => Math.floor(Math.random() * 5));
+  S.locked = [false, false, false, false, false];
+}
+function newRound() {
+  deal();
+  S.r = 3 + S.cz.reduce((a, b) => a + b, 0);
+  renderBoard(); renderVerdict();
+}
+
+document.getElementById('rollBtn').addEventListener('click', () => {
+  if (S.r <= 0) return;
+  let changed = false;
+  for (let i = 0; i < 5; i++) {
+    if (!S.locked[i]) { S.board[i] = Math.floor(Math.random() * 5); changed = true; }
+  }
+  if (!changed) return;
+  S.r--;
+  renderBoard(); renderVerdict();
+});
+
+document.getElementById('playBtn').addEventListener('click', () => {
+  const cnt = counts();
+  const mx = Math.max(cnt[0], cnt[1], cnt[2], cnt[3], cnt[4]);
+  const verdict = document.getElementById('verdict');
+  verdict.classList.toggle('hit', mx >= 3);
+  renderVerdict();
+  verdict.style.transform = 'scale(1.03)';
+  setTimeout(() => { verdict.style.transform = ''; }, 160);
+});
+
+document.querySelectorAll('#cz .mini').forEach(b => {
+  b.addEventListener('click', () => {
+    const card = b.closest('.num-card');
+    const i = +card.dataset.i;
+    S.cz[i] = Math.max(0, Math.min(9, S.cz[i] + (+b.dataset.d)));
+    renderCz(); save();
+  });
+});
+
+document.getElementById('resetAll').addEventListener('click', () => {
+  S.cz = [0, 0, 0];
+  S.ny = {};
+  newRound();
+  renderCz();
+  renderNy();
+  save();
+});
+
+/* ================= 启动 ================= */
+buildBoard();
+load();
+renderCz();
+renderNy();
+newRound();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

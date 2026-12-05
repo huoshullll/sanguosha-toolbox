@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>念曹丕 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014; --panel:#231a20; --panel-2:#2d2229; --line:#4a3540;
+    --gold:#d8b071; --gold-dim:#9c7c4d; --red:#9e2f38; --red-soft:#c6515a;
+    --text:#efe4d8; --muted:#a2938a;
+    --spade:#5b7fb8; --heart:#c0566b; --club:#4f9a6a; --diamond:#c08a3e;
+    --blue:#2f66c8; --blue2:#224f9c; --redt:#b23a41; --redt2:#8b262d;
+    --gray:#5a534f; --gray2:#403b39;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    background:radial-gradient(900px 480px at 50% -8%, #2a1c24 0%, transparent 62%), var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 10px 34px;
+  }
+  .wrap{max-width:440px;margin:0 auto;}
+  header{text-align:center;margin-bottom:14px;}
+  .title{font-size:1.65rem;letter-spacing:.3em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.28);text-indent:.3em;}
+  section{background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:12px 11px 13px;margin-bottom:12px;
+    box-shadow:0 10px 24px rgba(0,0,0,.34);}
+  .sec-title{font-size:.9rem;letter-spacing:.12em;color:var(--gold);font-weight:600;margin-bottom:10px;
+    display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .sec-title .sub{font-size:.6rem;letter-spacing:0;color:#7d6c66;font-weight:400;}
+  .note{font-size:.63rem;color:#7d6c66;line-height:1.55;}
+
+  /* 登极 */
+  .goal-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  .goal{border:1px solid var(--line);background:#1b1319;border-radius:11px;padding:7px 2px 6px;
+    text-align:center;cursor:pointer;transition:.15s;position:relative;}
+  .goal .nm{font-size:.8rem;font-weight:700;}
+  .goal .sl{font-size:.58rem;color:var(--muted);margin-top:1px;}
+  .goal[data-t="3"] .nm{color:#7fa3dd;} .goal[data-t="5"] .nm{color:#dda65e;}
+  .goal[data-t="4"] .nm{color:#6fc48d;} .goal[data-t="2"] .nm{color:#dd7f92;}
+  .goal[data-t="6"] .nm{color:#b3a1ea;}
+  .goal.on{background:#2a2027;border-color:var(--gold);}
+  .goal.on::after{content:"✓";position:absolute;top:2px;right:4px;font-size:.55rem;color:var(--gold);}
+  .goal.on .nm{opacity:.6;text-decoration:line-through;}
+  .hp{margin-top:9px;font-size:.72rem;color:var(--muted);display:flex;align-items:baseline;gap:6px;}
+  .hp b{font-size:1.05rem;color:var(--gold);font-variant-numeric:tabular-nums;}
+  .hp .tail{margin-left:auto;font-size:.62rem;color:#7d6c66;}
+
+  /* 棋盘 */
+  .board{display:grid;grid-template-columns:repeat(11,1fr);gap:2px;margin:3px 0 8px;}
+  .cell{position:relative;aspect-ratio:1;border-radius:4px;display:flex;align-items:center;
+    justify-content:center;overflow:hidden;background:linear-gradient(160deg,var(--blue),var(--blue2));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);}
+  .cell.r{background:linear-gradient(160deg,var(--redt),var(--redt2));}
+  .cell.v{background:linear-gradient(160deg,var(--gray),var(--gray2));}
+  .cell .face{width:76%;height:76%;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:.6rem;font-weight:700;color:#f6e7c8;background:rgba(18,12,26,.72);
+    border:1px solid rgba(255,255,255,.4);}
+  .cell.me{box-shadow:inset 0 0 0 2px var(--gold), 0 0 9px rgba(216,176,113,.55);}
+  .cell.me .face{background:rgba(216,176,113,.92);color:#2a1a10;border-color:#f7e6bf;}
+  .cell .ord{position:absolute;bottom:0;right:1px;font-size:.5rem;font-weight:700;color:#ffe9bd;
+    text-shadow:0 0 3px #000,0 0 2px #000;}
+  .cell.route{box-shadow:inset 0 0 0 1px rgba(255,232,180,.6);filter:brightness(1.12);}
+  .cell.goalcell{box-shadow:inset 0 0 0 2px #ffe6b0, 0 0 12px rgba(255,225,170,.9);}
+  .cell .badge{position:absolute;top:0;left:0;min-width:11px;height:11px;border-radius:0 0 6px 0;
+    background:rgba(12,8,14,.9);color:#f4d79c;font-size:.5rem;line-height:11px;font-weight:700;
+    text-align:center;padding:0 2px;z-index:2;}
+  .cell .face.nm{font-size:.66rem;color:#ffeccd;}
+
+  .bar-row{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+  .tbar-bg{flex:1;height:5px;border-radius:3px;background:#1b1319;overflow:hidden;border:1px solid #3a2b33;}
+  .tbar{height:100%;width:100%;background:linear-gradient(90deg,#d8b071,#c6515a);}
+  .tleft{font-size:.62rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:right;}
+
+  .tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;}
+  .tbtn{border:1px solid var(--line);background:#1b1319;border-radius:9px;padding:6px 10px;
+    font-size:.71rem;color:var(--text);cursor:pointer;}
+  .tbtn.on{border-color:var(--gold);color:var(--gold);background:#2a2027;}
+  .tbtn.sm{padding:4px 8px;font-size:.66rem;}
+
+  .stat{display:flex;align-items:center;flex-wrap:wrap;gap:7px;background:#1b1319;border:1px solid var(--line);
+    border-radius:10px;padding:7px 10px;font-size:.73rem;color:#ded1c6;margin-bottom:8px;}
+  .stat .num{font-size:1.15rem;color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums;
+    min-width:22px;text-align:center;}
+  .btn2{border:1px solid var(--line);background:#241a21;color:var(--text);border-radius:8px;
+    width:28px;height:26px;font-size:.95rem;cursor:pointer;line-height:1;}
+  .stat .dim{color:var(--muted);font-size:.66rem;}
+
+  .tgt-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;}
+  .tgt{border:1px solid var(--line);background:#1b1319;border-radius:9px;padding:6px 8px;
+    font-size:.71rem;color:var(--text);cursor:pointer;}
+  .tgt .req{font-size:.6rem;color:var(--muted);margin-left:3px;}
+  .tgt.can{border-color:#3f7a55;color:#8fd3a4;}
+  .tgt.cant{opacity:.5;}
+  .tgt.sel{border-color:var(--gold);color:var(--gold);background:#2a2027;}
+
+  .steps{display:flex;flex-direction:column;gap:5px;}
+  .step{display:flex;align-items:center;gap:8px;background:#1b1319;border:1px solid var(--line);
+    border-radius:9px;padding:7px 9px;font-size:.73rem;}
+  .step .no{flex:0 0 18px;height:18px;border-radius:50%;background:#33262f;color:var(--gold);
+    font-size:.6rem;display:flex;align-items:center;justify-content:center;}
+  .step .txt{color:#ded1c6;}
+  .step .val{margin-left:auto;color:var(--gold);font-variant-numeric:tabular-nums;font-size:.7rem;}
+  .step.win{border-color:var(--gold);background:#2a1f26;}
+  .step.win .txt{color:var(--gold);font-weight:600;}
+
+  .modal{position:fixed;inset:0;background:rgba(8,5,10,.72);display:none;align-items:center;
+    justify-content:center;padding:18px;z-index:99;}
+  .modal.show{display:flex;}
+  .mcard{width:100%;max-width:330px;background:#1d151b;border:1px solid var(--gold);border-radius:14px;
+    padding:14px 14px 10px;box-shadow:0 10px 40px rgba(0,0,0,.6);}
+  .mhd{display:flex;align-items:center;gap:6px;font-size:.95rem;color:var(--gold);font-weight:700;margin-bottom:8px;}
+  .mhd .msuit{font-size:.85rem;color:#cdbfa4;font-weight:400;}
+  .mtext{font-size:.76rem;line-height:1.75;color:#e6dbcb;}
+  .mfoot{margin-top:9px;padding-top:8px;border-top:1px solid #2c222a;font-size:.66rem;line-height:1.6;color:#a99c8b;}
+  .mclose{margin-top:8px;text-align:center;font-size:.6rem;color:#6f665c;}
+  .map-hint{font-size:.6rem;color:#857b70;line-height:1.5;margin:-2px 0 6px;}
+  /* 已获得技能 */
+  .sklist{display:flex;flex-direction:column;gap:7px;}
+  .skcard{background:#1b1319;border:1px solid #3a2c22;border-radius:11px;padding:9px 11px;}
+  .skcard .h{display:flex;align-items:center;gap:6px;margin-bottom:4px;}
+  .skcard .n{font-size:.8rem;color:var(--gold);font-weight:700;}
+  .skcard .s{font-size:.68rem;color:#a9997f;}
+  .skcard .d{font-size:.72rem;line-height:1.72;color:#ded1c6;}
+  .skempty{font-size:.7rem;line-height:1.7;color:#7d7369;background:#180f15;border:1px dashed #33262c;
+    border-radius:11px;padding:10px 11px;}
+
+  /* 分数面板 */
+  .score-panel{display:none;flex-direction:column;gap:6px;margin:2px 0 9px;
+    background:#1b1319;border:1px solid var(--line);border-radius:11px;padding:9px 10px;}
+  .score-panel.show{display:flex;}
+  .srow{display:flex;align-items:center;gap:8px;font-size:.72rem;color:#ded1c6;}
+  .srow .nm{width:52px;}
+  .srow .num{min-width:22px;text-align:center;color:var(--gold);font-weight:700;
+    font-variant-numeric:tabular-nums;}
+  .srow button.who{flex:1;min-width:0;background:none;border:0;padding:2px 0;text-align:left;
+    font-family:inherit;font-size:.74rem;color:#e8dcc4;cursor:pointer;}
+  .stip{font-size:.63rem;line-height:1.65;color:#8b8177;padding:2px 0 0;}
+
+  /* 承命 */
+  .suit-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px;}
+  .suit{border:1px solid var(--line);background:#1b1319;border-radius:10px;padding:7px 2px;text-align:center;}
+  .suit .s{font-size:.9rem;line-height:1.2;}
+  .suit .t{font-size:.56rem;color:var(--muted);}
+  .suit[data-s="spade"] .s{color:var(--spade);} .suit[data-s="diamond"] .s{color:var(--diamond);}
+  .suit[data-s="club"] .s{color:var(--club);} .suit[data-s="heart"] .s{color:var(--heart);}
+  .suit[data-s="slash"] .s{color:#d98c8c;}
+  .suit.on{border-color:var(--gold);background:#2a2027;}
+  .suit.on .t{color:var(--gold);}
+  .suit:not(.on){opacity:.55;}
+  .cm{display:flex;align-items:center;flex-wrap:wrap;gap:7px;background:#1b1319;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;font-size:.74rem;color:#ded1c6;}
+  .cm .num{font-size:1.1rem;color:var(--gold);font-variant-numeric:tabular-nums;min-width:18px;text-align:center;}
+  .cm .hint{margin-left:auto;font-size:.64rem;color:var(--muted);}
+
+  /* 念影 */
+  .ny{display:flex;flex-direction:column;gap:7px;}
+  .nycard{border:1px solid var(--line);background:#1b1319;border-radius:12px;padding:9px 10px;}
+  .nycard .hd{display:flex;align-items:center;gap:7px;}
+  .nycard .nm{font-size:.84rem;font-weight:600;color:var(--gold);}
+  .nycard .tag{margin-left:auto;font-size:.6rem;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:1px 8px;white-space:nowrap;}
+  .nycard .ds{font-size:.71rem;line-height:1.55;color:#cdbcb0;margin-top:5px;}
+  .nycard.used{opacity:.45;}
+  .nycard.used .tag{color:var(--red-soft);border-color:var(--red);}
+
+  .foot{font-size:.66rem;line-height:1.65;color:#7d6c66;text-align:center;padding:0 8px;}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,18px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:8px 15px;border-radius:10px;font-size:.74rem;opacity:0;pointer-events:none;
+    transition:.22s;z-index:50;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (max-width:360px){ .title{font-size:1.4rem;} .cell .face{font-size:.54rem;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="title">念曹丕</div></header>
+
+  <section>
+    <div class="sec-title">登极</div>
+    <div class="goal-row" id="goalRow"></div>
+    <div class="hp">体力上限 <b id="hpVal">3</b><span class="tail" id="hpTail">游戏开始／受伤后登阶</span></div>
+    <div class="note" style="margin-top:8px;">曹昂→慷忾 ♠　曹彰→将驰 ♦　曹植→落英 ♣　曹冲→称象 ♥<br>①~④技能只保留一个，新获得替换旧的</div>
+  </section>
+
+  <section>
+    <div class="sec-title">已获得技能<span class="sub" id="skSub">登阶打赢后自动显示效果</span></div>
+    <div class="sklist" id="skList"></div>
+  </section>
+
+  <section>
+    <div class="sec-title">登阶<span class="sub">30 秒 · 分数大于目标分数才可击败</span></div>
+    <div class="tools" id="mapRow">
+      <button class="tbtn" data-map="0">图1</button>
+      <button class="tbtn" data-map="1">图2</button>
+      <button class="tbtn" data-map="2">图3</button>
+      <button class="tbtn" data-map="3">图4</button>
+      <button class="tbtn sm" id="btnRand" title="随机刷新一张地图（和游戏里一样）">🎲随机</button>
+      <button class="tbtn sm" id="btnScore">分数</button>
+    </div>
+    <div class="map-hint" id="mapHint">按「你」的位置认图：底行→1 · 第3行→2 · 顶行→3 · 第2行偏右→4</div>
+    <div class="score-panel" id="scorePanel"></div>
+    <div class="board" id="board"></div>
+    <div class="bar-row"><div class="tbar-bg"><div class="tbar" id="tbar"></div></div><span class="tleft" id="tleft">30.0s</span></div>
+    <div class="stat">
+      分数 <span class="num" id="scoreVal">3</span>
+      <button class="btn2" id="scMinus">−</button>
+      <button class="btn2" id="scPlus">+</button>
+      <span class="dim">起始 <span id="startVal">3</span> 分</span>
+      <button class="btn2" id="undoBtn" style="width:auto;padding:0 8px;font-size:.62rem;">撤销</button>
+      <button class="btn2" id="resetBtn" style="width:auto;padding:0 8px;font-size:.62rem;">重开</button>
+    </div>
+    <div class="tgt-row" id="tgtRow"></div>
+    <div class="steps" id="steps"></div>
+    <div class="note" style="margin-top:8px;">蓝格 +1 分、红格 −1 分，走过变灰格（再加 0 分）；只能走相邻格。<br>点目标看走法。<b>目标分数请按游戏内卡面改</b>（地图 2~4 与地图 1 不同）。</div>
+  </section>
+
+  <section>
+    <div class="sec-title">承命</div>
+    <div class="suit-row" id="suitRow"></div>
+    <div class="cm">
+      本回合第 <span class="num" id="cmTimes">1</span> 次（X）
+      <button class="btn2" id="cmMinus">−</button>
+      <button class="btn2" id="cmPlus">+</button>
+      <button class="btn2" id="cmReset" style="width:auto;padding:0 9px;font-size:.62rem;">重置</button>
+      <span class="hint" id="cmHint"></span>
+    </div>
+    <div class="note" id="slashTip" style="display:none;margin-top:7px;">已击败刘协：成为【杀】的目标时也可发动承命。</div>
+  </section>
+
+  <section>
+    <div class="sec-title">念影</div>
+    <div class="note" style="margin:-4px 0 9px;">摸牌阶段外获得手牌后，可执行一项已开通系列武将的念影</div>
+    <div class="ny" id="nyList"></div>
+  </section>
+
+  <div class="foot">颂威：主公技，其他魏势力角色的判定牌生效后，其可令你摸一张牌。</div>
+</div>
+<div class="modal" id="gainModal">
+  <div class="mcard">
+    <div class="mhd"><span id="gName"></span><span class="msuit" id="gSuit"></span></div>
+    <div class="mtext" id="gText"></div>
+    <div class="mfoot" id="gFoot"></div>
+    <div class="mclose">点任意处关闭</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据 ================= */
+var W = 11, H = 5;
+var CH    = {2:'冲', 3:'昂', 4:'植', 5:'彰', 6:'协'};
+var FULL  = {2:'曹冲', 3:'曹昂', 4:'曹植', 5:'曹彰', 6:'刘协'};
+var ORDER = [2, 3, 4, 5, 6];
+var DSCORE = {2:3, 3:5, 4:6, 5:4, 6:10};
+
+/* 四张官方地图配色（11×5，B=蓝 +1，R=红 −1） */
+var MAPS = [
+  { cells:['BRBBRRRRBRR','RRRRBBBRRBR','BRBBBRBBRBB','RBBRRBBRRBR','RRRRBRBRRRB'],
+    start:{x:7,y:5}, startScore:3,
+    tgt:{2:[4,1], 3:[5,2], 5:[9,3], 4:[2,4], 6:[11,1]} },
+  { cells:['BRRRBBBRRBB','BRRBRRBRBRB','BRBBBRRRRRR','BRRBRRBRBRR','BBBRRBBRBBR'],
+    start:{x:4,y:3}, startScore:3,
+    tgt:{2:[7,1], 3:[1,3], 5:[11,2], 4:[10,5], 6:[8,3]} },
+  { cells:['RBBRBBBBRBR','RRBBRRRBBBB','BRBRBRBRRBR','BBRRBRBRBRR','RBBBRRRBRBB'],
+    start:{x:6,y:1}, startScore:3,
+    tgt:{2:[9,2], 3:[7,4], 5:[3,3], 4:[5,4], 6:[6,5]} },
+  { cells:['BRBBRBBRBBB','BRBRBBBRBRB','RRRRBRBRBRR','BRRBRBRBRRB','RBBRBRBRBBR'],
+    start:{x:9,y:2}, startScore:3,
+    tgt:{2:[11,4], 3:[1,2], 5:[7,3], 4:[5,3], 6:[3,3]} }
+];
+
+var SUITS = [
+  {k:'spade', s:'♠', t:'曹昂', id:3},
+  {k:'diamond', s:'♦', t:'曹彰', id:5},
+  {k:'club', s:'♣', t:'曹植', id:4},
+  {k:'heart', s:'♥', t:'曹冲', id:2},
+  {k:'slash', s:'杀', t:'刘协', id:6}
+];
+var NY = [
+  {n:'恣意而为', d:'选择一名其他角色，随机获得其一张指定花色的手牌。', once:false},
+  {n:'奖率三军', d:'令所有与你势力相同的其他角色各摸一张牌，然后交给你一张锦囊牌；若没有锦囊牌，则改为交给你因此获得的牌。', once:true},
+  {n:'斗破千军', d:'视为使用一张【决斗】，于此【决斗】结算完成前，你的手牌均视为【杀】。', once:true},
+  {n:'江东双壁', d:'令场上至多 2 名角色各获得 1 点护甲（至多为 5）。', once:true},
+  {n:'权御天下', d:'令当前回合角色重铸等同于当前体力值的牌，不足则全部重铸。', once:true},
+  {n:'反攻倒算', d:'令当前回合角色对你指定的其攻击范围内的一名角色使用一张无次数限制的【杀】，否则你视为对其使用一张【杀】。', once:true}
+];
+
+/* ================= 状态 ================= */
+var S = {
+  map: -1, grid: [], pos: null, score: 3, startScore: 3,
+  visited: {}, tgt: {}, tscore: {}, beaten: [],
+  sel: -1, plan: {}, hist: {}, nyUsed: [], cm: 0, t0: 0, tid: null
+};
+var DIR = [[0,-1,'上'],[1,0,'右'],[0,1,'下'],[-1,0,'左']];
+var TOAST = null;
+
+/* ================= 工具 ================= */
+function $(id){ return document.getElementById(id); }
+function key(x,y){ return x + ',' + y; }
+function cellAt(x,y){ return (S.grid[y-1] || [])[x-1]; }
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(TOAST); TOAST = setTimeout(function(){ t.classList.remove('show'); }, 1700);
+}
+function save(){
+  try{
+    localStorage.setItem('nzcp-v3', JSON.stringify({
+      map:S.map, grid:S.grid, pos:S.pos, score:S.score, startScore:S.startScore,
+      visited:S.visited, tgt:S.tgt, tscore:S.tscore, beaten:S.beaten, ny:S.nyUsed, cm:S.cm,
+      skill:S.skill
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    var raw = localStorage.getItem('nzcp-v3');
+    if(!raw) return false;
+    var d = JSON.parse(raw);
+    if(!Array.isArray(d.grid) || d.grid.length !== H) return false;
+    if(typeof d.map !== 'number' || !MAPS[d.map]) return false;
+    S.map = d.map; S.grid = d.grid; S.pos = d.pos; S.score = d.score;
+    S.startScore = d.startScore || 3; S.visited = d.visited || {};
+    S.tgt = d.tgt || {}; S.tscore = d.tscore || {};
+    S.skill = d.skill || 0;
+    S.beaten = d.beaten || []; S.cm = d.cm || 0; S.nyUsed = d.ny || [];
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ================= 地图 ================= */
+function loadMap(i){
+  var m = MAPS[i];
+  S.map = i;
+  S.grid = m.cells.map(function(row){ return row.split(''); });
+  S.pos = {x: m.start.x, y: m.start.y};
+  if(typeof S.startScore !== 'number') S.startScore = m.startScore;   // 层数是继承的，换图不清
+  S.score = S.startScore;
+  S.visited = {}; S.visited[key(m.start.x, m.start.y)] = 1;
+  S.tgt = {}; S.tscore = {};
+  ORDER.forEach(function(id){
+    S.tgt[id] = m.tgt[id] ? m.tgt[id].slice() : null;
+    S.tscore[id] = DSCORE[id];
+  });
+  S.sel = -1; S.hist = []; S.plan = {};        // 已击败/已获得的技能不清，换图只是重新开一局登阶
+  renderMapBtns(); renderGoals(); renderBoard(); renderTargets(); renderSteps();
+  renderScorePanel(); renderSuits(); resetClock(); save();
+  toast('地图 ' + (i+1) + ' 已载入 · 起始 ' + S.startScore + ' 分');
+}
+function renderMapBtns(){
+  var bs = document.querySelectorAll('[data-map]');
+  for(var i = 0; i < bs.length; i++)
+    bs[i].classList.toggle('on', Number(bs[i].dataset.map) === S.map);
+}
+
+/* ================= 走格 ================= */
+function stepTo(x,y){
+  if(!S.pos){ return; }
+  startTimer();
+  var d = Math.abs(x - S.pos.x) + Math.abs(y - S.pos.y);
+  if(d !== 1){ toast('只能走上下左右相邻的一格'); return; }
+  var v = cellAt(x,y), k = key(x,y);
+  var first = !S.visited[k];
+  var delta = first ? (v === 'B' ? 1 : -1) : 0;
+  S.hist.push({pos:{x:S.pos.x,y:S.pos.y}, score:S.score,
+               visited:Object.assign({}, S.visited), beaten:S.beaten.slice()});
+  S.pos = {x:x, y:y};
+  if(first) S.visited[k] = 1;
+  S.score += delta;
+
+  var id = null;
+  ORDER.forEach(function(t){
+    var p = S.tgt[t];
+    if(p && p[0] === x && p[1] === y && S.beaten.indexOf(t) < 0) id = t;
+  });
+  if(id && S.score > S.tscore[id]){
+    S.beaten.push(id);
+    if(id !== 6) S.skill = id;          // ①~④ 只保留一个，新获得替换旧的
+    renderGoals(); renderSuits();
+    toast('击败 ' + FULL[id] + '（需 > ' + S.tscore[id] + '）· 你现在 ' + S.score + ' 分');
+    showGain(id);
+  }else if(id){
+    toast('分数不够：' + FULL[id] + ' 需 > ' + S.tscore[id] + '，你现在 ' + S.score + ' 分 —— 按规则本次失败');
+  }else{
+    toast((first ? (v === 'B' ? '蓝格 +1' : '红格 −1') : '灰格 ±0') + ' → ' + S.score + ' 分');
+  }
+  S.plan = {};
+  if(S.sel >= 0 && S.beaten.indexOf(S.sel) > -1) S.sel = -1;
+  if(S.sel >= 0) getPlan(S.sel);
+  renderBoard(); renderTargets(); renderSteps(); save();
+}
+function undo(){
+  if(!S.hist.length){ toast('没有可撤销的步骤'); return; }
+  var h = S.hist.pop();
+  S.pos = h.pos; S.score = h.score; S.visited = h.visited; S.beaten = h.beaten;
+  S.plan = {};
+  if(S.sel >= 0) getPlan(S.sel);
+  renderBoard(); renderTargets(); renderSteps(); renderGoals(); renderSuits(); save();
+  toast('已撤销一步 → ' + S.score + ' 分');
+}
+function resetRun(){
+  var m = MAPS[S.map];
+  S.score = S.startScore;
+  S.pos = {x: m.start.x, y: m.start.y};
+  S.visited = {}; S.visited[key(S.pos.x,S.pos.y)] = 1;
+  S.sel = -1; S.hist = []; S.plan = {};
+  renderBoard(); renderTargets(); renderSteps(); renderGoals(); renderSuits(); resetClock(); save();
+  toast('已重开：回到 ' + S.startScore + ' 分');
+}
+
+/* ================= 求解 ================= */
+var DEEP_LIMIT = 0;              // 手动点目标时放大搜索预算
+function planTarget(id){
+  var T = S.tgt[id];
+  if(!T || !S.pos) return null;
+  var need = S.tscore[id];
+  var LIMIT = DEEP_LIMIT || 100000;
+  var nodes = 0, best = null;
+
+  var W1 = W + 2, N = W1 * (H + 2);
+  var vis = new Uint8Array(N), onP = new Uint8Array(N);
+  for(var vk in S.visited){
+    var pt = vk.split(','), px = +pt[0], py = +pt[1];
+    if(px >= 1 && px <= W && py >= 1 && py <= H) vis[py*W1 + px] = 1;
+  }
+  var tg = new Int8Array(N);              // 目标格：id(2~6)，0 表示空格
+  ORDER.forEach(function(t){
+    var q = S.tgt[t];
+    if(q && S.beaten.indexOf(t) < 0) tg[q[1]*W1 + q[0]] = t;
+  });
+
+  // 上界表：每格、剩余 r 步内最多还能吃到多少蓝格（忽略阻挡与单次限制，仅作剪枝）
+  var MAXR = 20, BALL = new Int32Array(N * (MAXR + 1));
+  for(var by = 1; by <= H; by++)
+    for(var bx = 1; bx <= W; bx++){
+      var cnt = new Int32Array(MAXR + 1);
+      for(var ty = 1; ty <= H; ty++)
+        for(var tx = 1; tx <= W; tx++){
+          var tk = ty*W1 + tx;
+          if(S.grid[ty-1][tx-1] !== 'B' || vis[tk] || onP[tk]) continue;
+          var dd = Math.abs(tx-bx) + Math.abs(ty-by);
+          if(dd <= MAXR) cnt[dd]++;
+        }
+      var base = (by*W1 + bx) * (MAXR + 1), run = 0;
+      for(var r4 = 0; r4 <= MAXR; r4++){ run += cnt[r4]; BALL[base + r4] = run; }
+    }
+  function blueLeft(x, y, rest){
+    if(rest > MAXR) rest = MAXR;
+    if(rest < 0) rest = 0;
+    return BALL[(y*W1 + x) * (MAXR + 1) + rest];
+  }
+
+  function dfs(x, y, v, path, cap){
+    if(++nodes > LIMIT) return;
+    if(best && path.length >= best.length) return;
+    var rest = cap - path.length;
+    if(rest <= 0) return;
+    if(v + Math.min(rest, blueLeft(x, y, rest)) <= need) return;
+
+    var cx = [], cy = [], cd = [], cg = [], cv = [], cdist = [];
+    for(var d = 0; d < 4; d++){
+      var nx = x + DIR[d][0], ny = y + DIR[d][1];
+      if(nx < 1 || nx > W || ny < 1 || ny > H) continue;
+      var k = ny*W1 + nx, tid = tg[k];
+      if(tid && tid !== id) continue;
+      var seen = vis[k] || onP[k];
+      var g = seen ? 0 : (S.grid[ny-1][nx-1] === 'B' ? 1 : -1);
+      if(tid === id){
+        if(v + g > need){
+          var st = path.concat([{x:nx,y:ny,d:DIR[d][2],val:g,after:v+g,target:true}]);
+          if(!best || st.length < best.length) best = st;
+        }
+        continue;
+      }
+      cx.push(nx); cy.push(ny); cd.push(d); cg.push(g);
+      cv.push(seen ? 1 : 0); cdist.push(Math.abs(nx-T[0]) + Math.abs(ny-T[1]));
+    }
+    var idx = [0,1,2,3].slice(0, cx.length);
+    idx.sort(function(a,b){
+      if(cv[a] !== cv[b]) return cv[a] - cv[b];
+      if(cg[b] !== cg[a]) return cg[b] - cg[a];
+      return cdist[a] - cdist[b];
+    });
+    for(var i = 0; i < idx.length; i++){
+      var j = idx[i], kk = cy[j]*W1 + cx[j], had = onP[kk];
+      onP[kk] = 1;
+      path.push({x:cx[j], y:cy[j], d:DIR[cd[j]][2], val:cg[j], after:v+cg[j]});
+      dfs(cx[j], cy[j], v + cg[j], path, cap);
+      path.pop();
+      if(!had) onP[kk] = 0;
+      if(nodes > LIMIT) return;
+    }
+  }
+
+  // 先按步数从少到多找最优短路线（覆盖绝大多数实战）；找不到再放开到长路
+  // ① 短路线优先：步数 1~12 各给一小份预算，谁先找到就用谁（实战最需要“能打赢的最短走法”）
+  var QUICK = 12, PERCAP = 10000, SP = S.pos.y*W1 + S.pos.x, FULL_LIMIT = LIMIT;
+  for(var cap = 1; cap <= QUICK; cap++){
+    var startN = nodes;
+    LIMIT = startN + PERCAP;
+    onP = new Uint8Array(N); onP[SP] = 1;
+    dfs(S.pos.x, S.pos.y, S.score, [], cap);
+    if(best) break;
+  }
+  LIMIT = FULL_LIMIT;
+  // ② 还是找不到：放开到 18 步再赌一把（分数差得多的目标只能靠长路）
+  if(!best){
+    nodes = 0;
+    onP = new Uint8Array(N); onP[SP] = 1;
+    dfs(S.pos.x, S.pos.y, S.score, [], 18);
+  }
+  if(best) return {id:id, steps:best, need:need};
+  return {id:id, steps:null, need:need, limitHit:nodes >= LIMIT};
+}
+function getPlan(id){
+  if(!S.pos || !S.tgt[id] || S.beaten.indexOf(id) > -1) return null;
+  if(Object.prototype.hasOwnProperty.call(S.plan, id)) return S.plan[id];
+  var r = null;
+  try{ r = planTarget(id); }catch(e){ r = {id:id, steps:null, limitHit:false}; }
+  if(r && !r.steps) r = r.limitHit ? {id:id, steps:null, limitHit:true} : null;
+  S.plan[id] = r;
+  return r;
+}
+
+/* ================= 渲染 ================= */
+function renderBoard(){
+  var b = $('board');
+  b.innerHTML = '';
+  var route = {}, goal = null;
+  if(S.sel > -1 && S.plan[S.sel]){
+    var st = S.plan[S.sel].steps;
+    st.forEach(function(s,i){ route[key(s.x,s.y)] = i + 1; });
+    goal = key(st[st.length-1].x, st[st.length-1].y);
+  }
+  for(var y = 1; y <= H; y++){
+    for(var x = 1; x <= W; x++){
+      var v = S.grid[y-1][x-1], k = key(x,y);
+      var c = document.createElement('div');
+      var cls = 'cell' + (v === 'R' ? ' r' : '') + (S.visited[k] ? ' v' : '');
+      var tid = null;
+      ORDER.forEach(function(t){
+        var p = S.tgt[t];
+        if(p && p[0] === x && p[1] === y) tid = t;
+      });
+      var isMe = S.pos && S.pos.x === x && S.pos.y === y;
+      if(route[k]) cls += ' route';
+      if(goal === k) cls += ' goalcell';
+      if(isMe) cls += ' me';
+
+      var html = '';
+      if(route[k]) html += '<span class="ord">' + route[k] + '</span>';
+      if(tid){
+        var done = S.beaten.indexOf(tid) > -1;
+        html += '<span class="badge">' + (done ? '✓' : S.tscore[tid]) + '</span>' +
+                '<span class="face nm" style="opacity:' + (done ? '.3' : '1') + '">' + CH[tid] + '</span>';
+      }else if(isMe){
+        html += '<span class="face">你</span>';
+      }
+      c.innerHTML = html;
+      c.className = cls;
+      (function(x2,y2){ c.addEventListener('click', function(){ stepTo(x2,y2); }); })(x,y);
+      b.appendChild(c);
+    }
+  }
+  $('scoreVal').textContent = S.score;
+  $('startVal').textContent = S.startScore;
+}
+function renderTargets(){
+  var row = $('tgtRow');
+  row.innerHTML = '';
+  ORDER.forEach(function(id){
+    var done = S.beaten.indexOf(id) > -1;
+    var has = Object.prototype.hasOwnProperty.call(S.plan, id);
+    var r = S.plan[id];
+    var bt = document.createElement('button');
+    bt.className = 'tgt' + (done ? ' cant' : (has ? (r ? ' can' : ' cant') : '')) + (S.sel === id ? ' sel' : '');
+    bt.innerHTML = FULL[id] + '<span class="req">' + S.tscore[id] + '分 · ' +
+      (done ? '已击败' : (has ? (r ? r.steps.length + '步' : '算不出') : '待算')) + '</span>';
+    bt.addEventListener('click', function(){
+      if(done){ toast(FULL[id] + ' 已击败'); return; }
+      var p = getPlan(id);
+      if(!p){ S.sel = -1; renderTargets(); renderSteps(); renderBoard();
+              toast('这盘算不出来：分数差太多或路太绕（需要 ' + (S.tscore[id] + 1) + ' 分以上）'); return; }
+      S.sel = (S.sel === id ? -1 : id);
+      renderBoard(); renderTargets(); renderSteps();
+    });
+    row.appendChild(bt);
+  });
+}
+function renderSteps(){
+  var box = $('steps');
+  box.innerHTML = '';
+  if(S.sel < 0 || !S.plan[S.sel]){
+    var d = document.createElement('div');
+    d.className = 'step';
+    d.innerHTML = '<span class="txt">点一个目标，看怎么走、每步多少分</span>';
+    box.appendChild(d);
+    return;
+  }
+  var r = S.plan[S.sel];
+  r.steps.forEach(function(s,i){
+    var d = document.createElement('div');
+    d.className = 'step';
+    var label = s.target
+      ? '进 ' + FULL[r.id] + ' 格（需 > ' + r.need + '）'
+      : s.d + (s.val > 0 ? ' · 蓝 +1' : (s.val < 0 ? ' · 红 −1' : ' · 灰 0'));
+    d.innerHTML = '<span class="no">' + (i+1) + '</span><span class="txt">' + label +
+      '</span><span class="val">' + s.after + ' 分</span>';
+    box.appendChild(d);
+  });
+}
+function renderScorePanel(){
+  var p = $('scorePanel');
+  p.innerHTML = '';
+  function mk(label, get, set){
+    var d = document.createElement('div');
+    d.className = 'srow';
+    d.innerHTML = '<span class="nm">' + label + '</span><button class="btn2">−</button>' +
+      '<span class="num">' + get() + '</span><button class="btn2">+</button>';
+    var bs = d.querySelectorAll('button');
+    bs[0].addEventListener('click', function(){ set(-1); });
+    bs[1].addEventListener('click', function(){ set(1); });
+    p.appendChild(d);
+  }
+  mk('起始分', function(){ return S.startScore; }, function(dir){
+    S.startScore = Math.max(0, Math.min(30, S.startScore + dir));
+    renderScorePanel(); renderBoard(); save();
+  });
+  ORDER.forEach(function(id){
+    var d = document.createElement('div');
+    d.className = 'srow';
+    d.innerHTML = '<button class="who" title="换身份位置">' + FULL[id] + '⇄</button>' +
+      '<button class="btn2">−</button><span class="num">' + S.tscore[id] + '</span><button class="btn2">+</button>';
+    var bs = d.querySelectorAll('button');
+    bs[0].addEventListener('click', function(){
+      var i = ORDER.indexOf(id), nx = ORDER[(i + 1) % ORDER.length];
+      var a = S.tgt[id], b = S.tgt[nx];
+      S.tgt[id] = b; S.tgt[nx] = a;
+      S.plan = {};
+      renderScorePanel(); renderBoard(); renderTargets(); renderSteps();
+      toast(FULL[id] + ' 和 ' + FULL[nx] + ' 对调了位置');
+      save();
+    });
+    bs[1].addEventListener('click', function(){
+      S.tscore[id] = Math.max(1, Math.min(30, S.tscore[id] - 1)); S.plan = {};
+      renderScorePanel(); renderBoard(); renderTargets(); renderSteps(); save();
+    });
+    bs[2].addEventListener('click', function(){
+      S.tscore[id] = Math.max(1, Math.min(30, S.tscore[id] + 1)); S.plan = {};
+      renderScorePanel(); renderBoard(); renderTargets(); renderSteps(); save();
+    });
+    p.appendChild(d);
+  });
+  var tip = document.createElement('div');
+  tip.className = 'stip';
+  tip.textContent = '点名字可和下一个角色对调位置（地图 2~4 的头像很小，请按游戏内核对）；分数按卡面改。';
+  p.appendChild(tip);
+}
+
+/* ================= 获得技能（登阶奖励） ================= */
+var GAIN = {
+  2:{n:'称象', suit:'♥ 红桃', t:'锁定技，当你受到伤害后，你亮出牌堆顶的四张牌，然后获得其中任意张点数之和不大于 13 的牌。',
+     f:'登阶奖励：获得「称象」，并解锁【承命】红桃。'},
+  3:{n:'慷忾', suit:'♠ 黑桃', t:'锁定技，每回合限两次，当一名角色成为【杀】的目标后，若你与其距离 1 以内，你摸一张牌，然后可以交给其一张牌并展示之；若此牌为装备牌，其可以使用之。',
+     f:'登阶奖励：获得「慷忾」，并解锁【承命】黑桃。'},
+  4:{n:'落英', suit:'♣ 梅花', t:'当其他角色的一张梅花牌因弃置或判定而置入弃牌堆后，你可以获得之；弃牌阶段，你的梅花牌不计入手牌上限。',
+     f:'登阶奖励：获得「落英」，并解锁【承命】梅花。'},
+  5:{n:'将驰', suit:'♦ 方块', t:'出牌阶段开始时，你可以选择一项：①摸三张牌，本回合手牌上限 +2 且不能使用或打出【杀】；②摸一张牌，然后直到你下回合开始或下次发动此技能，当你受到伤害时，你摸一张牌；③本回合你可以多使用一张【杀】，且本阶段使用【杀】无距离限制。',
+     f:'登阶奖励：获得「将驰」，并解锁【承命】方块。'},
+  6:{n:'刘协 · 帝王之血', suit:'体力上限 +1', t:'你加 1 点体力上限并回复 1 点体力；【承命】的发动时机改为「出牌阶段或当你成为【杀】目标时」。',
+     f:'不解锁花色，只放宽【承命】的时机；体力上限已同步到上面的“登极”面板。'}
+};
+function showGain(id){
+  var g = GAIN[id]; if(!g) return;
+  var bro = id !== 6;
+  $('gName').textContent = g.n;
+  $('gSuit').textContent = '· ' + g.suit;
+  $('gText').textContent = g.t;
+  $('gFoot').textContent = g.f + (bro ? '　（①~④的技能只保留一个，新获得的替换旧的）' : '');
+  $('gainModal').classList.add('show');
+}
+function hideGain(){ $('gainModal').classList.remove('show'); }
+
+/* ================= 登极 ================= */
+function renderGoals(){
+  var row = $('goalRow');
+  row.innerHTML = '';
+  ORDER.forEach(function(id){
+    var on = S.beaten.indexOf(id) > -1;
+    var d = document.createElement('div');
+    d.className = 'goal' + (on ? ' on' : '');
+    d.dataset.t = id;
+    d.innerHTML = '<div class="nm">' + FULL[id] + '</div><div class="sl">' +
+      (id === 6 ? '上限+1' : '解锁' + {3:'♠', 5:'♦', 4:'♣', 2:'♥'}[id]) + '</div>';
+    d.addEventListener('click', function(){
+      var i = S.beaten.indexOf(id);
+      if(i > -1){
+        S.beaten.splice(i,1);
+        if(S.skill === id) S.skill = 0;
+      }else{
+        S.beaten.push(id);
+        if(id !== 6) S.skill = id;
+      }
+      S.plan = {};
+      renderGoals(); renderSuits(); renderBoard(); renderTargets(); renderSteps(); save();
+      toast(i > -1 ? FULL[id] + ' 取消击败' : FULL[id] + ' 已击败');
+      if(i < 0) showGain(id);
+    });
+    row.appendChild(d);
+  });
+  $('hpVal').textContent = 3 + (S.beaten.indexOf(6) > -1 ? 1 : 0);
+  var all = ORDER.every(function(i){ return S.beaten.indexOf(i) > -1; });
+  $('hpTail').textContent = all ? '五个目标已全部击败，登极失效' : '游戏开始／受伤后登阶';
+  renderSkills();
+}
+
+/* ============ 已获得技能（实时效果） ============ */
+function renderSkills(){
+  var box = $('skList');
+  if(!box) return;
+  if(S.skill && S.beaten.indexOf(S.skill) < 0) S.skill = 0;
+  if(!S.skill){
+    var left = ORDER.filter(function(i){ return i !== 6 && S.beaten.indexOf(i) > -1; });
+    if(left.length) S.skill = left[left.length - 1];
+  }
+  var xie = S.beaten.indexOf(6) > -1;
+  box.innerHTML = '';
+  if(!S.skill && !xie){
+    var e = document.createElement('div');
+    e.className = 'skempty';
+    e.textContent = '还没有技能效果：登阶打赢曹家兄弟，这里会立刻出现对应技能和完整描述；打赢刘协会加上体力上限。';
+    box.appendChild(e);
+    $('skSub').textContent = '登阶打赢后自动显示效果';
+    return;
+  }
+  function card(id, tagTxt){
+    var g = GAIN[id];
+    var d = document.createElement('div');
+    d.className = 'skcard';
+    d.innerHTML = '<div class="h"><span class="n">' + (id === 6 ? '刘协 · 体力上限 +1' : g.n) +
+      '</span><span class="s">' + (id === 6 ? '' : g.suit) + '</span></div>' +
+      '<div class="d">' + g.t + '</div>' +
+      '<div class="s" style="margin-top:5px">' + tagTxt + '</div>';
+    box.appendChild(d);
+  }
+  if(S.skill) card(S.skill, '当前保留的技能（①~④只留一个，新的替换旧的）');
+  if(xie) card(6, '已击败刘协：体力上限 ' + $('hpVal').textContent + '，承命可在成为【杀】目标时发动');
+  $('skSub').textContent = '随着登阶结果实时变化';
+}
+
+/* ================= 承命 ================= */
+function renderSuits(){
+  var box = $('suitRow');
+  box.innerHTML = '';
+  SUITS.forEach(function(o){
+    var on = S.beaten.indexOf(o.id) > -1;
+    var d = document.createElement('div');
+    d.className = 'suit' + (on ? ' on' : '');
+    d.dataset.s = o.k;
+    d.innerHTML = '<div class="s">' + o.s + '</div><div class="t">' + o.t + '</div>';
+    box.appendChild(d);
+  });
+  $('cmTimes').textContent = S.cm + 1;
+  var kinds = SUITS.filter(function(o){ return o.k !== 'slash' && S.beaten.indexOf(o.id) > -1; }).length;
+  $('cmHint').textContent = kinds ? ('重铸 ' + (S.cm + 1) + ' 张同花色 → 换 1 张') : '尚未解锁花色';
+  $('slashTip').style.display = (S.beaten.indexOf(6) > -1) ? 'block' : 'none';
+}
+
+/* ================= 念影 ================= */
+function renderNy(){
+  var box = $('nyList');
+  box.innerHTML = '';
+  NY.forEach(function(o,i){
+    var d = document.createElement('div');
+    d.className = 'nycard' + (o.once && S.nyUsed[i] ? ' used' : '');
+    d.innerHTML = '<div class="hd"><span class="nm">' + o.n + '</span><span class="tag">' +
+      (o.once ? (S.nyUsed[i] ? '已用' : '限一次') : '可重复') + '</span></div>' +
+      '<div class="ds">' + o.d + '</div>';
+    if(o.once){
+      d.addEventListener('click', function(){
+        S.nyUsed[i] = !S.nyUsed[i]; renderNy(); save();
+      });
+    }
+    box.appendChild(d);
+  });
+}
+
+/* ================= 计时（30 秒） ================= */
+var DURATION = 30000;
+function startTimer(){          // 首次操作时才开始跑表
+  if(S.t0) return;
+  S.t0 = Date.now();
+  tick();
+  S.tid = setInterval(tick, 100);
+}
+function resetClock(){ stopTimer(); S.t0 = null; tick(); }
+function stopTimer(){ if(S.tid){ clearInterval(S.tid); S.tid = null; } }
+function tick(){
+  var left = S.t0 ? Math.max(0, DURATION - (Date.now() - S.t0)) : DURATION;
+  $('tbar').style.width = (left / (DURATION/100)) + '%';
+  $('tleft').textContent = (left/1000).toFixed(1) + 's';
+  if(left === 0){
+    stopTimer();
+    toast('30 秒到：本次登阶失败（按规则回到本次开始时的状态）');
+  }
+}
+
+/* ================= 事件 ================= */
+$('btnRand').addEventListener('click', function(){
+  var i = Math.floor(Math.random() * MAPS.length);      // 四张图等概率，和规则一致
+  loadMap(i);
+  toast('随机刷新：地图 ' + (i+1) + ' · 起始 ' + S.startScore + ' 分');
+});
+$('gainModal').addEventListener('click', function(){ hideGain(); });
+(function(){
+  var bs = document.querySelectorAll('[data-map]');
+  for(var i = 0; i < bs.length; i++){
+    (function(btn){
+      btn.addEventListener('click', function(){ loadMap(Number(btn.dataset.map)); });
+    })(bs[i]);
+  }
+})();
+$('btnScore').addEventListener('click', function(){
+  $('scorePanel').classList.toggle('show');
+  this.classList.toggle('on');
+});
+$('scPlus').addEventListener('click', function(){ S.score++; S.plan = {}; renderBoard(); renderTargets(); renderSteps(); save(); });
+$('scMinus').addEventListener('click', function(){ S.score--; S.plan = {}; renderBoard(); renderTargets(); renderSteps(); save(); });
+$('undoBtn').addEventListener('click', undo);
+$('resetBtn').addEventListener('click', resetRun);
+$('cmPlus').addEventListener('click', function(){ S.cm++; renderSuits(); save(); });
+$('cmMinus').addEventListener('click', function(){ if(S.cm>0) S.cm--; renderSuits(); save(); });
+$('cmReset').addEventListener('click', function(){ S.cm = 0; renderSuits(); save(); toast('承命次数归零'); });
+
+/* ================= 启动 ================= */
+(function(){
+  var ok = load();
+  S.nyUsed = NY.map(function(o,i){ return !!(S.nyUsed && S.nyUsed[i]); });
+  renderNy();
+  if(!ok){
+    loadMap(0);
+  }else{
+    renderMapBtns(); renderGoals(); renderBoard(); renderTargets(); renderSteps();
+    renderScorePanel(); renderSuits(); resetClock();
+  }
+})();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>
