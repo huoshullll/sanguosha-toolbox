@@ -294,14 +294,28 @@ def fmt_time(iso):
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else "tools-export"
     out = sys.argv[2] if len(sys.argv) > 2 else "site"
+    icon_src = sys.argv[3] if len(sys.argv) > 3 else ""
 
     manifest = json.load(open(os.path.join(src, "manifest.json"), encoding="utf-8"))
 
+    # 可选：图标包（icon-manifest.json + icons/<id>.webp）
+    icon_map = {}
+    if icon_src:
+        icon_manifest_path = os.path.join(icon_src, "icon-manifest.json")
+        if os.path.exists(icon_manifest_path):
+            for it in json.load(open(icon_manifest_path, encoding="utf-8")):
+                icon_map[it["id"]] = os.path.join(icon_src, it["iconFile"])
+
     out = os.path.abspath(out)
     tools_dir = os.path.join(out, "tools")
+    icons_dir = os.path.join(out, "icons")
     os.makedirs(tools_dir, exist_ok=True)
-    for name in os.listdir(tools_dir):
-        os.remove(os.path.join(tools_dir, name))
+    if icon_map:
+        os.makedirs(icons_dir, exist_ok=True)
+    for d in (tools_dir, icons_dir):
+        if os.path.isdir(d):
+            for name in os.listdir(d):
+                os.remove(os.path.join(d, name))
 
     rows = []
     skipped = []
@@ -316,12 +330,20 @@ def main():
             continue
         slug = item["id"][:8]
         shutil.copyfile(path, os.path.join(tools_dir, slug + ".html"))
+
+        icon_url = ""
+        icon_file = icon_map.get(item["id"])
+        if icon_file and os.path.exists(icon_file):
+            ext = os.path.splitext(icon_file)[1].lower() or ".webp"
+            shutil.copyfile(icon_file, os.path.join(icons_dir, slug + ext))
+            icon_url = f"icons/{slug}{ext}"
+
         rows.append({
             "slug": slug,
             "name": item["name"],
             "description": item.get("description") or "",
             "updated": fmt_time(item.get("updatedAt")),
-            "icon": "",
+            "icon": icon_url,
         })
 
     html = PAGE.format(
