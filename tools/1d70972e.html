@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>魔曹操 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#101214;
+    --panel:#1a1e22;
+    --panel-2:#242a30;
+    --line:#3a444d;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#8e2b33;
+    --red-soft:#c6515a;
+    --text:#e8e4dc;
+    --muted:#8d9aa3;
+    --card:#f4efe4;
+    --card-line:#b8935f;
+    --ink:#2b2118;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1100px 560px at 50% -10%, #1e2429 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:900px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:16px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.3em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.22);text-indent:.3em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+
+  /* 体力 */
+  .hp-row{
+    display:flex;align-items:center;justify-content:center;gap:16px;
+    padding:6px 0 4px;
+  }
+  .hp-ctl{
+    width:46px;height:44px;border-radius:12px;border:1px solid var(--line);
+    background:#1b2126;color:var(--text);font-size:1.25rem;cursor:pointer;line-height:1;
+  }
+  .hp-ctl:active{background:#2a3238;}
+  .hp-box{text-align:center;min-width:96px;}
+  .hp-value{
+    font-size:2.6rem;font-weight:700;color:var(--gold);line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .hp-value.low{color:var(--red-soft);}
+  .hp-label{font-size:.66rem;color:var(--muted);letter-spacing:.16em;margin-top:6px;}
+
+  .pool-box{margin-top:12px;border-top:1px dashed #333c44;padding-top:10px;}
+  .pool-line{
+    display:flex;gap:8px;align-items:baseline;font-size:.72rem;line-height:1.75;color:#b9c2c9;
+    margin-bottom:2px;
+  }
+  .pool-key{
+    flex:0 0 34px;color:var(--muted);font-size:.68rem;letter-spacing:.08em;
+  }
+  .pool-val{color:#dfe5ea;}
+  .pool-val .sp{color:var(--gold);}
+
+  .draw-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:14px 0 12px;}
+  .draw-main{
+    flex:1 1 auto;
+    border:1px solid var(--gold);background:#2c3138;color:var(--gold);
+    border-radius:12px;padding:12px 18px;font-size:.9rem;letter-spacing:.14em;cursor:pointer;
+    box-shadow:0 4px 0 #0b0d0f;white-space:nowrap;
+  }
+  .draw-main:active{transform:translateY(3px);box-shadow:0 1px 0 #0b0d0f;}
+
+  .result{display:flex;gap:10px;}
+  .result:empty{display:none;}
+  .ecard{
+    flex:1 1 0;background:var(--card);border:1px solid var(--card-line);border-radius:12px;
+    padding:10px 10px 11px;color:var(--ink);position:relative;
+    box-shadow:0 8px 18px rgba(0,0,0,.4);
+  }
+  .ecard .inner{position:absolute;inset:4px;border:1px solid rgba(184,147,95,.32);border-radius:9px;pointer-events:none;}
+  .ename{font-size:1.05rem;font-weight:700;letter-spacing:.06em;text-align:center;}
+  .emeta{font-size:.6rem;text-align:center;color:#8a7455;margin-top:3px;letter-spacing:.04em;}
+  .eskill{font-size:.72rem;line-height:1.5;color:#4a3a29;margin-top:8px;}
+  .ecard.special{border-color:var(--red);}
+  .ecard.special .emeta{color:#9e2f38;}
+
+  /* 霸朝 */
+  .steps{list-style:none;counter-reset:s;}
+  .steps li{
+    counter-increment:s;position:relative;padding-left:26px;margin-bottom:9px;
+    font-size:.76rem;line-height:1.6;color:#d3d9de;
+  }
+  .steps li:last-child{margin-bottom:0;}
+  .steps li::before{
+    content:counter(s);position:absolute;left:0;top:1px;width:18px;height:18px;
+    border-radius:50%;border:1px solid var(--gold-dim);color:var(--gold);
+    font-size:.62rem;line-height:17px;text-align:center;
+  }
+  .steps b{color:var(--gold);font-weight:600;}
+  .rumo{
+    margin-top:12px;border-top:1px dashed #333c44;padding-top:10px;
+    font-size:.72rem;line-height:1.6;color:#b7b0a4;
+  }
+  .rumo b{color:var(--red-soft);font-weight:600;}
+
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .hp-value{font-size:2.2rem;}
+    .ecard{padding:9px 8px 10px;}
+    .ename{font-size:.95rem;}
+    .eskill{font-size:.68rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">魔曹操</div>
+  </header>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">〖覆载〗</div></div>
+
+    <div class="hp-row">
+      <button class="hp-ctl" id="hpMinus">−</button>
+      <div class="hp-box">
+        <div class="hp-value" id="hpValue">4</div>
+        <div class="hp-label">体力值</div>
+      </div>
+      <button class="hp-ctl" id="hpPlus">＋</button>
+    </div>
+
+    <div class="pool-box">
+      <div class="pool-line"><span class="pool-key">武器</span><span class="pool-val" id="poolW">—</span></div>
+      <div class="pool-line"><span class="pool-key">防具</span><span class="pool-val" id="poolA">—</span></div>
+    </div>
+
+    <div class="draw-row">
+      <button class="draw-main" id="rollBtn">掷 覆 载</button>
+    </div>
+
+    <div class="result" id="result"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">〖霸朝〗</div></div>
+    <ol class="steps">
+      <li>出牌阶段开始时，令<b>所有其他角色</b>同时选择是否交给你一张牌。</li>
+      <li>可对<b>未交给你非基本牌</b>的一名角色造成 1 点伤害（<b>自己也在此列</b>）。</li>
+      <li>若选择<b>自己</b>：本阶段你使用<b>当前手牌</b>无次数与距离限制，并<b>入魔</b>。</li>
+    </ol>
+    <div class="rumo">
+      <b>入魔</b>：每轮结束时，若你本轮未造成过伤害，失去 1 点体力。<br>
+      选自己会先吃 1 点伤害 → 体力变化 → 〖覆载〗重掷。
+    </div>
+  </section>
+
+</div>
+
+<script>
+const EQ = {"crossbow":{"n":"诸葛连弩","type":"w","range":1,"d":"锁定技，你于出牌阶段内使用【杀】无次数限制。"},"ice_sword":{"n":"寒冰剑","type":"w","range":2,"d":"当你使用【杀】对目标角色造成伤害时，若该角色有牌，你可以防止此伤害，然后依次弃置其两张牌。"},"qinggang_sword":{"n":"青釭剑","type":"w","range":2,"d":"锁定技，你的【杀】无视目标角色的防具。"},"double_swords":{"n":"雌雄双股剑","type":"w","range":2,"d":"当你指定异性角色为【杀】的目标后，你可以令其选择一项：弃置一张手牌，或令你摸一张牌。"},"guding_blade":{"n":"古锭刀","type":"w","range":2,"d":"锁定技。每当你使用【杀】对目标角色造成伤害时，若该角色没有手牌，此伤害+1。"},"axe":{"n":"贯石斧","type":"w","range":3,"d":"当你使用的【杀】被【闪】抵消后，你可以弃置两张牌，则此【杀】继续造成伤害。"},"blade":{"n":"青龙偃月刀","type":"w","range":3,"d":"当你使用的【杀】被【闪】抵消后，你可以对该角色再使用一张【杀】（不能选择额外目标）。"},"spear":{"n":"丈八蛇矛","type":"w","range":3,"d":"你可以将两张手牌当【杀】使用或打出。"},"halberd":{"n":"方天画戟","type":"w","range":4,"d":"锁定技，你使用最后的手牌【杀】可以额外选择至多两名目标。"},"fan":{"n":"朱雀羽扇","type":"w","range":4,"d":"当你声明使用普【杀】后，你可以将此【杀】改为火【杀】。"},"kylin_bow":{"n":"麒麟弓","type":"w","range":5,"d":"当你使用【杀】对目标角色造成伤害时，你可以弃置其装备区里的一张坐骑牌。"},"vine":{"n":"藤甲","type":"a","len":2,"d":"锁定技。【南蛮入侵】、【万箭齐发】和普通【杀】对你无效。每当你受到火焰伤害时，此伤害+1。"},"eight_diagram":{"n":"八卦阵","type":"a","len":3,"d":"当你需要使用或打出一张【闪】时，你可以进行判定：若结果为红色，视为你使用或打出了一张【闪】。"},"nioh_shield":{"n":"仁王盾","type":"a","len":3,"d":"锁定技，黑色【杀】对你无效。"},"silver_lion":{"n":"白银狮子","type":"a","len":4,"d":"锁定技。每当你受到伤害时，若此伤害大于1点，防止多余的伤害。每当你失去装备区里的【白银狮子】后，你回复1点体力。"},"seven_stars_sword":{"n":"七宝刀","type":"w","range":2,"d":"锁定技，你使用【杀】无视目标防具，若目标角色未损失体力值，此【杀】伤害+1。"},"baipi_blade":{"n":"百辟刀","type":"w","range":2,"d":"当你使用【杀】对目标角色造成伤害后，你可以获得其一张手牌。"},"xingtian_axe":{"n":"刑天破军斧","type":"w","range":4,"d":"当你于出牌阶段内使用牌指定唯一目标后，你可以弃置两张牌，令其本回合不能使用或打出手牌且防具无效。"}};
+
+/* 随机池：与新月杀 ol_mo/skills/fuzai.lua 一致 */
+const WEAPON_POOL = {
+  1: ['crossbow'],
+  2: ['ice_sword', 'qinggang_sword', 'double_swords', 'guding_blade'],
+  3: ['axe', 'blade', 'spear'],
+  4: ['halberd', 'fan'],
+  5: ['kylin_bow']
+};
+const ARMOR_POOL = {
+  2: ['vine'],
+  3: ['eight_diagram', 'nioh_shield'],
+  4: ['silver_lion']
+};
+const SPECIAL = ['seven_stars_sword', 'baipi_blade', 'xingtian_axe'];
+
+const S = { hp: 4, rolled: false };
+
+const $ = id => document.getElementById(id);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+
+/* 武器：体力 2/4 或超出 1~5 时，10% 走特殊池 */
+function rollWeapon(hp){
+  const gate = (hp === 2 || hp === 4 || hp < 1 || hp > 5);
+  if(gate && randInt(1, 100) <= 10){
+    if(hp === 2) return { id: pick(SPECIAL.slice(0, 2)), special: true };
+    if(hp === 4) return { id: 'xingtian_axe', special: true };
+    return { id: pick(SPECIAL), special: true };
+  }
+  let idx = hp;
+  if(hp < 1 || hp > 5) idx = randInt(1, 5);   // 攻击范围无法满足 → 完全随机
+  return { id: pick(WEAPON_POOL[idx]), special: false };
+}
+
+/* 防具：牌名字数 = 体力值；体力不在 2~4 时随机 2~4 字 */
+function rollArmor(hp){
+  let idx = hp;
+  if(hp < 2 || hp > 4) idx = randInt(2, 4);
+  return { id: pick(ARMOR_POOL[idx]), special: false };
+}
+
+function poolText(hp){
+  const w = [], a = [];
+  const gate = (hp === 2 || hp === 4 || hp < 1 || hp > 5);
+  let idx = hp;
+  if(hp < 1 || hp > 5) idx = 0;               // 0 = 全池
+  if(idx === 0){
+    [1,2,3,4,5].forEach(i => WEAPON_POOL[i].forEach(x => w.push(EQ[x].n)));
+  }else{
+    WEAPON_POOL[idx].forEach(x => w.push(EQ[x].n));
+  }
+  let aidx = hp;
+  if(hp < 2 || hp > 4){
+    [2,3,4].forEach(i => ARMOR_POOL[i].forEach(x => a.push(EQ[x].n)));
+  }else{
+    ARMOR_POOL[aidx].forEach(x => a.push(EQ[x].n));
+  }
+  const wSp = gate ? (hp === 2 ? '七宝刀／百辟刀' : (hp === 4 ? '刑天破军斧' : '七宝刀／百辟刀／刑天破军斧')) : '';
+  return { w: w.join('、'), a: a.join('、'), sp: wSp };
+}
+
+function renderPools(){
+  const p = poolText(S.hp);
+  $('poolW').innerHTML = p.w + (p.sp ? '　<span class="sp">10% → ' + p.sp + '</span>' : '');
+  $('poolA').textContent = p.a;
+}
+
+function renderHp(){
+  const v = $('hpValue');
+  v.textContent = S.hp >= 6 ? '6+' : String(S.hp);
+  v.classList.toggle('low', S.hp <= 1);
+  renderPools();
+}
+
+function cardEl(id, special){
+  const e = EQ[id];
+  const card = document.createElement('div');
+  card.className = 'ecard' + (special ? ' special' : '');
+  const inner = document.createElement('div');
+  inner.className = 'inner';
+  const nm = document.createElement('div');
+  nm.className = 'ename';
+  nm.textContent = e.n;
+  const meta = document.createElement('div');
+  meta.className = 'emeta';
+  meta.textContent = e.type === 'w' ? ('武器 · 攻击范围 ' + e.range) : ('防具 · ' + e.len + ' 字');
+  const sk = document.createElement('div');
+  sk.className = 'eskill';
+  sk.textContent = e.d;
+  card.appendChild(inner); card.appendChild(nm); card.appendChild(meta); card.appendChild(sk);
+  return card;
+}
+
+function roll(){
+  const w = rollWeapon(S.hp);
+  const a = rollArmor(S.hp);
+  const box = $('result');
+  box.innerHTML = '';
+  box.appendChild(cardEl(w.id, w.special));
+  box.appendChild(cardEl(a.id, false));
+  S.rolled = true;
+}
+
+/* 体力变化 → 覆载立刻重掷（装备跟着体力一起变） */
+function changeHp(d){
+  const next = Math.max(0, Math.min(6, S.hp + d));
+  if(next === S.hp) return;
+  S.hp = next;
+  renderHp();
+  if(S.rolled) roll();
+}
+
+$('hpMinus').addEventListener('click', () => changeHp(-1));
+$('hpPlus').addEventListener('click', () => changeHp(1));
+$('rollBtn').addEventListener('click', roll);
+
+renderHp();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

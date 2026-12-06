@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>牌名记录</title>
+<style>
+  :root{
+    --bg:#141014; --panel:#231a20; --panel-2:#2d2229; --line:#4a3540;
+    --gold:#d8b071; --gold-dim:#9c7c4d; --red:#9e2f38;
+    --text:#efe4d8; --muted:#a2938a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%), var(--bg);
+    color:var(--text); font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 34px; -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+  header{text-align:center;margin-bottom:16px;}
+  .title{
+    font-size:1.7rem;letter-spacing:.3em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.3em;
+  }
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:13px 13px 15px;margin-bottom:13px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:center;gap:8px;margin-bottom:11px;}
+  .sec-title{font-size:.92rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+  .sec-tag{font-size:.68rem;color:var(--muted);letter-spacing:.04em;}
+  .right{margin-left:auto;display:flex;gap:7px;}
+
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);border-radius:10px;
+    padding:7px 12px;font-size:.73rem;letter-spacing:.05em;cursor:pointer;transition:.15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{color:var(--muted);}
+
+  .tabs{display:flex;gap:7px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px;}
+  .tab{
+    flex:0 0 auto;border:1px solid var(--line);background:#1f171d;color:var(--muted);
+    border-radius:999px;padding:6px 14px;font-size:.74rem;letter-spacing:.06em;cursor:pointer;
+  }
+  .tab.on{background:#3a2a31;border-color:var(--gold-dim);color:var(--gold);}
+
+  .grp{margin-bottom:10px;}
+  .grp:last-child{margin-bottom:0;}
+  .grp-label{
+    font-size:.68rem;color:var(--gold-dim);letter-spacing:.14em;margin:0 0 7px 2px;
+    display:flex;align-items:center;gap:7px;
+  }
+  .grp-label::after{content:"";flex:1 1 auto;height:1px;background:linear-gradient(90deg,rgba(156,124,77,.55),transparent);}
+
+  .chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .chip{
+    border:1px solid var(--line);background:#1f171d;color:var(--text);border-radius:11px;
+    padding:11px 4px;font-size:.84rem;letter-spacing:.04em;cursor:pointer;
+    text-align:center;transition:transform .1s,background .15s,border-color .15s,color .15s;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .chip:active{transform:scale(.95);}
+  .chip.done{
+    background:#3d2c1f;border-color:var(--gold);color:var(--gold);font-weight:600;
+    box-shadow:inset 0 0 0 1px rgba(216,176,113,.35);
+  }
+
+  .input-row{display:flex;gap:8px;margin-top:10px;}
+  .input-row input{
+    flex:1 1 auto;min-width:0;background:#1b1319;border:1px solid var(--line);border-radius:10px;
+    color:var(--text);padding:9px 11px;font-size:.8rem;outline:none;
+  }
+  .input-row input::placeholder{color:#7d6d66;}
+
+  .log{display:flex;flex-wrap:wrap;gap:7px;}
+  .item{
+    display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gold-dim);
+    background:#2a2028;border-radius:9px;padding:6px 10px;font-size:.76rem;cursor:pointer;color:var(--text);
+  }
+  .item .idx{color:var(--gold-dim);font-variant-numeric:tabular-nums;font-size:.68rem;}
+  .item:active{background:#3a2a31;}
+  .empty{font-size:.75rem;color:#7d6d66;letter-spacing:.06em;}
+
+  .collapsible{cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px;}
+  .caret{display:inline-block;color:var(--gold-dim);font-size:.72em;transition:transform .18s;}
+  section.collapsed .caret{transform:rotate(-90deg);}
+  section.collapsed .log{display:none;}
+  section.collapsed{padding-bottom:13px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:8px 15px;border-radius:10px;font-size:.74rem;opacity:0;pointer-events:none;
+    transition:.22s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.45rem;}
+    .chips{grid-template-columns:repeat(3,1fr);gap:7px;}
+    .chip{padding:12px 3px;font-size:.8rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header><div class="title">牌名记录</div></header>
+
+  <!-- ===== 记录牌名 ===== -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">记录牌名</div>
+      <div class="sec-tag" id="logCount">0 / 6</div>
+      <div class="right">
+        <button class="btn ghost" id="undoBtn">撤销</button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs"></div>
+    <div id="chips"></div>
+
+    <div class="input-row">
+      <input id="customInput" type="text" placeholder="其他牌名，回车添加" autocomplete="off">
+      <button class="btn ghost" id="addBtn">添加</button>
+    </div>
+  </section>
+
+  <!-- ===== 已记录 ===== -->
+  <section id="logSection">
+    <div class="sec-head">
+      <div class="sec-title collapsible" id="logToggle"><span class="caret">▾</span><span>已记录</span></div>
+      <div class="right">
+        <button class="btn ghost" id="clearBtn">清空</button>
+      </div>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* 每个分类下可有多个小组；小组名为空则不显示标题 */
+const TABS = [
+  { name:'基本', groups:[
+      ['', ['杀','火杀','雷杀','闪','桃','酒']]
+  ]},
+  { name:'锦囊', groups:[
+      ['', ['决斗','过河拆桥','顺手牵羊','无中生有','无懈可击','南蛮入侵','万箭齐发','桃园结义','五谷丰登','借刀杀人','铁索连环','火攻']]
+  ]},
+  { name:'延时', groups:[
+      ['', ['乐不思蜀','兵粮寸断','闪电']]
+  ]},
+  { name:'装备', groups:[
+      ['武器', ['诸葛连弩','青釭剑','雌雄双股剑','寒冰剑','古锭刀','青龙偃月刀','丈八蛇矛','贯石斧','三尖两刃刀','方天画戟','朱雀羽扇','麒麟弓']],
+      ['防具', ['八卦阵','仁王盾','白银狮子','藤甲']],
+      ['坐骑 +1', ['的卢','绝影','爪黄飞电','骅骝']],
+      ['坐骑 −1', ['赤兔','大宛','紫骍']]
+  ]}
+];
+
+const S = { tab: 0, recs: [] };
+const $ = id => document.getElementById(id);
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1300);
+}
+
+function save(){
+  try{ localStorage.setItem('pmjl-v2', JSON.stringify(S.recs)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('pmjl-v2');
+    if(raw){ const d = JSON.parse(raw); if(Array.isArray(d)) S.recs = d.filter(x=>typeof x === 'string'); }
+  }catch(e){}
+}
+
+function tabNames(i){
+  return TABS[i].groups.reduce((a, g)=> a.concat(g[1]), []);
+}
+
+function renderTabs(){
+  const box = $('tabs');
+  box.innerHTML = '';
+  TABS.forEach((t, i)=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (i === S.tab ? ' on' : '');
+    b.textContent = t.name;
+    b.addEventListener('click', ()=>{ S.tab = i; renderTabs(); renderChips(); renderLog(); });
+    box.appendChild(b);
+  });
+}
+
+function makeChip(name){
+  const b = document.createElement('button');
+  b.className = 'chip' + (S.recs.includes(name) ? ' done' : '');
+  b.textContent = name;
+  b.addEventListener('click', ()=> toggle(name));
+  return b;
+}
+
+function renderChips(){
+  const box = $('chips');
+  box.innerHTML = '';
+  TABS[S.tab].groups.forEach(([label, names])=>{
+    const grp = document.createElement('div');
+    grp.className = 'grp';
+    if(label){
+      const l = document.createElement('div');
+      l.className = 'grp-label';
+      l.textContent = label;
+      grp.appendChild(l);
+    }
+    const grid = document.createElement('div');
+    grid.className = 'chips';
+    names.forEach(n=> grid.appendChild(makeChip(n)));
+    grp.appendChild(grid);
+    box.appendChild(grp);
+  });
+}
+
+function toggle(name){
+  const i = S.recs.indexOf(name);
+  if(i === -1){
+    S.recs.push(name);
+    save(); renderChips(); renderLog();
+  }else{
+    S.recs.splice(i, 1);
+    save(); renderChips(); renderLog();
+    toast('取消 ' + name);
+  }
+}
+
+function addCustom(name){
+  name = String(name || '').trim();
+  if(!name) return;
+  if(S.recs.includes(name)){ toast('已记录过 ' + name); return; }
+  S.recs.push(name);
+  save(); renderChips(); renderLog();
+}
+
+function renderLog(){
+  const box = $('log');
+  box.innerHTML = '';
+  $('logCount').textContent = S.recs.length + ' / ' + tabNames(S.tab).length;
+  if(!S.recs.length){
+    const p = document.createElement('div');
+    p.className = 'empty';
+    p.textContent = '还没有记录';
+    box.appendChild(p);
+    return;
+  }
+  S.recs.forEach((name, i)=>{
+    const d = document.createElement('div');
+    d.className = 'item';
+    const k = document.createElement('span');
+    k.className = 'idx';
+    k.textContent = String(i + 1) + '.';
+    const v = document.createElement('span');
+    v.textContent = name;
+    d.appendChild(k); d.appendChild(v);
+    d.addEventListener('click', ()=> toggle(name));
+    box.appendChild(d);
+  });
+}
+
+$('addBtn').addEventListener('click', ()=>{
+  const el = $('customInput');
+  addCustom(el.value);
+  el.value = '';
+  el.focus();
+});
+$('customInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){
+    addCustom(e.target.value);
+    e.target.value = '';
+  }
+});
+$('undoBtn').addEventListener('click', ()=>{
+  if(!S.recs.length){ toast('没有可撤销的记录'); return; }
+  const last = S.recs.pop();
+  save(); renderChips(); renderLog();
+  toast('撤销 ' + last);
+});
+
+/* 已记录：可收起 */
+function setLogOpen(open){
+  $('logSection').classList.toggle('collapsed', !open);
+  try{ localStorage.setItem('pmjl-open', open ? '1' : '0'); }catch(e){}
+}
+$('logToggle').addEventListener('click', ()=>{
+  setLogOpen($('logSection').classList.contains('collapsed'));
+});
+try{ setLogOpen(localStorage.getItem('pmjl-open') !== '0'); }catch(e){ setLogOpen(true); }
+$('clearBtn').addEventListener('click', ()=>{
+  if(!S.recs.length) return;
+  S.recs = [];
+  save(); renderChips(); renderLog();
+});
+
+load();
+renderTabs();
+renderChips();
+renderLog();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>
