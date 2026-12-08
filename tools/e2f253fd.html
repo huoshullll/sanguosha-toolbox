@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12100e">
+<title>友诸葛亮</title>
+<style>
+  :root{
+    --bg:#100e0c;
+    --panel:#1a1714;
+    --panel2:#221d18;
+    --line:rgba(201,162,39,.22);
+    --gold:#c9a227;
+    --gold-2:#e8c968;
+    --red:#c0392b;
+    --red-soft:#e06a5a;
+    --ink:#efe6d6;
+    --ink-dim:#9c9083;
+    --ok:#4a9d5f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% 0%, rgba(201,162,39,.10), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    min-height:100vh;
+    padding:14px 12px calc(150px + env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:440px;margin:0 auto}
+
+  /* 头部 */
+  .hero{display:flex;align-items:flex-end;gap:10px;padding:2px 2px 12px}
+  .hero .name{
+    font-family:"Songti SC","Noto Serif SC",serif;
+    font-size:30px;letter-spacing:.06em;line-height:1;
+    background:linear-gradient(180deg,#f3dfa2,#c9a227 80%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero .meta{display:flex;align-items:center;gap:6px;padding-bottom:2px}
+  .hp{display:flex;gap:3px}
+  .hp i{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 6px rgba(192,57,43,.55)}
+  .king{font-size:12px;color:var(--ink-dim);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+
+  /* 通用卡片 */
+  .card{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px 12px 10px;
+    margin-bottom:10px;
+  }
+  .rowhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .rowhead .t{font-size:13px;color:var(--ink-dim);letter-spacing:.08em}
+  .rowhead .t b{color:var(--gold-2);font-weight:600}
+
+  /* 方式切换按键 */
+  .modes{display:flex;gap:6px}
+  .mode{
+    height:30px;padding:0 12px;border-radius:9px;cursor:pointer;
+    border:1px solid rgba(201,162,39,.22);background:#1c1712;
+    color:var(--ink-dim);font-size:13px;letter-spacing:.08em;
+  }
+  .mode.on{
+    background:linear-gradient(180deg,rgba(201,162,39,.26),rgba(201,162,39,.10));
+    border-color:rgba(232,201,104,.55);color:#ffe6b8;
+    box-shadow:0 0 10px rgba(201,162,39,.18);
+  }
+  .mode:active{transform:scale(.97)}
+
+  /* 可预测牌数 */
+  .nbox{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .nval{font-family:"Songti SC",serif;font-size:44px;line-height:1;color:var(--gold-2);min-width:64px;text-align:center}
+  .nval small{font-size:13px;color:var(--ink-dim);margin-left:2px}
+  .step{
+    width:48px;height:48px;border-radius:12px;border:1px solid var(--line);
+    background:#241e18;color:var(--gold-2);font-size:22px;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+  }
+  .step:active{transform:scale(.95);background:#2c241c}
+  .fang{
+    flex:1;margin-left:4px;height:48px;border-radius:12px;border:1px solid var(--line);
+    background:#241e18;color:var(--ink-dim);font-size:13px;letter-spacing:.04em;cursor:pointer;
+  }
+  .fang.on{background:linear-gradient(180deg,#7a2620,#521812);color:#ffd9a8;border-color:rgba(201,162,39,.5);box-shadow:0 0 12px rgba(192,57,43,.25)}
+
+  /* 预测格 */
+  .slots{display:flex;flex-direction:column;gap:8px}
+  .slot{
+    display:flex;align-items:center;gap:8px;
+    background:#211b15;border:1px solid rgba(201,162,39,.14);border-radius:12px;
+    padding:7px 8px;
+  }
+  .slot.hit{border-color:rgba(74,157,95,.55);background:rgba(74,157,95,.09)}
+  .slot.miss{opacity:.85}
+  .idx{width:20px;text-align:center;font-size:12px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+  .declare{
+    flex:1;height:38px;border-radius:9px;border:1px solid rgba(201,162,39,.2);
+    background:#1a1511;color:var(--ink);font-size:15px;letter-spacing:.08em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .declare .dot{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
+  .declare[data-v="红"] .dot{background:#c0392b;border-color:#e06a5a}
+  .declare[data-v="黑"] .dot{background:#2b2b30;border-color:#5b5b62}
+  .declare[data-v="基本"] .dot{background:#b8860b;border-radius:2px}
+  .declare[data-v="锦囊"] .dot{background:#4a6fa5;border-radius:2px}
+  .declare[data-v="装备"] .dot{background:#5d7f4a;border-radius:2px}
+  .declare:active{transform:scale(.98)}
+  .eye{
+    width:34px;height:38px;border-radius:9px;border:1px solid rgba(201,162,39,.14);
+    background:#191410;color:#6b6156;font-size:12px;cursor:pointer;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .eye:active{transform:scale(.96)}
+  .slot.hidden .declare{color:#4d453c;letter-spacing:.34em;padding-left:.34em}
+  .slot.hidden .declare .dot{display:none}
+  .slot.hidden .eye{color:var(--gold-2);border-color:rgba(232,201,104,.4)}
+  .slot.hidden .tick{opacity:.35}
+  .tick{
+    width:40px;height:38px;border-radius:9px;border:1px solid rgba(201,162,39,.2);
+    background:#1a1511;color:#5c5348;font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .slot.hit .tick{background:rgba(74,157,95,.22);border-color:rgba(74,157,95,.6);color:#a9e3b9}
+
+  /* 结算 */
+  .score{display:flex;align-items:baseline;gap:6px;justify-content:center;margin:2px 0 6px}
+  .score .big{font-family:"Songti SC",serif;font-size:52px;line-height:1;color:var(--gold-2)}
+  .score .of{font-size:18px;color:var(--ink-dim)}
+  .tier{
+    text-align:center;font-size:13px;letter-spacing:.1em;margin-bottom:10px;
+  }
+  .tier.t0{color:var(--red-soft)}
+  .tier.t1{color:#c9a227}
+  .tier.t2{color:#8fc4a1}
+  .tier.t3{color:#7ee0a0}
+  .gains{display:flex;flex-direction:column;gap:7px}
+  .gain{display:flex;align-items:center;gap:8px;font-size:13.5px;color:#cfc4b2;line-height:1.5}
+  .gain .k{flex:0 0 auto;font-size:11px;color:var(--ink-dim);border:1px solid var(--line);border-radius:4px;padding:1px 5px;letter-spacing:.06em}
+  .gain .v{margin-left:auto;font-family:"Songti SC",serif;font-size:19px;color:var(--gold-2);white-space:nowrap}
+  .gain.neg .v{color:var(--red-soft)}
+  .gain.muted .v{color:var(--ink-dim)}
+  .total{
+    margin-top:10px;padding-top:9px;border-top:1px dashed rgba(201,162,39,.22);
+    display:flex;align-items:baseline;justify-content:space-between;font-size:13px;color:var(--ink-dim);
+  }
+  .total b{font-family:"Songti SC",serif;font-size:26px;color:var(--gold-2);font-weight:400}
+
+  /* 底部操作 */
+  .actions{
+    position:fixed;left:0;right:0;bottom:0;z-index:9;
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(16,14,12,0),rgba(16,14,12,.92) 34%);
+    display:flex;gap:8px;max-width:440px;margin:0 auto;
+  }
+  .btn{
+    flex:1;height:50px;border-radius:13px;border:1px solid var(--line);
+    background:#241e18;color:var(--ink);font-size:16px;letter-spacing:.1em;cursor:pointer;
+  }
+  .btn.primary{
+    background:linear-gradient(180deg,#8f2f26,#5c1a14);
+    border-color:rgba(232,201,104,.45);color:#ffe6b8;
+    box-shadow:0 6px 18px rgba(143,47,38,.35);
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.small{flex:0 0 96px;font-size:14px;color:var(--ink-dim)}
+
+  /* 小推荐 */
+  .rec{padding:0;overflow:hidden}
+  .rechead{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:transparent;border:0;padding:12px 14px;cursor:pointer;
+    color:var(--ink-dim);font-size:13px;letter-spacing:.04em;text-align:left;
+  }
+  .rechead-t{color:#bda87a}
+  .chev{
+    flex:0 0 auto;font-size:11px;color:var(--gold);border:1px solid rgba(201,162,39,.3);
+    border-radius:6px;padding:2px 7px;
+  }
+  .recbody{display:none;padding:0 14px 13px}
+  .rec.open .recbody{display:block}
+  .recsk{padding-top:9px;border-top:1px dashed rgba(201,162,39,.16);margin-top:9px}
+  .recsk:first-child{border-top:0;margin-top:0;padding-top:0}
+  .recname{font-family:"Songti SC",serif;font-size:15px;color:var(--gold-2);letter-spacing:.1em;margin-bottom:4px}
+  .recsk p{margin:0;font-size:12.5px;line-height:1.75;color:#a99e8d}
+
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);
+    background:rgba(28,23,18,.96);border:1px solid var(--line);color:#f0e2c6;
+    font-size:13px;padding:9px 14px;border-radius:11px;opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s;z-index:20;max-width:86vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <span class="name">友诸葛亮</span>
+    <span class="meta">
+      <span class="hp"><i></i><i></i><i></i></span>
+      <span class="king">群</span>
+    </span>
+  </div>
+
+  <!-- 可预测牌数 + 方遒 -->
+  <div class="card">
+    <div class="rowhead"><span class="t">可预测牌数</span><span class="t">最多 <b>7</b></span></div>
+    <div class="nbox">
+      <button class="step" id="nMinus">−</button>
+      <div class="nval" id="nVal">3<small>张</small></div>
+      <button class="step" id="nPlus">＋</button>
+      <button class="fang" id="fangBtn">方遒 · 未开</button>
+    </div>
+  </div>
+
+  <!-- 预测 -->
+  <div class="card">
+    <div class="rowhead">
+      <span class="t">卧龙演策 · 声明</span>
+      <span class="modes" id="modes"></span>
+    </div>
+    <div class="slots" id="slots"></div>
+  </div>
+
+  <!-- 结算 -->
+  <div class="card">
+    <div class="score"><span class="big" id="hitNum">0</span><span class="of" id="ofNum">/ 3</span></div>
+    <div class="tier t0" id="tier">全错</div>
+    <div class="gains" id="gains"></div>
+    <div class="total"><span>本次摸牌合计</span><b id="drawTotal">0</b></div>
+  </div>
+
+  <!-- 小推荐 -->
+  <div class="card rec" id="rec">
+    <button class="rechead" id="recHead">
+      <span class="rechead-t">更推荐玩线下春秋演墨版</span>
+      <span class="chev" id="chev">展开</span>
+    </button>
+    <div class="recbody" id="recBody">
+      <div class="recsk">
+        <div class="recname">演策</div>
+        <p>每轮开始时，你可以摸五张牌并将等量张手牌以任意顺序扣置于武将牌上直到本轮结束。当一张牌被使用时，你移去武将牌上的首张牌，每满足一项便摸一张牌：1.两者花色相同；2.两者类别相同。</p>
+      </div>
+      <div class="recsk">
+        <div class="recname">方遒</div>
+        <p>限定技，当你因〖演策〗放置牌后，你可以展示武将牌上的所有牌，直到本轮结束你因〖演策〗获得的牌数翻倍。</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="actions">
+  <button class="btn small" id="resetAll">重置</button>
+  <button class="btn small" id="clearHits">清命中</button>
+  <button class="btn primary" id="settleBtn">结算</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据与状态 ================= */
+const MODES = {
+  颜色: ['红','黑'],
+  类型: ['基本','锦囊','装备']
+};
+const MAXN = 7;
+
+const S = {
+  n: 3,          // 可预测牌数
+  fang: false,   // 本局方遒是否已展示（开着代表本次效果值+1）
+  fangUsed: false, // 方遒是否已消耗（限定技）
+  mode: '颜色',  // 本次演策统一按颜色还是类型预测
+  decl: ['红','黑','红'], // 每格声明
+  hit: [false,false,false],
+  hide: [false,false,false] // 单格是否隐藏声明
+};
+
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem('youzhuge-tool') || 'null');
+    if(!d) return;
+    if(typeof d.n === 'number') S.n = Math.min(MAXN, Math.max(1, d.n));
+    if(typeof d.fang === 'boolean') S.fang = d.fang;
+    if(typeof d.fangUsed === 'boolean') S.fangUsed = d.fangUsed;
+    if(d.mode === '颜色' || d.mode === '类型') S.mode = d.mode;
+    if(Array.isArray(d.decl) && Array.isArray(d.hit) && d.decl.length === d.hit.length){
+      S.decl = d.decl.slice(0, MAXN);
+      S.hit = d.hit.map(Boolean).slice(0, MAXN);
+      S.hide = Array.isArray(d.hide) ? d.hide.map(Boolean).slice(0, MAXN) : S.hit.map(()=>false);
+    }
+  }catch(e){}
+}
+function save(){
+  try{ localStorage.setItem('youzhuge-tool', JSON.stringify({
+    n:S.n, fang:S.fang, fangUsed:S.fangUsed, mode:S.mode, decl:S.decl, hit:S.hit, hide:S.hide
+  })); }catch(e){}
+}
+function ensureLen(){
+  const set = MODES[S.mode];
+  while(S.decl.length < S.n){
+    S.decl.push(set[S.decl.length % set.length]);
+    S.hit.push(false); S.hide.push(false);
+  }
+  S.decl.length = S.n; S.hit.length = S.n; S.hide.length = S.n;
+  S.decl = S.decl.map(v => set.indexOf(v) === -1 ? set[0] : v);
+}
+
+/* ================= 结算算法（纯函数，便于校验） =================
+   N 张预测、命中 x 张、方遒加值 f（0/1）
+   基础：每命中 1 张摸 1 张，每次至多 5 张
+   额外：x ≥ ⌈N/2⌉ 且 x>0 → 检索 1+f 张符合声明条件的牌
+   隐藏：全对 → 摸 2+f 张，可预测牌数 +(1+f)（≤7）
+         全错 → 失去 1+f 点体力，可预测牌数 −(1+f)（≥1）
+         0<x<⌈N/2⌉ → 弃置 2+f 张牌
+*/
+function settle(N, x, f){
+  const need = Math.ceil(N/2);
+  const base = Math.min(x, 5);              // 基础摸牌（上限 5）
+  const allRight = x === N;
+  const zero = x === 0;
+  const half = !zero && !allRight && x >= need;
+  const extra = (half || allRight) ? 1 + f : 0;   // 检索张数
+  const hidden = allRight ? 2 + f : 0;            // 全对额外摸
+  let nDelta = 0, discard = 0, loseHp = 0;
+  if(allRight) nDelta = 1 + f;
+  if(zero){ loseHp = 1 + f; nDelta = -(1 + f); }
+  if(!zero && !allRight && x < need) discard = 2 + f;
+  return {
+    N, x, f, need, base, extra, hidden, allRight, zero, half,
+    discard, loseHp, nDelta,
+    draw: base + extra + hidden,
+    tier: zero ? 0 : allRight ? 3 : (x >= need ? 2 : 1)
+  };
+}
+
+/* ================= 渲染 ================= */
+const $ = id => document.getElementById(id);
+
+function renderN(){
+  $('nVal').innerHTML = S.n + '<small>张</small>';
+  const fb = $('fangBtn');
+  if(S.fangUsed && !S.fang){ fb.textContent = '方遒 · 已用'; fb.classList.remove('on'); }
+  else if(S.fang){ fb.textContent = '方遒 · 开（+1）'; fb.classList.add('on'); }
+  else { fb.textContent = '方遒 · 未开'; fb.classList.remove('on'); }
+}
+
+function renderModes(){
+  const box = $('modes');
+  box.innerHTML = '';
+  ['颜色','类型'].forEach(m=>{
+    const b = document.createElement('button');
+    b.className = 'mode' + (S.mode === m ? ' on' : '');
+    b.textContent = m;
+    b.addEventListener('click', ()=>{
+      if(S.mode === m) return;
+      S.mode = m;
+      ensureLen();
+      save(); renderModes(); renderSlots();
+      toast('本次按「' + m + '」预测');
+    });
+    box.appendChild(b);
+  });
+}
+
+function renderSlots(){
+  const box = $('slots');
+  const set = MODES[S.mode];
+  box.innerHTML = '';
+  for(let i=0;i<S.n;i++){
+    const hidden = !!S.hide[i];
+    const row = document.createElement('div');
+    row.className = 'slot' + (S.hit[i] ? ' hit' : '') + (hidden ? ' hidden' : '');
+
+    const idx = document.createElement('div');
+    idx.className = 'idx'; idx.textContent = i + 1;
+
+    const declare = document.createElement('button');
+    declare.className = 'declare'; declare.dataset.v = hidden ? '' : S.decl[i];
+    const dot = document.createElement('span'); dot.className = 'dot';
+    const txt = document.createElement('span'); txt.textContent = hidden ? '▨ ▨ ▨' : S.decl[i];
+    declare.appendChild(dot); declare.appendChild(txt);
+    declare.addEventListener('click', ()=>{
+      if(S.hide[i]){                     // 隐藏状态下点一下就重新显现
+        S.hide[i] = false;
+        save(); renderSlots(); return;
+      }
+      const k = set.indexOf(S.decl[i]);
+      S.decl[i] = set[(k + 1) % set.length];
+      save(); renderSlots(); renderSettle();
+    });
+
+    // 单格隐藏 / 显现
+    const eye = document.createElement('button');
+    eye.className = 'eye'; eye.textContent = hidden ? '显' : '藏';
+    eye.addEventListener('click', ()=>{
+      S.hide[i] = !S.hide[i];
+      save(); renderSlots();
+    });
+
+    const tick = document.createElement('button');
+    tick.className = 'tick'; tick.textContent = S.hit[i] ? '✓' : '○';
+    tick.addEventListener('click', ()=>{
+      S.hit[i] = !S.hit[i];
+      save(); renderSlots(); renderSettle();
+    });
+
+    row.appendChild(idx); row.appendChild(declare); row.appendChild(eye); row.appendChild(tick);
+    box.appendChild(row);
+  }
+}
+
+const TIERS = ['全错', '不足一半', '至少一半', '全对'];
+
+function renderSettle(){
+  const x = S.hit.filter(Boolean).length;
+  const f = S.fang ? 1 : 0;
+  const r = settle(S.n, x, f);
+
+  $('hitNum').textContent = x;
+  $('ofNum').textContent = '/ ' + S.n;
+  const tier = $('tier');
+  tier.textContent = TIERS[r.tier] + (r.tier === 2 ? '（向上取整）' : '');
+  tier.className = 'tier t' + r.tier;
+
+  const g = $('gains');
+  g.innerHTML = '';
+
+  function add(k, v, cls){
+    const row = document.createElement('div');
+    row.className = 'gain' + (cls ? ' ' + cls : '');
+    const kk = document.createElement('span'); kk.className = 'k'; kk.textContent = k;
+    const vv = document.createElement('span'); vv.className = 'v'; vv.textContent = v;
+    row.appendChild(kk); row.appendChild(vv);
+    g.appendChild(row);
+  }
+
+  add('基础', r.base + ' 张', r.base ? '' : 'muted');
+
+  if(r.extra) add('过半检索', r.extra + ' 张', '');
+  else add('过半检索', '无', 'muted');
+
+  if(r.allRight) add('全对', '＋' + r.hidden, '');
+
+  if(r.discard) add('弃牌', '−' + r.discard, 'neg');
+  if(r.loseHp) add('体力', '−' + r.loseHp, 'neg');
+
+  if(r.nDelta > 0) add('可预测', '+' + r.nDelta, '');
+  else if(r.nDelta < 0) add('可预测', String(r.nDelta), 'neg');
+  else add('可预测', '不变', 'muted');
+
+  $('drawTotal').textContent = r.draw;
+
+  // 全对且 N>3：方遒可再次发动
+  const canReset = r.allRight && S.n > 3 && S.fang;
+  if(canReset) add('方遒', '可再次发动', '');
+}
+
+function renderAll(){ ensureLen(); renderN(); renderModes(); renderSlots(); renderSettle(); }
+
+/* ================= 交互 ================= */
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1700);
+}
+
+$('nMinus').addEventListener('click', ()=>{
+  if(S.n <= 1) return;
+  S.n--; ensureLen(); save(); renderAll();
+});
+$('nPlus').addEventListener('click', ()=>{
+  if(S.n >= MAXN) return toast('可预测牌数最多 7');
+  S.n++; ensureLen(); save(); renderAll();
+});
+
+$('fangBtn').addEventListener('click', ()=>{
+  if(S.fangUsed && !S.fang){ toast('方遒已用过，' + (S.n > 3 ? '看结算是否满足再发动' : '需预测数 >3 且全对才能再次发动')); return; }
+  S.fang = !S.fang;
+  save(); renderN(); renderSettle();
+});
+
+$('clearHits').addEventListener('click', ()=>{
+  S.hit = new Array(S.n).fill(false);
+  S.hide = new Array(S.n).fill(false);
+  save(); renderSlots(); renderSettle();
+});
+
+$('settleBtn').addEventListener('click', ()=>{
+  const x = S.hit.filter(Boolean).length;
+  const f = S.fang ? 1 : 0;
+  const r = settle(S.n, x, f);
+  const msgs = [];
+
+  const before = S.n;
+  S.n = Math.min(MAXN, Math.max(1, S.n + r.nDelta));
+  if(S.n !== before) msgs.push('可预测 ' + before + ' → ' + S.n);
+
+  if(r.allRight){
+    msgs.push('摸 ' + r.draw + ' 张');
+  } else if(r.zero){
+    msgs.push('失去 ' + r.loseHp + ' 点体力，弃牌结算完毕');
+  } else if(r.discard){
+    msgs.push('弃置 ' + r.discard + ' 张牌');
+  }
+
+  // 方遒消耗 / 恢复
+  if(S.fang){
+    const canBack = r.allRight && S.n > 3;
+    S.fang = false; S.fangUsed = true;
+    if(canBack){ S.fangUsed = false; S.fang = false; msgs.push('方遒可再次发动'); }
+  }
+
+  S.hit = new Array(S.n).fill(false);
+  S.hide = new Array(S.n).fill(false);
+  ensureLen();
+  save(); renderAll();
+  toast(msgs.length ? msgs.join('｜') : '本轮无额外结算');
+});
+
+$('resetAll').addEventListener('click', ()=>{
+  S.n = 3; S.fang = false; S.fangUsed = false;
+  S.decl = ['红','黑','红']; S.hit = [false,false,false]; S.hide = [false,false,false];
+  save(); renderAll(); toast('已重置：3 张 / 方遒未用');
+});
+
+/* 小推荐：底部默认收起 */
+$('recHead').addEventListener('click', ()=>{
+  const rec = $('rec');
+  const open = !rec.classList.contains('open');
+  rec.classList.toggle('open', open);
+  $('chev').textContent = open ? '收起' : '展开';
+});
+
+/* ================= 启动 ================= */
+load();
+ensureLen();
+renderAll();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

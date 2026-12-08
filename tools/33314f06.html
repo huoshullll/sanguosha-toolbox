@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#141118" />
+<title>神钟会</title>
+<style>
+  :root{
+    --bg:#141118; --c1:#241f2e; --c2:#1b1721;
+    --line:rgba(201,162,39,.26);
+    --gold:#c9a227; --goldl:#eed488;
+    --txt:#ece8f2; --dim:#8a8299; --danger:#e2594f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0 auto;max-width:520px;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    padding-bottom:calc(18px + env(safe-area-inset-bottom));
+  }
+  header{
+    position:sticky;top:0;z-index:9;display:flex;align-items:center;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 10px;background:var(--bg);
+  }
+  h1{margin:0;font-size:1.18rem;font-weight:800;letter-spacing:.06rem}
+  main{display:flex;flex-direction:column;gap:12px;padding:2px 14px 0}
+  .card{background:linear-gradient(180deg,var(--c1),var(--c2));border:1px solid var(--line);
+    border-radius:16px;padding:14px}
+  .hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tag{font-size:.95rem;font-weight:700;color:var(--goldl);letter-spacing:.02rem}
+  .side{margin-left:auto;font-size:.78rem;color:var(--dim)}
+  .side b{color:var(--goldl);font-size:.94rem;font-weight:800}
+  .sub{margin-top:8px;font-size:.72rem;color:var(--dim);letter-spacing:.01rem}
+  .step{display:flex;align-items:center;justify-content:center;gap:24px;margin-top:10px}
+  .step button{width:48px;height:48px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+    background:#2b2536;color:var(--txt);font:inherit;font-size:1.3rem;font-weight:700}
+  .step button:active{background:#3a3450}
+  .step .n{min-width:72px;text-align:center;font-size:1.9rem;font-weight:800;color:var(--goldl)}
+  .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+  .slot{position:relative;aspect-ratio:1/1;border-radius:10px;
+    border:1px solid rgba(255,255,255,.13);background:#2b2536;
+    color:#6d657c;font:inherit;font-size:.95rem;font-weight:700;padding:0;line-height:1}
+  .slot.on{background:linear-gradient(180deg,#3d3013,#2b230d);border-color:var(--gold);
+    color:var(--goldl);box-shadow:0 0 10px rgba(201,162,39,.35)}
+  .slot .mk{display:none;position:absolute;top:4px;right:5px;font-size:.5rem;font-weight:800;
+    color:var(--goldl);line-height:1}
+  .slot.on .mk{display:block}
+  .mini{margin-left:auto;padding:7px 14px;border-radius:9px;border:1px solid rgba(201,162,39,.45);
+    background:#2b2536;color:var(--goldl);font:inherit;font-size:.78rem;font-weight:800;letter-spacing:.04rem}
+  .mini:active{background:#3a3450}
+  .mini:disabled{opacity:.32}
+  .cap{margin-top:12px;font-size:.82rem;color:var(--dim)}
+  .cap b{color:var(--goldl);font-size:.95rem}
+  .wide{display:block;width:100%;margin-top:12px;border-radius:12px;
+    border:1px solid rgba(201,162,39,.4);background:linear-gradient(180deg,#3a2f16,#241d0d);
+    color:var(--goldl);font:inherit;font-size:.92rem;font-weight:700;padding:12px}
+  .wide:disabled{opacity:.32}
+  .opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin-top:8px;
+    padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);
+    background:#241f2e;color:var(--dim);font:inherit;font-size:.82rem;line-height:1.4}
+  .opt.on{border-color:var(--gold);background:#332a15;color:var(--txt)}
+  .opt i{font-style:normal;font-weight:800;color:var(--goldl);min-width:1.1em}
+  .opt .last{margin-left:auto;flex:none;font-style:normal;font-size:.64rem;font-weight:700;
+    color:var(--goldl);border:1px solid rgba(201,162,39,.45);border-radius:6px;padding:1px 5px}
+  .warn{margin-top:10px;font-size:.8rem;color:var(--danger);font-weight:600}
+</style>
+</head>
+<body>
+
+<header><h1>神钟会</h1></header>
+
+<main>
+  <!-- ===== 凛 ===== -->
+  <section class="card">
+    <div class="hd">
+      <span class="tag">凛</span>
+      <button class="mini" id="recycleBtn" disabled>回收</button>
+    </div>
+    <div class="step">
+      <button data-mine="-1">−</button>
+      <span class="n" id="mineNum">0</span>
+      <button data-mine="1">+</button>
+    </div>
+    <div class="slots" id="slots"></div>
+    <div class="cap">手牌上限 <b id="capNum">+0</b></div>
+  </section>
+
+  <!-- ===== 立世 ===== -->
+  <section class="card" id="cardLS">
+    <div class="hd">
+      <span class="tag">立世</span>
+      <span class="side" id="lsSide">凛 <b>0</b></span>
+    </div>
+    <div class="sub">对所有其他角色下个对应阶段生效</div>
+    <div id="opts"></div>
+    <div class="warn" id="lsWarn" hidden>0 凛 · 受 1 点雷电伤害</div>
+    <button class="wide" id="execBtn" disabled>执行</button>
+  </section>
+</main>
+
+<script>
+/* ---------------- 状态 ---------------- */
+const S = {mine:0, marks:[0,0,0,0,0,0,0,0,0,0], opts:[0,0,0,0,0], last:[0,0,0,0,0]};
+const SLOT_N = 10;
+const OPT_TXT = [
+  '准备/结束阶段 非锁定技失效',
+  '判定阶段 闪电·乐·兵粮 选二',
+  '摸牌阶段 摸牌均颜色相同全弃',
+  '出牌阶段 每类限用一张',
+  '弃牌阶段 弃牌归你'
+];
+const $ = id => document.getElementById(id);
+const bit = a => Array.isArray(a) && a.length === 5 ? a.map(v=>v?1:0) : null;
+
+function save(){ try{ localStorage.setItem('szh-tool', JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem('szh-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(!d) return;
+    S.mine = Math.max(0, +d.mine || 0);
+    if(Array.isArray(d.marks)){                 // 兼容旧版 7 位存档，补齐到 10 位
+      const m = d.marks.slice(0, SLOT_N).map(v=>v?1:0);
+      while(m.length < SLOT_N) m.push(0);
+      S.marks = m;
+    }
+    const o = bit(d.opts); if(o) S.opts = o;
+    const l = bit(d.last); if(l) S.last = l;
+  }catch(e){}
+}
+
+/* ---------------- 派生 ---------------- */
+function othersWithLin(){ return S.marks.reduce((a,b)=>a+b,0); }
+function selectedOpts(){ return S.opts.reduce((a,b)=>a+b,0); }
+
+function trimOpts(){
+  // 选中数不能超过当前凛数，超了从后往前取消
+  let sel = selectedOpts();
+  for(let i=4;i>=0 && sel>S.mine;i--){ if(S.opts[i]){ S.opts[i]=0; sel--; } }
+}
+
+/* ---------------- 渲染 ---------------- */
+function setSide(el, label, val){
+  el.innerHTML = '';
+  el.appendChild(document.createTextNode(label + ' '));
+  const b = document.createElement('b'); b.textContent = String(val);
+  el.appendChild(b);
+}
+
+function buildSlots(){
+  const box = $('slots');
+  box.innerHTML = '';
+  for(let i=0;i<SLOT_N;i++){
+    const b = document.createElement('button');
+    b.className = 'slot' + (S.marks[i] ? ' on' : '');
+    b.dataset.s = String(i);
+    b.textContent = String(i+1);                 // 座位号始终显示
+    const mk = document.createElement('span');   // 有凛时右上角加小标记
+    mk.className = 'mk'; mk.textContent = '凛';
+    b.appendChild(mk);
+    b.addEventListener('click', ()=>{
+      S.marks[i] = S.marks[i] ? 0 : 1;
+      save(); render();
+    });
+    box.appendChild(b);
+  }
+}
+
+function buildOpts(){
+  const box = $('opts');
+  box.innerHTML = '';
+  for(let i=0;i<5;i++){
+    const b = document.createElement('button');
+    b.className = 'opt' + (S.opts[i] ? ' on' : '');
+    b.dataset.o = String(i);
+    const n = document.createElement('i'); n.textContent = String(i+1);
+    const t = document.createElement('span'); t.textContent = OPT_TXT[i];
+    b.appendChild(n); b.appendChild(t);
+    if(S.last[i]){                              // 上次执行选过的项留个标记
+      const lg = document.createElement('em'); lg.className = 'last'; lg.textContent = '上次';
+      b.appendChild(lg);
+    }
+    b.addEventListener('click', ()=>{
+      if(S.opts[i]){ S.opts[i] = 0; }
+      else{
+        if(selectedOpts() >= S.mine) return;     // 选中数不能超过自身凛数
+        S.opts[i] = 1;
+      }
+      save(); render();
+    });
+    box.appendChild(b);
+  }
+}
+
+function render(){
+  // 凛
+  $('mineNum').textContent = S.mine;
+  $('capNum').textContent = '+' + S.mine;   // 显示的是加成值（凛数）
+  $('recycleBtn').disabled = !(othersWithLin() > 0);   // 无人持凛时置灰
+  buildSlots();
+
+  // 立世
+  setSide($('lsSide'), '凛', S.mine);
+  $('lsWarn').hidden = !(S.mine === 0);
+  buildOpts();
+  const sel = selectedOpts();
+  $('execBtn').disabled = !(sel > 0 && sel <= S.mine);
+  $('execBtn').textContent = sel > 0 ? '执行（扣 ' + sel + ' 凛）' : '执行';
+}
+
+/* ---------------- 交互 ---------------- */
+document.querySelectorAll('[data-mine]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    S.mine = Math.max(0, Math.min(20, S.mine + (+b.dataset.mine)));
+    trimOpts();
+    save(); render();
+  });
+});
+
+$('execBtn').addEventListener('click', ()=>{
+  const sel = selectedOpts();
+  if(!(sel > 0 && sel <= S.mine)) return;
+  S.mine -= sel;                    // 按选中项数量扣凛
+  S.last = S.opts.slice();          // 记住这次的选择
+  S.opts = [0,0,0,0,0];
+  save(); render();
+});
+
+$('recycleBtn').addEventListener('click', ()=>{
+  const n = othersWithLin();
+  if(!n) return;
+  S.mine = Math.min(20, S.mine + n);   // 他人凛全部收回自己身上
+  S.marks = S.marks.map(()=>0);   // 全部清空（长度跟随座位数）
+  trimOpts();
+  save(); render();
+});
+
+/* ---------------- 启动 ---------------- */
+load();
+render();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

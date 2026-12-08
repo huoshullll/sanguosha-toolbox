@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>曹髦 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+    --card:#f6efe3;
+    --card-line:#b8935f;
+    --ink:#33251a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:18px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.32em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.32em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+
+  /* 道心值 */
+  .dx-main{text-align:center;padding:2px 0 6px;}
+  .dx-value{
+    font-size:3.2rem;font-weight:700;color:var(--gold);line-height:1;
+    font-variant-numeric:tabular-nums;transition:color .2s;
+  }
+  .dx-value.max{color:var(--red-soft);text-shadow:0 0 18px rgba(198,81,90,.55);}
+  .dx-unit{font-size:.72rem;color:var(--muted);letter-spacing:.14em;margin-top:4px;}
+
+  .dx-bar{
+    position:relative;height:14px;border-radius:8px;background:#1b1319;
+    border:1px solid var(--line);margin:14px 2px 22px;overflow:visible;
+  }
+  .dx-fill{
+    position:absolute;left:0;top:0;bottom:0;border-radius:8px;
+    background:linear-gradient(90deg,#8d6a3a,var(--gold));
+    box-shadow:0 0 12px rgba(216,176,113,.35);transition:width .25s;
+  }
+  .dx-tick{
+    position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line);
+  }
+  .dx-tick span{
+    position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    font-size:.6rem;color:var(--muted);white-space:nowrap;margin-top:3px;
+  }
+  .dx-tick.hit span{color:var(--gold);}
+  .dx-tick.hit{background:var(--gold);}
+  .dx-tick:last-child span{left:auto;right:0;transform:none;}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);
+    border-radius:10px;padding:8px 12px;font-size:.76rem;letter-spacing:.04em;
+    cursor:pointer;transition:.15s;flex:1 1 auto;text-align:center;
+  }
+  .btn:hover{border-color:var(--gold-dim);}
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+  .btn.ghost{color:var(--muted);flex:0 0 auto;}
+  .hint{font-size:.68rem;color:var(--muted);text-align:center;margin-top:10px;letter-spacing:.03em;}
+
+  /* 技能 */
+  .sk{
+    border:1px solid var(--line);border-radius:12px;background:#1b1319;
+    padding:10px 12px 11px;margin-bottom:9px;transition:.2s;
+  }
+  .sk:last-child{margin-bottom:0;}
+  .sk-head{display:flex;align-items:center;gap:8px;}
+  .sk-name{font-size:.92rem;font-weight:600;color:#8b7a72;letter-spacing:.05em;}
+  .sk-need{font-size:.64rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 7px;}
+  .sk-state{margin-left:auto;font-size:.66rem;color:var(--muted);letter-spacing:.06em;}
+  .sk-desc{font-size:.75rem;line-height:1.55;color:#9d8f87;margin-top:7px;}
+  .sk.on{border-color:var(--gold);background:#241b21;box-shadow:0 0 14px rgba(216,176,113,.12);}
+  .sk.on .sk-name{color:var(--gold);}
+  .sk.on .sk-need{color:var(--gold);border-color:var(--gold-dim);}
+  .sk.on .sk-state{color:var(--gold);}
+  .sk.on .sk-desc{color:#d8cabd;}
+  .sk.limit.on{box-shadow:0 0 16px rgba(198,81,90,.28);}
+  .sk.limit.on .sk-name{color:var(--red-soft);}
+  .sk.limit.on .sk-state{color:var(--red-soft);}
+
+  .base{font-size:.75rem;line-height:1.6;color:#b8a99e;}
+  .base b{color:var(--gold);font-weight:600;}
+  .base p + p{margin-top:8px;}
+  .base .tag{font-size:.64rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:4px;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .dx-value{font-size:2.7rem;}
+    .btn{font-size:.72rem;padding:9px 8px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">曹髦</div>
+  </header>
+
+  <!-- 道心值 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖潜龙〗道心值</div>
+    </div>
+
+    <div class="dx-main">
+      <div class="dx-value" id="dxValue">20</div>
+      <div class="dx-unit">道 心 值 · 上 限 99</div>
+    </div>
+
+    <div class="dx-bar" id="dxBar">
+      <div class="dx-fill" id="dxFill" style="width:20%"></div>
+      <div class="dx-tick" data-need="25" style="left:25.25%"><span>25 清正</span></div>
+      <div class="dx-tick" data-need="50" style="left:50.5%"><span>50 酒诗</span></div>
+      <div class="dx-tick" data-need="75" style="left:75.75%"><span>75 放逐</span></div>
+      <div class="dx-tick" data-need="99" style="left:99%"><span>99 决进</span></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" data-gain="10">受伤 1 点 +10</button>
+      <button class="btn" data-gain="15">造成伤害 +15</button>
+      <button class="btn" data-gain="5">获得牌 +5</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn ghost" id="minus">−1</button>
+      <button class="btn ghost" id="plus">+1</button>
+      <button class="btn gold" id="lordBtn">卫统·开局 60</button>
+      <button class="btn ghost" id="reset">复位</button>
+    </div>
+
+    <div class="hint" id="hint">距〖清正〗还差 5 点</div>
+  </section>
+
+  <!-- 解锁技能 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">道心值解锁</div>
+    </div>
+
+    <div class="sk" data-need="25">
+      <div class="sk-head">
+        <div class="sk-name">〖清正〗</div>
+        <div class="sk-need">25</div>
+        <div class="sk-state">未获得</div>
+      </div>
+      <div class="sk-desc">出牌阶段开始时，你可以选择一名有手牌的其他角色，你弃置一种花色的所有手牌，然后观看其手牌并选择一种花色的牌，其弃置所有该花色的手牌。若如此做且你以此法弃置的牌数大于其弃置的手牌，你对其造成1点伤害。</div>
+    </div>
+
+    <div class="sk" data-need="50">
+      <div class="sk-head">
+        <div class="sk-name">〖酒诗〗</div>
+        <div class="sk-need">50</div>
+        <div class="sk-state">未获得</div>
+      </div>
+      <div class="sk-desc">当你需要使用【酒】时，若你的武将牌正面向上，你可以翻面，视为使用一张【酒】；当你受到伤害后，若你的武将牌背面向上，且你未因此次伤害发动过〖酒诗〗，你可以翻面；当你翻面后，你随机获得牌堆中的一张锦囊牌。</div>
+    </div>
+
+    <div class="sk" data-need="75">
+      <div class="sk-head">
+        <div class="sk-name">〖放逐〗</div>
+        <div class="sk-need">75</div>
+        <div class="sk-state">未获得</div>
+      </div>
+      <div class="sk-desc">出牌阶段限一次，你可以选择一项令一名其他角色执行（不可选择从你的上个回合开始至今期间你上次以此法选择的角色）：1.直到其下个回合结束，其不能使用除锦囊牌外的手牌；2.直到其下个回合结束，其所有技能失效。</div>
+    </div>
+
+    <div class="sk limit" data-need="99">
+      <div class="sk-head">
+        <div class="sk-name">〖决进〗</div>
+        <div class="sk-need">99</div>
+        <div class="sk-state">未获得</div>
+      </div>
+      <div class="sk-desc">限定技，出牌阶段，你可以令所有角色将体力调整为1并获得X点护甲（X为其以此法减少的体力值，若该角色为你，则+2），然后将牌堆、弃牌堆和所有角色区域内的【酒】、【桃】、【闪】移出游戏。</div>
+    </div>
+  </section>
+
+  <!-- 基础技 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖潜龙〗〖卫统〗</div>
+    </div>
+    <div class="base">
+      <p><b>〖潜龙〗</b>游戏开始时，你获得20点道心值；如下情况时，你获得对应数量的道心值：当你受到1点伤害后——10点；当你造成1点伤害后——15点；当你获得牌后——5点。你根据道心值视为拥有以下技能：25点-〖清正〗；50点-〖酒诗〗；75点-〖放逐〗；99点-〖决进〗。你的道心值上限为99。</p>
+      <p><b>〖卫统〗</b><span class="tag">主公技</span>若场上有存活的其他魏势力角色，则你的〖潜龙〗于游戏开始时获得的道心值改为60点。</p>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'caomao-sx-tool';
+const THRESHOLDS = [25, 50, 75, 99];
+const S = { dx: 20, lord: false };
+
+const $ = id => document.getElementById(id);
+let timer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(timer);
+  timer = setTimeout(()=>t.classList.remove('show'), 1500);
+}
+function baseStart(){ return S.lord ? 60 : 20; }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(typeof d.dx === 'number') S.dx = d.dx;
+    S.lord = !!d.lord;
+  }catch(e){}
+}
+function unlockText(need){
+  const map = {25:'〖清正〗', 50:'〖酒诗〗', 75:'〖放逐〗', 99:'〖决进〗'};
+  return map[need];
+}
+function render(){
+  S.dx = Math.max(0, Math.min(99, S.dx));
+
+  const v = $('dxValue');
+  v.textContent = S.dx;
+  v.classList.toggle('max', S.dx >= 99);
+  $('dxFill').style.width = (S.dx / 99 * 100) + '%';
+
+  document.querySelectorAll('.dx-tick').forEach(tk=>{
+    tk.classList.toggle('hit', S.dx >= (+tk.dataset.need));
+  });
+
+  document.querySelectorAll('.sk').forEach(card=>{
+    const need = +card.dataset.need;
+    const on = S.dx >= need;
+    card.classList.toggle('on', on);
+    card.querySelector('.sk-state').textContent = on ? '已获得' : '未获得';
+  });
+
+  const next = THRESHOLDS.find(n => S.dx < n);
+  $('hint').textContent = next
+    ? '距' + unlockText(next) + '还差 ' + (next - S.dx) + ' 点'
+    : '道心值已满，〖决进〗已解锁';
+
+  $('lordBtn').classList.toggle('gold', S.lord);
+  $('lordBtn').textContent = S.lord ? '卫统·已启用' : '卫统·开局 60';
+}
+
+document.querySelectorAll('[data-gain]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const g = +b.dataset.gain;
+    if(S.dx >= 99){ toast('道心值已满 99'); return; }
+    const before = S.dx;
+    S.dx = Math.min(99, S.dx + g);
+    render(); save();
+    THRESHOLDS.forEach(n=>{
+      if(before < n && S.dx >= n) toast('解锁' + unlockText(n));
+    });
+  });
+});
+$('plus').addEventListener('click', ()=>{ S.dx++; render(); save(); });
+$('minus').addEventListener('click', ()=>{ S.dx--; render(); save(); });
+$('lordBtn').addEventListener('click', ()=>{
+  S.lord = !S.lord;
+  S.dx = baseStart();
+  render(); save();
+  toast(S.lord ? '主公技：开局 60 点道心值' : '非主公：开局 20 点道心值');
+});
+$('reset').addEventListener('click', ()=>{
+  S.dx = baseStart();
+  render(); save();
+  toast('道心值复位为 ' + baseStart());
+});
+
+load();
+render();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

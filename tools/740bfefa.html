@@ -1,578 +1,337 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>文曹植</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23221b14'/%3E%3Cpath d='M16 6c3.2 3.6 6.8 6.4 6.8 10.2 0 2.4-1.8 4.3-4.1 4.3-1.2 0-2.3-.5-3-1.3-.1 1.6-.7 3-1.7 4.2-1-1.2-1.6-2.6-1.7-4.2-.7.8-1.8 1.3-3 1.3-2.3 0-4.1-1.9-4.1-4.3C9.2 12.4 12.8 9.6 16 6z' fill='%23f0e6cf'/%3E%3C/svg%3E">
-  <style>
-    /* ========== 色板：深褐牌桌 + 宣纸卡片 ========== */
-    :root {
-      --felt-1: #2b2218;
-      --felt-2: #1a140e;
-      --paper: #f7efdc;
-      --paper-2: #efe1bd;
-      --ink: #2c2318;
-      --ink-soft: #6f5c45;
-      --line: #d8c298;
-      --red: #9c3b30;
-      --red-deep: #7e2e26;
-      --spade: #26211a;
-      --heart: #a33b34;
-      --club: #59673f;
-      --diamond: #9a6b28;
-      --shadow-deep: rgba(0, 0, 0, 0.42);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>曹植辅助工具（全扩）</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+    --card:#f6efe3;
+    --card-line:#b8935f;
+    --ink:#33251a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+  header{text-align:center;margin-bottom:18px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.32em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.32em;
+  }
+  .title .ver{font-size:.52em;letter-spacing:.04em;color:var(--muted);font-weight:400;}
 
-    html {
-      -webkit-text-size-adjust: 100%;
-    }
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
 
-    body {
-      min-height: 100vh;
-      min-height: 100svh;
-      display: flex;
-      justify-content: center;
-      padding: clamp(16px, 3vw, 32px);
-      font-family: "Microsoft YaHei", "PingFang SC", "Source Han Sans SC", sans-serif;
-      color: var(--ink);
-      background:
-        radial-gradient(1100px 600px at 50% -10%, rgba(214, 178, 120, 0.14), transparent 60%),
-        linear-gradient(165deg, var(--felt-1) 0%, var(--felt-2) 100%);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);
+    border-radius:10px;padding:8px 14px;font-size:.76rem;letter-spacing:.06em;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{color:var(--muted);}
 
-    .desk {
-      width: min(100%, 1280px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: clamp(18px, 2.6vw, 26px);
-    }
+  .draw-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:12px;}
+  .draw-main{
+    flex:0 0 auto;
+    border:1px solid var(--gold);background:#33262c;color:var(--gold);
+    border-radius:12px;padding:11px 22px;font-size:.86rem;letter-spacing:.1em;cursor:pointer;
+    box-shadow:0 4px 0 #131014;white-space:nowrap;
+  }
+  .draw-main:active{transform:translateY(3px);box-shadow:0 1px 0 #131014;}
+  .draw-row .btn{flex:0 0 auto;padding:10px 11px;font-size:.73rem;letter-spacing:.02em;white-space:nowrap;}
 
-    /* ========== 头部 ========== */
-    header {
-      text-align: center;
-      max-width: 720px;
-    }
+  /* 技能卡：竖排，一张一行 */
+  .stack{display:flex;flex-direction:column;gap:10px;}
+  .scard{
+    background:var(--card);border:1px solid var(--card-line);border-radius:14px;
+    padding:12px 13px 11px;color:var(--ink);position:relative;
+    box-shadow:0 8px 18px rgba(0,0,0,.4);
+  }
+  .scard .corners{position:absolute;inset:5px;border:1px solid rgba(184,147,95,.35);border-radius:10px;pointer-events:none;}
+  .scard-top{display:flex;align-items:center;gap:9px;padding-bottom:7px;border-bottom:1px solid #d9c6a4;}
+  .suit-badge{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1rem;line-height:1;border:1px solid #cbb38b;background:#efe3cc;
+  }
+  .suit-badge.red{color:#b8343f;}
+  .suit-badge.black{color:#312620;}
+  .sname{font-size:1.04rem;font-weight:700;letter-spacing:.06em;}
+  .sdesc{font-size:.8rem;line-height:1.62;color:#4a3a29;margin-top:8px;}
+  .sdesc .sym{font-weight:700;font-size:.92em;}
+  .sdesc .sym.red{color:#b8343f;}
+  .sdesc .sym.black{color:#2b221b;}
+  .sdesc b{font-weight:700;color:#3a2a1b;}
+  .suit-row{display:flex;gap:6px;margin-top:10px;align-items:center;}
+  .suit-row .lab{font-size:.66rem;color:#9b8563;letter-spacing:.06em;margin-right:2px;}
+  .chip{
+    width:32px;height:27px;border-radius:8px;border:1px solid #cbb38b;background:#efe3cc;
+    font-size:.86rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:#5a472f;transition:.12s;
+  }
+  .chip.red{color:#b8343f;}
+  .chip.on{border-color:#8c6c3c;background:#3b2c1c;color:#f6efe3;}
+  .chip.on.red{color:#ffc9cb;}
 
-    h1 {
-      font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-      font-weight: 700;
-      font-size: clamp(1.8rem, 3.4vw, 2.6rem);
-      letter-spacing: 0.18em;
-      color: #f0e6cf;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-      margin-bottom: 10px;
-    }
+  .empty{
+    color:var(--muted);font-size:.74rem;text-align:center;padding:16px 0;letter-spacing:.06em;
+  }
 
-    h1 .hl {
-      color: #5b93c4;
-    }
+  /* 弃身 */
+  .seats{display:grid;grid-template-columns:repeat(5,1fr);gap:11px 8px;padding:6px 2px 0;}
+  .seat{
+    position:relative;height:40px;border-radius:10px;border:1px solid var(--line);
+    background:#1b1319;color:var(--muted);font-size:.82rem;cursor:pointer;transition:.12s;
+  }
+  /* 上次：只有暗金描边，不填色 */
+  .seat.prev{border-color:var(--gold-dim);background:#1f161c;color:var(--gold-dim);}
+  /* 待选：整块实心亮金，和「上次」一眼分开 */
+  .seat.on{
+    background:var(--gold);border-color:var(--gold);color:#241a21;font-weight:700;
+    box-shadow:0 3px 8px rgba(0,0,0,.45);
+  }
+  .seat .tag{
+    position:absolute;top:-6px;right:-6px;background:var(--gold);color:#241a21;
+    font-size:.5rem;line-height:1;padding:2px 3px;border-radius:4px;letter-spacing:0;font-weight:600;
+  }
+  .seat.on .tag{background:#241a21;color:var(--gold);}
 
-    .hint {
-      font-size: clamp(0.88rem, 1.6vw, 0.98rem);
-      line-height: 1.7;
-      color: #cdb893;
-    }
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
 
-    /* ========== 操作按钮 ========== */
-    .actions {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: clamp(12px, 2vw, 18px);
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
-      letter-spacing: 0.12em;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      border-radius: 999px;
-      min-height: 44px;
-    }
-
-    .btn:focus-visible {
-      outline: 2px solid #f0e6cf;
-      outline-offset: 3px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--red) 0%, var(--red-deep) 100%);
-      color: #fdf3e2;
-      font-size: clamp(1.05rem, 2vw, 1.25rem);
-      font-weight: 700;
-      padding: 0.72rem 1.9rem;
-      min-width: clamp(132px, 18vw, 172px);
-      box-shadow: 0 10px 20px -6px rgba(0, 0, 0, 0.5);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 14px 24px -6px rgba(0, 0, 0, 0.55);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: #e7d6b4;
-      border: 1px solid rgba(231, 214, 180, 0.45);
-      font-size: clamp(0.92rem, 1.6vw, 1.05rem);
-      font-weight: 600;
-      padding: 0.66rem 1.4rem;
-      min-width: clamp(104px, 14vw, 132px);
-    }
-
-    .btn-ghost:hover {
-      background: rgba(231, 214, 180, 0.1);
-    }
-
-    .btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
-    }
-
-    /* ========== 卡片网格 ========== */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(14px, 2vw, 22px);
-      width: 100%;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.25s ease, visibility 0.25s ease;
-    }
-
-    .cards-grid.show {
-      opacity: 1;
-      visibility: visible;
-    }
-
-    .card-item {
-      position: relative;
-      min-width: 0;
-      background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      box-shadow: 0 16px 28px -12px var(--shadow-deep), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-      display: flex;
-      flex-direction: column;
-      padding: clamp(16px, 1.8vw, 20px);
-      overflow: hidden;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-
-    .card-item.deal {
-      animation: deal 0.38s ease both;
-    }
-
-    .card-item:nth-child(2).deal { animation-delay: 0.06s; }
-    .card-item:nth-child(3).deal { animation-delay: 0.12s; }
-    .card-item:nth-child(4).deal { animation-delay: 0.18s; }
-
-    @keyframes deal {
-      from { opacity: 0; transform: translateY(14px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .card-item.deal { animation: none; }
-      .btn, .card-item { transition: none; }
-    }
-
-    .card-item.suit-spade   { border-color: #8a7d68; }
-    .card-item.suit-heart   { border-color: var(--heart); }
-    .card-item.suit-club    { border-color: var(--club); }
-    .card-item.suit-diamond { border-color: var(--diamond); }
-
-    /* 顶部花色行 */
-    .card-head {
-      display: grid;
-      grid-template-columns: 44px minmax(0, 1fr) 44px;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px dashed var(--line);
-      flex-shrink: 0;
-    }
-
-    .card-suit { grid-column: 1; justify-self: center; }
-    .skill-name { grid-column: 2; justify-self: center; }
-
-    .card-suit {
-      width: 44px;
-      height: 44px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      line-height: 1;
-      border-radius: 12px;
-      cursor: pointer;
-      user-select: none;
-      transition: transform 0.15s ease, filter 0.15s ease;
-      position: relative;
-      z-index: 1;
-    }
-
-    .card-suit:focus-visible {
-      outline: 2px solid var(--ink-soft);
-      outline-offset: 2px;
-    }
-
-    .card-suit:hover { transform: scale(1.07); }
-    .card-suit:active { transform: scale(0.94); }
-
-    .suit-spade   .card-suit { background: rgba(38, 33, 26, 0.1);  color: var(--spade); }
-    .suit-heart   .card-suit { background: rgba(163, 59, 52, 0.12); color: var(--heart); }
-    .suit-club    .card-suit { background: rgba(89, 103, 63, 0.14); color: var(--club); }
-    .suit-diamond .card-suit { background: rgba(154, 107, 40, 0.14); color: var(--diamond); }
-
-    .card-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      position: relative;
-      z-index: 1;
-    }
-
-    .skill-name {
-      font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
-      font-weight: 700;
-      font-size: clamp(1.3rem, 1.8vw, 1.5rem);
-      line-height: 44px;
-      color: #5d2e1a;
-      margin-bottom: 0;
-      min-width: 0;
-      text-align: center;
-      overflow-wrap: break-word;
-    }
-
-    .skill-desc {
-      font-size: clamp(0.92rem, 1.15vw, 0.98rem);
-      line-height: 1.75;
-      color: #433324;
-      word-break: break-word;
-    }
-
-    .skill-desc b {
-      color: var(--heart);
-      font-weight: 700;
-    }
-
-    /* 空态 */
-    .card-item.is-empty {
-      background: rgba(247, 239, 220, 0.32);
-      border-style: dashed;
-      border-color: rgba(216, 194, 152, 0.55);
-    }
-
-    .card-item.is-empty .skill-name { color: var(--ink-soft); }
-    .card-item.is-empty .skill-desc { color: #a8906d; }
-
-    /* ========== 响应式 ========== */
-    @media (max-width: 1100px) {
-      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
-    @media (max-width: 640px) {
-      body { padding: 12px; align-items: flex-start; }
-
-      .actions {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 10px;
-      }
-
-      .btn-primary, .btn-ghost {
-        width: 100%;
-        min-width: 0;
-      }
-
-      .cards-grid { grid-template-columns: 1fr; gap: 12px; }
-
-      .card-item { padding: 16px; }
-    }
-  </style>
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .sdesc{font-size:.79rem;}
+  }
+</style>
 </head>
 <body>
-  <main class="desk">
-    <header>
-      <h1><span class="hl">文</span>曹植</h1>
-      <p class="hint">点击「抽取技能」为四种花色各随机一名技能；点击卡片左上角花色可循环切换花色。</p>
-    </header>
+<div class="wrap">
 
-    <div class="actions">
-      <button type="button" class="btn btn-primary" id="drawBtn">抽取技能</button>
-      <button type="button" class="btn btn-ghost" id="resetBtn">重置</button>
+  <header>
+    <div class="title">曹植<span class="ver">（全扩）</span></div>
+  </header>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">〖华茂〗</div></div>
+
+    <div class="draw-row">
+      <button class="draw-main" id="drawBtn">抽取</button>
+      <button class="btn ghost" id="clearBtn">清空</button>
     </div>
 
-    <section class="cards-grid" id="cardsGrid" aria-live="polite"></section>
+    <div class="stack" id="stack"></div>
+    <div class="empty" id="empty">点击抽取</div>
+  </section>
 
-  </main>
+  <section>
+    <div class="sec-head"><div class="sec-title">〖弃身〗</div></div>
 
-  <script>
-    (function () {
-      'use strict';
+    <div class="seats" id="seats"></div>
+    <div class="draw-row" style="margin-top:12px;margin-bottom:0;">
+      <button class="draw-main" id="confirmSeats" style="padding:9px 20px;font-size:.8rem;">确定</button>
+      <button class="btn ghost" id="resetSeats">清空</button>
+    </div>
+  </section>
 
-      const RAW_LIBRARIES = {
-        '♠️': `
-〖众谮〗
-锁定技，弃牌阶段开始时，手牌数小于你的角色各交给你一张手牌，然后若你本阶段弃置的♠牌数大于体力值，你弃置全部牌。
+</div>
+<div class="toast" id="toast"></div>
 
-〖凤瑶〗
-<b>锁定技</b>，当一名角色失去装备区里的一张♠牌后，你回复1点体力；当你对其他角色造成伤害时，你弃置你或其场上的一张♠牌，令此伤害+1。
+<script>
+const DATA = {"suits": {"heart": "♥", "diamond": "♦", "spade": "♠", "club": "♣"}, "order": ["heart", "diamond", "spade", "club"], "skills": [{"name": "众谮", "suit": "spade", "desc": "<b>锁定技</b>，弃牌阶段开始时，手牌数小于你的角色各交给你一张手牌，然后若你本阶段弃置的§牌数大于体力值，你弃置全部牌。", "id": "spade-众谮"}, {"name": "凤瑶", "suit": "spade", "desc": "<b>锁定技</b>，当一名角色失去装备区里的一张§牌后，你回复1点体力；当你对其他角色造成伤害时，你弃置你或其场上的一张§牌，令此伤害+1。", "id": "spade-凤瑶"}, {"name": "酒池", "suit": "spade", "desc": "你可以将一张§手牌当做无次数限制的【酒】使用。", "id": "spade-酒池"}, {"name": "雷劫", "suit": "spade", "desc": "出牌阶段限一次，你可以令一名角色判定，若结果为§2~9，你视为对其使用两张雷【杀】，否则其摸两张牌。", "id": "spade-雷劫"}, {"name": "佯疾", "suit": "spade", "desc": "准备阶段，或你的体力值变化过的阶段结束时，你可以使用一张牌。若此牌未造成伤害，你可以将一张§牌当做【乐不思蜀】对当前回合角色使用。", "id": "spade-佯疾"}, {"name": "铭戒", "suit": "spade", "desc": "<b>限定技</b>，出牌阶段，你可以选择一名角色，直到其下个回合结束，你使用基本牌或普通锦囊牌可指定其为额外目标；其下回合结束时，你可以使用弃牌堆中本回合进入被使用过的§牌和被抵消过的牌。", "id": "spade-铭戒"}, {"name": "安恤", "suit": "spade", "desc": "出牌阶段限一次，你可以选择两名手牌数不同的其他角色，令其中手牌少的角色获得手牌多的角色一张手牌并展示之，若此牌不为§，你摸一张牌；若这两名角色手牌数相等，你回复1点体力。", "id": "spade-安恤"}, {"name": "暴虐", "suit": "spade", "desc": "<b>主公技</b>，其他群势力武将造成伤害后，你可以判定，若结果为§，你回复1点体力并获得此判定牌。", "id": "spade-暴虐"}, {"name": "除疠", "suit": "spade", "desc": "出牌阶段限一次，你可以选择任意名势力各不相同的其他角色（至少一名），弃置你与这些角色各一张牌，然后以此法失去§牌的角色各摸一张牌。", "id": "spade-除疠"}, {"name": "鬼道", "suit": "spade", "desc": "一名角色的判定牌生效前，你可以用一张黑色牌替换之，然后若你打出的牌为§且点数为2~9，你摸一张牌。", "id": "spade-鬼道"}, {"name": "悍勇", "suit": "spade", "desc": "当你使用【南蛮入侵】、【万箭齐发】或§普通【杀】指定目标后，若你已受伤，你可以令此牌造成的伤害+1。", "id": "spade-悍勇"}, {"name": "雷击", "suit": "spade", "desc": "当你使用或打出【闪】时，你可以令一名其他角色进行一次判定：若结果为§，你对该角色造成2点雷电伤害。", "id": "spade-雷击"}, {"name": "佐定", "suit": "spade", "desc": "当其他角色于其出牌阶段内使用§牌指定目标后，若本阶段没有角色受到过伤害，你可以令其中一名目标角色摸一张牌。", "id": "spade-佐定"}, {"name": "安东", "suit": "heart", "desc": "每回合限一次，当你受到其他角色造成的伤害时，你可以观看其手牌，弃置其中一至两张牌，然后你获得弃置的§牌，该角色摸X张牌，若X为2，你防止此伤害（X为你弃置的§牌数）。", "id": "heart-安东"}, {"name": "把盏", "suit": "heart", "desc": "<b>转换技</b>，出牌阶段限一次，你可以①交给一名其他角色至多两张手牌；②获得一名其他角色的至多两张手牌。然后若这些牌中包括【酒】或§牌，你可以展示之并令获得牌的角色回复1点体力或复原武将牌。", "id": "heart-把盏"}, {"name": "藏心", "suit": "heart", "desc": "<b>锁定技</b>，摸牌阶段开始时，你展示牌堆底三张牌并摸与其中§牌数量等量张牌；当你每回合首次受到伤害时，你展示牌堆底三张牌并弃置其中任意张牌，令此伤害–X（X为以此法弃置的§牌数）。", "id": "heart-藏心"}, {"name": "恩怨", "suit": "heart", "desc": "每当你获得一名其他角色的至少两张牌时，你可令其摸1张牌。你受到1点伤害后，你可令伤害来源选择一项：⒈交给你一张手牌（若不是§牌，你摸一张牌）；⒉失去1点体力。", "id": "heart-恩怨"}, {"name": "刚烈", "suit": "heart", "desc": "当你受到伤害后，你可以进行判定，若结果不为§，伤害来源选择一项：1.弃置两张手牌；2.受到你造成的1点伤害。", "id": "heart-刚烈"}, {"name": "攻心", "suit": "heart", "desc": "出牌阶段限一次，你可以观看一名其他角色的所有手牌并可以展示其中的一张§牌，然后你选择一项：1.弃置此牌；2.将此牌置于牌堆顶。", "id": "heart-攻心"}, {"name": "枯心", "suit": "heart", "desc": "当你受到伤害后，你可以令所有其他角色依次展示任意张手牌，你选择获得所有角色展示的牌或一名其他角色未展示的所有手牌并展示之，若你没有因此获得§牌，你弃置获得的牌并翻面。", "id": "heart-枯心"}, {"name": "裂穹", "suit": "heart", "desc": "当你对其他角色造成伤害后，你可以选择一项（当你一回合内对一名角色发动第二次此技能时，本回合对其增加\"天冲\"选项）： 力烽，弃置其一半手牌（向上取整）； 地机，其下次受到的伤害+1直到其回合结束； 中枢，其使用的下张牌无效直到其回合结束； 气海，其不能使用或打出§牌直到其回合结束； 天冲，令其失去所有体力值，若其因此死亡，你加1点体力上限。", "id": "heart-裂穹"}, {"name": "天香", "suit": "heart", "desc": "当你受到伤害时，你可以弃置一张§牌防止之；当你正面失去§牌时，你可以将之交给一名其他角色，其于此回合结束时失去1点体力（不叠加）。", "id": "heart-天香"}, {"name": "武神", "suit": "heart", "desc": "<b>锁定技</b>，你的§手牌视为【杀】；你使用§【杀】无距离和次数限制且不能被响应。", "id": "heart-武神"}, {"name": "义绝", "suit": "heart", "desc": "出牌阶段限一次，你可以弃置一张牌，然后令一名其他角色展示一张手牌，若此牌为：黑色，则本回合其不能使用或打出手牌且非锁定技失效，你对其使用§【杀】伤害+1；红色，则你获得之，然后你可以令其回复1点体力。", "id": "heart-义绝"}, {"name": "再起", "suit": "heart", "desc": "摸牌阶段，若你已受伤，你可以改为亮出牌堆顶的X+1张牌（X为你已损失的体力值），然后回复等同于其中的§牌数量的体力，并获得其余的牌。", "id": "heart-再起"}, {"name": "流矢", "suit": "heart", "desc": "出牌阶段，你可以展示并将一张§牌置于牌堆顶，视为对一名角色使用一张无距离次数限制的【杀】，若其因此受到伤害，其手牌上限-1。", "id": "heart-流矢"}, {"name": "翰鸿", "suit": "club", "desc": "出牌阶段每种花色限一次，你可以指定一种花色并弃置X张牌（X为你手牌中此花色牌数），然后观看牌堆顶等量张牌并获得其中一张。若你因此弃置了§牌，你摸一张牌。", "id": "club-翰鸿"}, {"name": "连环", "suit": "club", "desc": "你可以将一张§牌当【铁索连环】使用或重铸；你的【铁索连环】最大目标数+1。", "id": "club-连环"}, {"name": "落英", "suit": "club", "desc": "当其他角色的§牌因弃置或判定而置入弃牌堆后，你可以获得其中任意张牌。", "id": "club-落英"}, {"name": "凝寒", "suit": "club", "desc": "<b>锁定技</b>，所有角色手牌中的§【杀】均视为冰【杀】；当一名角色受到冰冻伤害后，你将造成此伤害的牌置于武将牌上。", "id": "club-凝寒"}, {"name": "煮酒", "suit": "club", "desc": "你可以将至少X张牌当【酒】使用（X为你本回合使用过的【酒】的数量+1）。若这些牌的花色不均为§，此技能本回合失效。", "id": "club-煮酒"}, {"name": "彰名", "suit": "club", "desc": "<b>锁定技</b>，你使用§牌不能被响应。每回合限一次，当你对其他角色造成伤害后，你弃置其一张手牌，然后摸两张牌（若其无法弃置手牌，则多摸一张），因此获得的牌本回合不计入手牌上限。", "id": "club-彰名"}, {"name": "凤魄", "suit": "diamond", "desc": "当你于回合内使用第一张【杀】或第一张【决斗】指定唯一目标后，你可以选择一项：1.摸X张牌且此牌造成的伤害+1；2.摸一张牌且此牌造成的伤害+X（X为其§牌数）。", "id": "diamond-凤魄"}, {"name": "国色", "suit": "diamond", "desc": "出牌阶段限一次，你可以选择一项：1.将一张§牌当【乐不思蜀】使用；2.弃置一张§牌并弃置场上的一张【乐不思蜀】。若如此做，你摸一张牌。", "id": "diamond-国色"}, {"name": "诫训", "suit": "diamond", "desc": "结束阶段，你可以令一名角色弃置一张手牌，然后若此牌的花色为§，其摸两张牌。", "id": "diamond-诫训"}, {"name": "武圣", "suit": "diamond", "desc": "你可以将一张红色牌当【杀】使用或打出。你使用的§【杀】无距离限制。", "id": "diamond-武圣"}, {"name": "铸币", "suit": "diamond", "desc": "当§牌因弃置而置入弃牌堆后，你可以将弃牌堆中的一张【无中生有】置于牌堆顶。", "id": "diamond-铸币"}]};
 
-〖酒池〗
-你可以将一张♠手牌当做无次数限制的【酒】使用。
+const SUITS = DATA.suits;                                  // {heart:'♥',...}
+const ORDER = DATA.order;                                  // ['heart','diamond','spade','club']
+const RED = {heart:1, diamond:1};
+const BYID = {};
+DATA.skills.forEach(s => { BYID[s.id] = s; });
 
-〖雷劫〗
-出牌阶段限一次，你可以令一名角色判定，若结果为♠2~9，你视为对其使用两张雷【杀】，否则其摸两张牌。
+const S = {picks: [], cur: [], last: []};                  // picks:[{id,suit}] cur:待选号位 last:已确定(上次)
+const SEATS = [1,2,3,4,5,6,7,8,9,10];
 
-〖佯疾〗
-准备阶段，或你的体力值变化过的阶段结束时，你可以使用一张牌。若此牌未造成伤害，你可以将一张♠牌当做【乐不思蜀】对当前回合角色使用。
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1500);
+}
+function save(){
+  try{ localStorage.setItem('caozhi-tool', JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('caozhi-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.picks)) S.picks = d.picks.filter(p => BYID[p.id]);
+    if(Array.isArray(d.cur)) S.cur = d.cur;
+    if(Array.isArray(d.last)) S.last = d.last;
+  }catch(e){}
+}
 
-〖铭戒〗
-<b>限定技</b>，出牌阶段，你可以选择一名角色，直到其下个回合结束，你使用基本牌或普通锦囊牌可指定其为额外目标；其下回合结束时，你可以使用弃牌堆中本回合进入被使用过的♠牌和被抵消过的牌。
+/* ---------------- 华茂 ---------------- */
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
 
-〖安恤〗
-出牌阶段限一次，你可以选择两名手牌数不同的其他角色，令其中手牌少的角色获得手牌多的角色一张手牌并展示之，若此牌不为♠，你摸一张牌；若这两名角色手牌数相等，你回复1点体力。
+function draw(){
+  // 从四种花色里随机取三种，再从每种花色里随机取一个技能
+  const suits = shuffle(ORDER.slice()).slice(0,3);
+  S.picks = suits.map(su=>{
+    const pool = DATA.skills.filter(x => x.suit === su);
+    return {id: pool[Math.floor(Math.random()*pool.length)].id, suit: su};
+  });
+  render(); save();
+}
 
-〖暴虐〗
-主公技，其他群势力武将造成伤害后，你可以判定，若结果为♠，你回复1点体力并获得此判定牌。
+function setSuit(i, suit){
+  const picks = S.picks;
+  if(!picks[i] || picks[i].suit === suit) return;
+  const old = picks[i].suit;
+  const j = picks.findIndex((p, k) => k !== i && p.suit === suit);
+  picks[i].suit = suit;
+  if(j !== -1) picks[j].suit = old;      // 被占用的花色交换过来，保证三者仍各不相同
+  render(); save();
+}
 
-〖除疠〗
-出牌阶段限一次，你可以选择任意名势力各不相同的其他角色（至少一名），弃置你与这些角色各一张牌，然后以此法失去♠牌的角色各摸一张牌。
+function suitClass(su){ return RED[su] ? 'red' : 'black'; }
 
-〖鬼道〗
-一名角色的判定牌生效前，你可以用一张黑色牌替换之，然后若你打出的牌为♠且点数为2~9，你摸一张牌。
+function descHTML(desc, suit){
+  const cls = 'sym ' + suitClass(suit);
+  const sym = '<span class="' + cls + '">' + SUITS[suit] + '</span>';
+  return desc.split('§').map((part, i)=> i ? sym + part : part).join('');
+}
 
-〖悍勇〗
-当你使用【南蛮入侵】、【万箭齐发】或♠普通【杀】指定目标后，若你已受伤，你可以令此牌造成的伤害+1。
+function render(){
+  const stack = $('stack');
+  stack.textContent = '';
+  $('empty').style.display = S.picks.length ? 'none' : 'block';
 
-〖雷击〗
-当你使用或打出【闪】时，你可以令一名其他角色进行一次判定：若结果为♠，你对该角色造成2点雷电伤害。
+  S.picks.forEach((p, i)=>{
+    const sk = BYID[p.id];
+    const card = document.createElement('div');
+    card.className = 'scard';
 
-〖佐定〗
-当其他角色于其出牌阶段内使用♠牌指定目标后，若本阶段没有角色受到过伤害，你可以令其中一名目标角色摸一张牌。
-`,
+    const corners = document.createElement('div');
+    corners.className = 'corners';
+    card.appendChild(corners);
 
-        '❤️': `〖安东〗
-每回合限一次，当你受到其他角色造成的伤害时，你可以观看其手牌，弃置其中一至两张牌，然后你获得弃置的♥牌，该角色摸X张牌，若X为2，你防止此伤害（X为你弃置的♥牌数）。
+    const top = document.createElement('div');
+    top.className = 'scard-top';
+    const badge = document.createElement('div');
+    badge.className = 'suit-badge ' + suitClass(p.suit);
+    badge.textContent = SUITS[p.suit];
+    const nm = document.createElement('div');
+    nm.className = 'sname';
+    nm.textContent = sk.name;
+    top.appendChild(badge); top.appendChild(nm);
+    card.appendChild(top);
 
-〖把盏〗
-转换技，出牌阶段限一次，你可以①交给一名其他角色至多两张手牌；②获得一名其他角色的至多两张手牌。然后若这些牌中包括【酒】或♥牌，你可以展示之并令获得牌的角色回复1点体力或复原武将牌。
+    const ds = document.createElement('div');
+    ds.className = 'sdesc';
+    ds.innerHTML = descHTML(sk.desc, p.suit);
+    card.appendChild(ds);
 
-〖藏心〗
-锁定技，摸牌阶段开始时，你展示牌堆底三张牌并摸与其中♥牌数量等量张牌；当你每回合首次受到伤害时，你展示牌堆底三张牌并弃置其中任意张牌，令此伤害–X（X为以此法弃置的♥牌数）。
+    const row = document.createElement('div');
+    row.className = 'suit-row';
+    const lab = document.createElement('div');
+    lab.className = 'lab';
+    lab.textContent = '花色';
+    row.appendChild(lab);
+    ORDER.forEach(su=>{
+      const chip = document.createElement('button');
+      chip.className = 'chip ' + suitClass(su) + (su === p.suit ? ' on' : '');
+      chip.textContent = SUITS[su];
+      chip.addEventListener('click', ()=>setSuit(i, su));
+      row.appendChild(chip);
+    });
+    card.appendChild(row);
 
-〖恩怨〗
-每当你获得一名其他角色的至少两张牌时，你可令其摸1张牌。你受到1点伤害后，你可令伤害来源选择一项：⒈交给你一张手牌（若不是♥牌，你摸一张牌）；⒉失去1点体力。
+    stack.appendChild(card);
+  });
+}
 
-〖刚烈〗
-当你受到伤害后，你可以进行判定，若结果不为♥，伤害来源选择一项：1.弃置两张手牌；2.受到你造成的1点伤害。
+$('drawBtn').addEventListener('click', draw);
+$('clearBtn').addEventListener('click', ()=>{ S.picks = []; render(); save(); });
 
-〖攻心〗
-出牌阶段限一次，你可以观看一名其他角色的所有手牌并可以展示其中的一张♥牌，然后你选择一项：1.弃置此牌；2.将此牌置于牌堆顶。
-
-〖枯心〗
-当你受到伤害后，你可以令所有其他角色依次展示任意张手牌，你选择获得所有角色展示的牌或一名其他角色未展示的所有手牌并展示之，若你没有因此获得♥牌，你弃置获得的牌并翻面。
-
-〖裂穹〗
-当你对其他角色造成伤害后，你可以选择一项（当你一回合内对一名角色发动第二次此技能时，本回合对其增加"天冲"选项）：
-力烽，弃置其一半手牌（向上取整）；
-地机，其下次受到的伤害+1直到其回合结束；
-中枢，其使用的下张牌无效直到其回合结束；
-气海，其不能使用或打出♥牌直到其回合结束；
-天冲，令其失去所有体力值，若其因此死亡，你加1点体力上限。
-
-〖天香〗
-当你受到伤害时，你可以弃置一张♥牌防止之；当你正面失去♥牌时，你可以将之交给一名其他角色，其于此回合结束时失去1点体力（不叠加）。
-
-〖武神〗
-锁定技，你的♥手牌视为【杀】；你使用♥【杀】无距离和次数限制且不能被响应。
-
-〖义绝〗
-出牌阶段限一次，你可以弃置一张牌，然后令一名其他角色展示一张手牌，若此牌为：黑色，则本回合其不能使用或打出手牌且非锁定技失效，你对其使用♥【杀】伤害+1；红色，则你获得之，然后你可以令其回复1点体力。
-
-〖再起〗
-摸牌阶段，若你已受伤，你可以改为亮出牌堆顶的X+1张牌（X为你已损失的体力值），然后回复等同于其中的♥牌数量的体力，并获得其余的牌。
-
-〖流矢〗
-出牌阶段，你可以展示并将一张♥牌置于牌堆顶，视为对一名角色使用一张无距离次数限制的【杀】，若其因此受到伤害，其手牌上限-1。
-`,
-
-        '♣️': `〖翰鸿〗
-出牌阶段每种花色限一次，你可以指定一种花色并弃置X张牌（X为你手牌中此花色牌数），然后观看牌堆顶等量张牌并获得其中一张。若你因此弃置了♣牌，你摸一张牌。
-
-〖连环〗
-你可以将一张♣牌当【铁索连环】使用或重铸；你的【铁索连环】最大目标数+1。
-
-〖落英〗
-当其他角色的♣牌因弃置或判定而置入弃牌堆后，你可以获得其中任意张牌。
-
-〖凝寒〗
-锁定技，所有角色手牌中的♣【杀】均视为冰【杀】；当一名角色受到冰冻伤害后，你将造成此伤害的牌置于武将牌上。
-
-〖煮酒〗
-你可以将至少X张牌当【酒】使用（X为你本回合使用过的【酒】的数量+1）。若这些牌的花色不均为♣，此技能本回合失效。
-
-〖彰名〗
-<b>锁定技</b>，你使用♣牌不能被响应。每回合限一次，当你对其他角色造成伤害后，你弃置其一张手牌，然后摸两张牌（若其无法弃置手牌，则多摸一张），因此获得的牌本回合不计入手牌上限。
-`,
-
-        '♦️': `〖凤魄〗
-当你于回合内使用第一张【杀】或第一张【决斗】指定唯一目标后，你可以选择一项：1.摸X张牌且此牌造成的伤害+1；2.摸一张牌且此牌造成的伤害+X（X为其♦牌数）。
-
-〖国色〗
-出牌阶段限一次，你可以选择一项：1.将一张♦牌当【乐不思蜀】使用；2.弃置一张♦牌并弃置场上的一张【乐不思蜀】。若如此做，你摸一张牌。
-
-〖诫训〗
-结束阶段，你可以令一名角色弃置一张手牌，然后若此牌的花色为♦，其摸两张牌。
-
-〖武圣〗
-你可以将一张红色牌当【杀】使用或打出。你使用的♦【杀】无距离限制。
-
-〖铸币〗
-当♦牌因弃置而置入弃牌堆后，你可以将弃牌堆中的一张【无中生有】置于牌堆顶。
-`
-      };
-
-      const SUITS = ['♠️', '❤️', '♣️', '♦️'];
-
-      const SUIT_META = {
-        '♠️': { name: '黑桃', cls: 'suit-spade' },
-        '❤️': { name: '红桃', cls: 'suit-heart' },
-        '♣️': { name: '梅花', cls: 'suit-club' },
-        '♦️': { name: '方块', cls: 'suit-diamond' }
-      };
-
-      function parseLibrary(rawText) {
-        const items = [];
-        const regex = /〖([^〗]+)〗\s*([\s\S]*?)(?=〖|$)/g;
-        let match;
-        while ((match = regex.exec(rawText)) !== null) {
-          const skillName = match[1].trim();
-          let skillDesc = match[2].trim();
-          skillDesc = skillDesc.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
-          // 开头已有加粗标签先归一，再将开头的“XX技”统一加粗
-          skillDesc = skillDesc.replace(/^<b>([^<]*)<\/b>/, '$1');
-          skillDesc = skillDesc.replace(/^([\u4e00-\u9fa5]{2}技)/, '<b>$1</b>');
-          items.push({ name: skillName, desc: skillDesc });
-        }
-        return items;
+/* ---------------- 弃身 ---------------- */
+function renderSeats(){
+  const box = $('seats');
+  box.textContent = '';
+  SEATS.forEach(n=>{
+    const b = document.createElement('button');
+    b.className = 'seat'
+      + (S.cur.includes(n) ? ' on' : '')
+      + (S.last.includes(n) ? ' prev' : '');
+    b.textContent = n;
+    if(S.last.includes(n)){
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = '上次';
+      b.appendChild(tag);
+    }
+    b.addEventListener('click', ()=>{
+      const i = S.cur.indexOf(n);
+      if(i !== -1) S.cur.splice(i, 1);
+      else{
+        if(S.cur.length >= 3){ toast('弃身最多 3 名角色'); return; }
+        S.cur.push(n);
       }
+      S.cur.sort((a,b)=>a-b);
+      renderSeats(); save();
+    });
+    box.appendChild(b);
+  });
+}
 
-      const LIBRARIES = {
-        '♠️': parseLibrary(RAW_LIBRARIES['♠️']),
-        '❤️': parseLibrary(RAW_LIBRARIES['❤️']),
-        '♣️': parseLibrary(RAW_LIBRARIES['♣️']),
-        '♦️': parseLibrary(RAW_LIBRARIES['♦️'])
-      };
+$('confirmSeats').addEventListener('click', ()=>{
+  S.last = S.cur.slice();      // 本轮确定的号位，下一轮起作为「上次」参照
+  S.cur = [];
+  renderSeats(); save();
+});
 
-      const drawBtn = document.getElementById('drawBtn');
-      const resetBtn = document.getElementById('resetBtn');
-      const cardsGrid = document.getElementById('cardsGrid');
+$('resetSeats').addEventListener('click', ()=>{
+  S.cur = []; S.last = [];
+  renderSeats(); save();
+});
 
-      function randomPick(suit) {
-        const lib = LIBRARIES[suit];
-        if (!lib || lib.length === 0) return { name: '空库', desc: '暂无技能' };
-        return lib[Math.floor(Math.random() * lib.length)];
-      }
-
-      function initialState() {
-        return [
-          { suit: '♠️', skill: null },
-          { suit: '❤️', skill: null },
-          { suit: '♣️', skill: null },
-          { suit: '♦️', skill: null }
-        ];
-      }
-
-      let currentCardContents = initialState();
-
-      function renderCardsFromState(dealAnimation) {
-        let html = '';
-        for (let i = 0; i < 4; i++) {
-          const item = currentCardContents[i];
-          const suit = item.suit;
-          const meta = SUIT_META[suit];
-          const skill = item.skill || { name: '待抽取', desc: '点击「抽取技能」获取本花色技能' };
-          const empty = !item.skill;
-          html += `
-            <div class="card-item ${meta.cls}${empty ? ' is-empty' : ''}${dealAnimation ? ' deal' : ''}" data-index="${i}">
-              <div class="card-head">
-                <div class="card-suit" data-index="${i}" role="button" tabindex="0" title="点击切换花色">${suit}</div>
-                <div class="skill-name">${skill.name}</div>
-              </div>
-              <div class="card-content">
-                <div class="skill-desc">${skill.desc}</div>
-              </div>
-            </div>
-          `;
-        }
-        cardsGrid.innerHTML = html;
-
-        document.querySelectorAll('.card-suit').forEach(function (suitEl) {
-          suitEl.addEventListener('click', function (e) {
-            e.stopPropagation();
-            cycleSuit(parseInt(this.getAttribute('data-index'), 10));
-          });
-          suitEl.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              cycleSuit(parseInt(this.getAttribute('data-index'), 10));
-            }
-          });
-        });
-      }
-
-      function cycleSuit(index) {
-        const currentSuit = currentCardContents[index].suit;
-        const nextIndex = (SUITS.indexOf(currentSuit) + 1) % SUITS.length;
-        currentCardContents[index].suit = SUITS[nextIndex];
-        renderCardsFromState(false);
-      }
-
-      function drawNewCards() {
-        for (let i = 0; i < 4; i++) {
-          const suit = SUITS[i];
-          currentCardContents[i] = { suit: suit, skill: randomPick(suit) };
-        }
-        renderCardsFromState(true);
-      }
-
-      function resetToInitial() {
-        cardsGrid.classList.remove('show');
-        currentCardContents = initialState();
-        renderCardsFromState(false);
-      }
-
-      renderCardsFromState(false);
-
-      drawBtn.addEventListener('click', function () {
-        drawNewCards();
-        cardsGrid.classList.add('show');
-      });
-
-      resetBtn.addEventListener('click', resetToInitial);
-    })();
-  </script>
+/* ---------------- 启动 ---------------- */
+load();
+render();
+renderSeats();
+</script>
 <a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
 </body>
 </html>

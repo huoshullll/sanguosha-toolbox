@@ -1,999 +1,289 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-  <title>赵襄辅助工具</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%239a3524'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23f1dfb4' stroke-width='3'/%3E%3Ctext x='32' y='41' font-size='26' text-anchor='middle' fill='%23f6ead0' font-family='KaiTi,serif'%3E襄%3C/text%3E%3C/svg%3E">
-  <style>
-    /* ============ 设计变量 ============ */
-    :root {
-      --ink: #2b1d0e;
-      --ink-soft: #5a4226;
-      --paper: #f6ead0;
-      --paper-2: #efe0ba;
-      --paper-deep: #e6d19c;
-      --line: #5b3d20;
-      --line-soft: #8a6538;
-      --crimson: #9a3524;
-      --crimson-deep: #762618;
-      --gold: #c9a26a;
-      --gold-deep: #a37c46;
-      --shadow: rgba(28, 17, 6, 0.55);
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<title>赵襄</title>
+<style>
+:root{
+  --bg:#0b0d11; --panel:#151922; --panel2:#1b2029; --line:#28303d;
+  --txt:#e8ecf3; --mut:#8b95a7; --dim:#5c6675;
+  --mei:#d9536f; --mei-soft:#3a1d26; --gold:#e6c07b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+body{padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto}
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+h1{margin:0 0 12px;font-size:1.55rem;font-weight:700;letter-spacing:.08em}
+h1 small{font-size:.72rem;font-weight:400;color:var(--dim);letter-spacing:0;margin-left:6px}
 
-    html, body { min-height: 100%; }
+/* 梅影 */
+.meri{display:flex;align-items:center;gap:10px;background:var(--panel);
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+.meri .tag{font-size:.82rem;color:var(--mut);letter-spacing:.06em;flex:0 0 auto}
+.meri .val{flex:1;text-align:center;font-size:2.0rem;font-weight:700;color:var(--mei);
+  font-variant-numeric:tabular-nums;line-height:1}
+.meri .val.hot{color:var(--gold)}
+.mbtn{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--txt);font-size:1.25rem;line-height:1;
+  display:flex;align-items:center;justify-content:center;user-select:none}
+.mbtn:active{background:#252c37}
 
-    body {
-      font-family: "Noto Serif SC", "华文楷体", "KaiTi", "楷体", "宋体", "SimSun", Georgia, serif;
-      color: var(--ink);
-      background:
-        radial-gradient(1200px 700px at 50% -10%, #3a2c1a 0%, transparent 60%),
-        radial-gradient(900px 600px at 100% 110%, #332615 0%, transparent 55%),
-        #211a11;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      padding: 24px 16px;
-    }
+/* 工具行 */
+.row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-bottom:10px}
+.stp{display:flex;align-items:center;gap:0;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;overflow:hidden;flex:0 0 auto}
+.stp button{width:30px;height:36px;border:0;background:transparent;color:var(--mut);font-size:1rem}
+.stp button:active{background:#252c37}
+.stp span{min-width:22px;text-align:center;font-size:.9rem;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.btn{height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--mei);
+  background:var(--mei);color:#fff;font-size:.86rem;font-weight:600;white-space:nowrap;
+  flex:0 1 auto}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--mut);font-weight:400}
+.btn:active{opacity:.75}
 
-    /* ============ 主卡片 ============ */
-    .tool-container {
-      width: 100%;
-      max-width: 680px;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-      background: linear-gradient(155deg, var(--paper) 0%, var(--paper-2) 55%, var(--paper-deep) 100%);
-      border: 3px double var(--line);
-      border-radius: 26px;
-      box-shadow: 0 24px 50px var(--shadow), inset 0 1px 0 rgba(255, 250, 235, 0.7);
-      padding: 28px 26px 26px;
-      position: relative;
-    }
-    /* 卡片内缘细描边 */
-    .tool-container::before {
-      content: "";
-      position: absolute;
-      inset: 8px;
-      border: 1px solid rgba(91, 61, 32, 0.35);
-      border-radius: 18px;
-      pointer-events: none;
-    }
+/* 技能格 */
+.picked{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.pick-slot{background:var(--panel);border:1px dashed var(--line);border-radius:12px;
+  padding:10px 12px;font-size:.78rem;color:var(--dim);min-height:44px;
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.pick-slot.filled{border-style:solid;border-color:#3a4657;color:var(--txt)}
+.pick-slot b{color:var(--mei);font-weight:600}
+.pick-slot .pd{color:var(--mut);line-height:1.45}
 
-    /* ============ 标题区 ============ */
-    .header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-align: center;
-      position: relative;
-      z-index: 1;
-    }
-    .header-text { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; }
-    .header-title {
-      font-size: 26px;
-      font-weight: bold;
-      letter-spacing: 4px;
-      color: var(--ink);
-    }
-    .header-sub {
-      font-size: 14px;
-      color: var(--ink-soft);
-      letter-spacing: 1px;
-      line-height: 1.6;
-    }
+/* 卡牌：两两并排 */
+.board{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 0 8px;
+  align-items:stretch}
+.gcard{width:100%;box-sizing:border-box;
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:10px 10px 6px}
+.gname{font-size:.94rem;font-weight:700;letter-spacing:.04em}
+.gsub{font-size:.62rem;color:var(--dim);margin:2px 0 8px;line-height:1.35}
+.gbody .sk+.sk{margin-top:8px}
+.skname{display:inline-block;max-width:100%;box-sizing:border-box;
+  font-size:.8rem;font-weight:600;color:var(--mei);
+  padding:3px 10px;border:1px solid var(--mei-soft);border-radius:999px;
+  background:var(--mei-soft);word-break:break-all}
+.skname.on{background:var(--mei);border-color:var(--mei);color:#fff}
+.skdesc{font-size:.7rem;line-height:1.45;color:var(--mut);margin-top:5px}
+.gcard.collapsed{padding-bottom:12px}
+.gcard.collapsed .gbody{display:none}
+.gcard.collapsed .gsub{margin-bottom:0}
 
-    /* ============ 计数面板 ============ */
-    .count-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      background: rgba(255, 249, 232, 0.5);
-      border: 1px solid rgba(91, 61, 32, 0.28);
-      border-radius: 18px;
-      padding: 18px 16px;
-      position: relative;
-      z-index: 1;
-    }
-    .count-label {
-      font-size: 15px;
-      letter-spacing: 3px;
-      color: var(--ink-soft);
-    }
-    .row-top {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .action-btn {
-      width: 64px;
-      height: 64px;
-      min-width: 44px;
-      min-height: 44px;
-      border: 3px solid var(--line);
-      border-radius: 18px;
-      background: radial-gradient(circle at 22% 28%, #e7c48b, #b28b5a);
-      color: #2c1e0f;
-      font-size: 34px;
-      font-weight: bold;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      user-select: none;
-      box-shadow: 0 6px 0 #6b4f32, 0 8px 12px rgba(0,0,0,0.3);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
-    }
-    .action-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 #4b3621, 0 5px 8px rgba(0,0,0,0.3);
-      background: radial-gradient(circle at 30% 40%, #c9a56a, #8b6a3d);
-    }
-    .number-display {
-      width: 108px;
-      height: 64px;
-      background: #fff7e6;
-      border: 3px solid var(--line);
-      border-radius: 18px;
-      font-size: 38px;
-      font-weight: bold;
-      color: #3b2a14;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: inset 0 4px 8px rgba(0,0,0,0.18);
-      letter-spacing: 2px;
-    }
-    .count-hint {
-      font-size: 13px;
-      color: var(--ink-soft);
-      letter-spacing: 1px;
-      text-align: center;
-    }
+.empty{grid-column:1/-1;color:var(--dim);font-size:.78rem;padding:14px 4px}
 
-    /* ============ 操作按钮行 ============ */
-    .row-actions {
-      display: flex;
-      gap: 18px;
-      justify-content: center;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 1;
-    }
-    .text-btn {
-      min-width: 132px;
-      min-height: 48px;
-      padding: 14px 26px;
-      border-radius: 28px;
-      cursor: pointer;
-      user-select: none;
-      font-family: inherit;
-      font-size: 20px;
-      font-weight: bold;
-      letter-spacing: 4px;
-      text-align: center;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
-    }
-    .text-btn:active { transform: translateY(3px); }
-    .text-btn.primary {
-      border: 3px solid #5c1f13;
-      color: #f8ecd2;
-      background: linear-gradient(180deg, #b24a36 0%, var(--crimson) 55%, var(--crimson-deep) 100%);
-      box-shadow: 0 6px 0 #4a170d, 0 8px 12px rgba(0,0,0,0.35);
-    }
-    .text-btn.primary:active {
-      box-shadow: 0 2px 0 #3c130a, 0 4px 8px rgba(0,0,0,0.3);
-    }
-    .text-btn.secondary {
-      border: 3px solid var(--line);
-      color: var(--ink);
-      background: linear-gradient(180deg, #d8b982 0%, #a37c46 100%);
-      box-shadow: 0 6px 0 #6b4f32, 0 8px 12px rgba(0,0,0,0.3);
-    }
-    .text-btn.secondary:active {
-      box-shadow: 0 2px 0 #4b3621, 0 4px 8px rgba(0,0,0,0.3);
-    }
-
-    /* ============ 技能槽 ============ */
-    .skill-slots {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      width: 100%;
-      position: relative;
-      z-index: 1;
-    }
-    .skill-slot-card {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .slot-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      letter-spacing: 2px;
-      color: var(--ink-soft);
-    }
-    .slot-label .tag {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      border-radius: 9px;
-      background: var(--gold-deep);
-      color: #f8ecd2;
-      font-size: 15px;
-      font-weight: bold;
-    }
-    .skill-box {
-      width: 100%;
-      min-height: 76px;
-      background: #f3e5cb;
-      border: 3px solid var(--line-soft);
-      border-radius: 20px;
-      box-shadow: inset 0 0 0 2px #fdf8ed, 0 6px 10px rgba(0,0,0,0.22);
-      padding: 14px 16px;
-      font-size: 16px;
-      font-weight: normal;
-      color: var(--ink);
-      text-align: left;
-      word-break: break-word;
-      white-space: pre-wrap;
-      line-height: 1.65;
-    }
-    .skill-name-tag {
-      display: inline-block;
-      background: linear-gradient(160deg, var(--crimson) 0%, var(--crimson-deep) 100%);
-      color: #f8ecd2;
-      font-weight: bold;
-      font-size: 16px;
-      letter-spacing: 2px;
-      padding: 3px 12px;
-      border-radius: 10px;
-      margin-right: 10px;
-      vertical-align: middle;
-      box-shadow: 0 2px 0 #4a170d;
-      white-space: nowrap;
-    }
-    .skill-text {
-      vertical-align: middle;
-    }
-    .skill-type-tag {
-      color: var(--crimson);
-      font-weight: bold;
-      background: rgba(154, 53, 36, 0.12);
-      border-radius: 6px;
-      padding: 0 6px;
-      margin-right: 2px;
-    }
-    .skill-box:empty::before {
-      content: "尚未选择技能";
-      color: rgba(90, 66, 38, 0.55);
-      letter-spacing: 1px;
-    }
-
-    /* ============ 弹窗 ============ */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 13, 5, 0.72);
-      backdrop-filter: blur(4px);
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 18px;
-    }
-    .modal-content {
-      width: 100%;
-      max-width: 620px;
-      max-height: 82vh;
-      display: flex;
-      flex-direction: column;
-      background: #faf0d7;
-      border: 3px double var(--line);
-      border-radius: 24px;
-      box-shadow: 0 24px 40px rgba(0,0,0,0.6);
-      padding: 20px 20px 18px;
-    }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-    .modal-title {
-      font-size: 21px;
-      font-weight: bold;
-      letter-spacing: 3px;
-    }
-    .modal-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .selected-badge {
-      font-size: 15px;
-      color: var(--ink-soft);
-      letter-spacing: 1px;
-    }
-    .selected-badge b { color: var(--crimson); font-size: 17px; }
-    .modal-close {
-      width: 40px;
-      height: 40px;
-      min-width: 40px;
-      border: 2px solid var(--line);
-      border-radius: 12px;
-      background: var(--paper-2);
-      color: var(--ink);
-      font-size: 22px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.08s ease;
-    }
-    .modal-close:hover { background: var(--paper-deep); }
-
-    .skill-list-modal {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 52vh;
-      overflow-y: auto;
-      padding: 4px 4px 8px;
-      margin-bottom: 16px;
-    }
-    .skill-item {
-      background: #ecdbba;
-      border: 2px solid var(--line-soft);
-      border-radius: 18px;
-      padding: 13px 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      cursor: pointer;
-      transition: background 0.1s ease, border-color 0.1s ease, box-shadow 0.1s ease;
-      color: var(--ink);
-      line-height: 1.55;
-    }
-    .skill-item:hover { background: #f2e4c6; }
-    .skill-item-header {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-    }
-    .skill-item.selected {
-      background: #c98a63;
-      border-color: var(--crimson-deep);
-      color: #1e1507;
-      box-shadow: 0 0 0 3px #fde6b3;
-    }
-    .skill-checkbox {
-      width: 20px;
-      height: 20px;
-      accent-color: var(--crimson);
-      transform: scale(1.15);
-      flex-shrink: 0;
-    }
-    .skill-name-title {
-      font-weight: bold;
-      font-size: 19px;
-      letter-spacing: 2px;
-    }
-    .skill-desc {
-      font-size: 15px;
-      margin-left: 30px;
-      color: #332617;
-      white-space: pre-wrap;
-      font-weight: normal;
-    }
-    .skill-item.selected .skill-desc { color: #2a1c0d; }
-
-    .modal-footer { display: flex; flex-direction: column; gap: 10px; }
-    .footer-hint {
-      font-size: 13px;
-      color: var(--ink-soft);
-      text-align: center;
-      letter-spacing: 1px;
-    }
-    .confirm-btn {
-      border: none;
-      border-radius: 26px;
-      padding: 14px;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 21px;
-      font-weight: bold;
-      letter-spacing: 6px;
-      color: #f3e3c9;
-      background: linear-gradient(180deg, #8a6238 0%, #6b4524 100%);
-      box-shadow: 0 5px 0 #3a2817;
-      transition: transform 0.08s ease, box-shadow 0.08s ease;
-    }
-    .confirm-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 #2b1d0f;
-    }
-
-    /* ============ 响应式 ============ */
-    @media (max-width: 520px) {
-      body { padding: 14px 10px; }
-      .tool-container { padding: 20px 16px; gap: 18px; }
-      .header { gap: 8px; }
-      .header-title { font-size: 22px; letter-spacing: 2px; }
-      .header-sub { font-size: 13px; }
-      .row-actions { gap: 14px; }
-      .text-btn { flex: 1 1 140px; font-size: 18px; min-width: 120px; }
-      .skill-desc { margin-left: 0; }
-    }
-  </style>
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+  transform:translateX(-50%) translateY(10px);opacity:0;pointer-events:none;
+  background:#222a35;border:1px solid var(--line);color:var(--txt);
+  font-size:.78rem;padding:9px 16px;border-radius:999px;transition:.22s}
+.toast.show{opacity:1;transform:translateX(-50%)}
+</style>
 </head>
 <body>
-<div class="tool-container">
+<div class="wrap">
+  <h1>赵襄<small>拾梅鹊影</small></h1>
 
-  <header class="header">
-    <div class="header-text">
-      <div class="header-title">赵襄</div>
-      <div class="header-sub" id="moodSub"></div>
-    </div>
-  </header>
-
-  <section class="count-panel">
-    <div class="count-label">梅影标记数</div>
-    <div class="row-top">
-      <div class="action-btn" id="decrementBtn" role="button" aria-label="减少">−</div>
-      <div class="number-display" id="numberDisplay">0</div>
-      <div class="action-btn" id="incrementBtn" role="button" aria-label="增加">+</div>
-    </div>
-    <div class="count-hint">计数小于 4 时按 4 抽取，大于 10 时按 10 抽取。</div>
-  </section>
-
-  <section class="row-actions">
-    <div class="text-btn primary" id="fuHanBtn" role="button">扶 汉</div>
-    <div class="text-btn secondary" id="resetBtn" role="button">重 置</div>
-  </section>
-
-  <section class="skill-slots">
-    <div class="skill-slot-card">
-      <div class="slot-label"><span class="tag">一</span>已选技能</div>
-      <div class="skill-box" id="skillSlot1"></div>
-    </div>
-    <div class="skill-slot-card">
-      <div class="slot-label"><span class="tag">二</span>已选技能</div>
-      <div class="skill-box" id="skillSlot2"></div>
-    </div>
-  </section>
-</div>
-
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal-content">
-    <div class="modal-header">
-      <div class="modal-title">选择技能</div>
-      <div class="modal-meta">
-        <span class="selected-badge">已选 <b id="selectedCountBadge">0</b> / 2</span>
-        <button class="modal-close" id="closeModalBtn" aria-label="关闭">×</button>
-      </div>
-    </div>
-    <div class="skill-list-modal" id="skillListContainer"></div>
-    <div class="modal-footer">
-      <div class="footer-hint">最多选择两个技能，点击条目或复选框均可切换选中。</div>
-      <button class="confirm-btn" id="confirmSelectionBtn">确 定</button>
-    </div>
+  <div class="meri">
+    <span class="tag">梅影</span>
+    <button class="mbtn" id="meriMinus">−</button>
+    <div class="val" id="meriVal">0</div>
+    <button class="mbtn" id="meriPlus">＋</button>
   </div>
+
+  <div class="row">
+    <div class="stp">
+      <button id="xMinus">−</button><span id="xVal">4</span><button id="xPlus">＋</button>
+    </div>
+    <button class="btn" id="drawBtn">抽取</button>
+    <button class="btn ghost" id="clearPick">清空选择</button>
+    <button class="btn ghost" id="foldAll">收起全部</button>
+  </div>
+
+  <div class="picked">
+    <div class="pick-slot" data-slot="0">空</div>
+    <div class="pick-slot" data-slot="1">空</div>
+  </div>
+
+  <div class="board" id="board"></div>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-  (function() {
-    // ---------- 技能库（原样保留） ----------
-    const SKILL_LIBRARY = [
-      { name: "烈骧", desc: "出牌阶段限一次，你可以摸至多五张牌并对一名其他角色造成1点伤害，然后若你的手牌数：大于其，本回合你出【杀】次数+1且可交给一名其他角色至多X张牌；等于其，你获得其一张牌且其下回合使用的前X张牌无效；小于其，你失去X点体力，此技能本回合改为“出牌阶段限两次”且可额外选择至多X名角色（X为你选择的摸牌数）。" },
-      { name: "仁德", desc: "出牌阶段每名角色限一次，你可以将任意张手牌交给一名其他角色，当此阶段内你以此法给出第二张牌时，你可以视为使用一张基本牌。" },
-      { name: "享乐", desc: "锁定技，当你成为一名角色使用【杀】的目标后，该角色选择一项：1.弃置一张基本牌；2.令此【杀】对你无效。" },
-      { name: "放权", desc: "你可以跳过出牌阶段，然后弃牌阶段开始时，你可以弃置一张手牌，令一名其他角色于回合结束时执行一个额外的回合。" },
-      { name: "归汉", desc: "出牌阶段限一次，你可以选择至多三名有手牌的其他角色，然后展示牌堆顶的一张牌，这些角色各选择一项：1.将一张类别相同的牌置于牌堆顶；2.失去1点体力。若如此做，你选择一项：1.摸X张牌；2.获得牌堆顶第X+1张牌开始的两张牌（X为以此法置于牌堆顶的牌数）。" },
-      { name: "任贤", desc: "出牌阶段限一次，你可以展示所有手牌，并将除【闪】外的所有基本牌（至少一张）交给一名其他角色。若如此做，本回合结束后，其执行一个只有出牌阶段的额外回合。此额外回合中，其只能使用或打出你以此法交给其的牌，且使用【杀】无次数限制。" },
-      { name: "观星", desc: "准备阶段，你可以观看牌堆顶的五张牌（若存活角色数小于4则改为三张），然后将这些牌以任意顺序置于牌堆顶或牌堆底。若你将这些牌均置于牌堆底，则结束阶段你可以再发动一次“观星”。" },
-      { name: "空城", desc: "锁定技，若你没有手牌，你不能成为【杀】或【决斗】的目标。" },
-      { name: "情势", desc: "每种牌名每回合限一次，当你于出牌阶段内使用一张牌时，若手牌中有同名牌，你可以选择一项：1.令此牌对其中一个目标造成的伤害+1；2.令任意名其他角色各摸一张牌；3.摸三张牌，然后此技能本回合失效。" },
-      { name: "知天", desc: "出牌阶段，牌堆顶的七张牌始终对你可见。你使用的【火攻】结算中，你可以观看并选择牌堆顶七张牌中的一张牌代替【火攻】弃牌。" },
-      { name: "武靖", desc: "锁定技，你的回合内，有牌不因使用而进入弃牌堆后，你使用的下一张牌无次数限制；有不为手牌的牌首次进入弃牌堆后，你摸一张牌。" },
-      { name: "智绝", desc: "转换技，出牌阶段，你可以①将牌堆顶的一张牌当【火攻】使用；②将一种颜色的手牌置入弃牌堆（每回合每种颜色限一次），视为使用其中一张基本牌或普通锦囊牌。若以此法使用的牌未造成伤害，你令“知天”所有数字-1（至少为1），然后摸两张牌。" },
-      { name: "火计", desc: "你可以将一张红色牌当【火攻】使用。你的【火攻】改为令目标展示随机手牌，你弃置与其展示牌颜色相同的手牌以造成伤害。" },
-      { name: "看破", desc: "你可以将一张黑色牌当【无懈可击】使用。你的【无懈可击】不能被响应。" },
-      { name: "八阵", desc: "锁定技，若你装备区里没有防具牌，你视为装备着【八卦阵】。" },
-      { name: "藏拙", desc: "锁定技，弃牌阶段开始时，你本回合未使用过锦囊牌，你的锦囊牌不计入手牌上限。" },
-      { name: "问天", desc: "每回合限一次，你的任意阶段开始时，你可以观看牌堆顶五张牌，然后将其中一张牌交给一名其他角色，其余牌以任意顺序置于牌堆顶或牌堆底；你可以将牌堆顶的牌当【无懈可击】/【火攻】使用，若此牌不为黑色/红色，本技能于本轮内失效。" },
-      { name: "出师", desc: "出牌阶段限一次，你可以和主公议事，若结果为：红色，你与其重复各摸一张牌，直到你与其手牌之和不小于7；黑色，当你于本轮内造成属性伤害时，此伤害+1。" },
-      { name: "隐略", desc: "每轮每项各限一次，当一名角色受到火焰/雷电伤害时，你可以防止此伤害，然后若此时在一名角色的回合内，你于此回合结束后执行一个仅有摸牌/弃牌阶段的额外回合。" },
-      { name: "龙胆", desc: "你可以将一张【闪】当【杀】、【杀】当【闪】、【酒】当【桃】、【桃】当【酒】使用或打出。" },
-      { name: "涯角", desc: "当你于回合外使用或打出手牌时，你可以亮出牌堆顶的一张牌。若这两张牌的类别相同，你将亮出的牌交给一名角色或置于牌堆顶；若类别不同，你可以弃置攻击范围内包含你的角色区域里的一张牌，然后将亮出的牌置于牌堆顶。" },
-      { name: "竭战", desc: "其他角色的出牌阶段开始时，若其在你攻击范围内，你可以摸一张牌，然后其视为对你使用一张无距离限制且计入次数限制的【杀】。" },
-      { name: "龙临", desc: "当其他角色于其出牌阶段内首次使用【杀】指定目标后，你可以弃置一张牌令此【杀】无效，然后其可以视为对你使用一张【决斗】，当你以此法造成伤害后，其本阶段不能再使用手牌。" },
-      { name: "镇胆", desc: "你可以将一张非基本手牌当任意基本牌使用或打出；当你受到伤害后或每轮结束时，你摸X张牌，此技能本轮失效（X为本轮所有角色执行过的回合数且至多为5）。" },
-      { name: "烈弓", desc: "若你未装备武器，你的【杀】只能当作普通【杀】使用或打出。你使用牌时或成为其他角色使用牌的目标后，若记录此牌花色（不重复）。当你使用【杀】指定唯一目标后，你可以展示牌堆顶的X张牌（X为你记录的花色数-1），然后每有一张牌花色与记录花色相同，此【杀】伤害便+1，且其不能使用记录花色的牌响应此【杀】。若如此做，此【杀】结算结束后，清除记录的花色。" },
-      { name: "武圣", desc: "你可以将任意张牌当无距离限制的【杀】使用或打出，此【杀】结算后，若转化此牌的牌数量为本回合首次，你摸两张牌且此【杀】不计入次数。" },
-      { name: "义绝", desc: "锁定技，你对一名角色造成伤害时，若此伤害会令其进入濒死状态，其选择是否交给你任意张牌，然后你选择一项：1.本回合其不能使用或打出牌，你弃置所有与这些牌花色相同的手牌；2.防止此伤害，本轮其与你使用牌指定对方为目标时，取消之。" },
-      { name: "冠绝", desc: "锁定技，当你使用或打出一张牌时，你令所有其他角色于此回合内不能使用或打出花色与之相同的牌。" },
-      { name: "念恩", desc: "你可以将一张牌当任意基本牌使用或打出，然后若你以此法转化后的牌不为红色普通【杀】，则直到此回合结束，你视为拥有“马术”且不能发动本技能。" },
-      { name: "威临", desc: "每回合限一次，你可以将一张牌当任意一种【杀】或【酒】使用，此牌目标角色与此牌颜色相同的手牌视为【杀】直到回合结束。" },
-      { name: "夺首", desc: "锁定技，每回合你：使用的首张红色牌无距离限制；使用的首张基本牌不计入次数限制；首次造成伤害后摸一张牌。" },
-      { name: "翊汉", desc: "出牌阶段限一次，你可以展示一名其他角色的一张手牌，然后令其选择一项：1.将此牌交给你；2.令你视为对其使用一张无次数限制的【杀】。" },
-      { name: "武威", desc: "奋武技，出牌阶段，你可以弃置X+1张牌，然后弃置一名角色等量张牌（不足则全弃）。若你因此弃置的牌点数之和不大于其被弃置的牌的点数之和，你对其造成1点雷电伤害。（X为此阶段本技能的发动次数）" },
-      { name: "绝武", desc: "出牌阶段，你可以将一张点数为2的牌当任意伤害牌使用（每回合每种牌名限一次）。你从其他角色区域内获得的手牌点数均视为2。" },
-      { name: "超绝", desc: "准备阶段，你可以摸一张牌并展示一张手牌，然后令所有其他角色本回合不能使用该花色的牌，然后这些角色依次选择一项：1.展示并交给你一张该花色的手牌；2.本回合非锁定技失效。" },
-      { name: "军神", desc: "你可以将一张红色牌当【杀】使用或打出，你的♦【杀】无距离限制，♥【杀】可以额外指定一个目标。以此法使用的【杀】造成伤害时，你可以令受伤角色弃置装备区所有牌，然后你选择一项执行X次（X为其因此失去的装备数）：1.弃置其一张手牌；2.此伤害+1。" },
-      { name: "咆哮", desc: "锁定技，你使用【杀】无次数限制；若你的装备区里有武器牌，你使用【杀】无距离限制。出牌阶段非首次使用【杀】指定的目标角色本回合非锁定技失效，且此【杀】不能被响应、伤害值+1；此【杀】造成伤害后，若目标角色未死亡，你失去1点体力并随机弃置一张手牌。" },
-      { name: "暴喝", desc: "一名角色出牌阶段结束时，你可以弃置两张牌，然后视为你对攻击范围内包含其的所有角色使用一张无距离限制的【杀】。当其中一名目标响应此【杀】后，此【杀】对剩余目标造成的伤害+1。" },
-      { name: "虚势", desc: "出牌阶段限一次，你可以交给任意名角色各一张牌，然后你获得两倍数量的【影】。" },
-      { name: "灼魂", desc: "锁定技，你的回合内：你的【闪】均视为【杀】；当一名角色的勾玉首次变为一种颜色后，你摸一张牌。" },
-      { name: "瞋视", desc: "锁定技，若其他角色的勾玉颜色与你：不同，你使用黑色【杀】可以额外指定其为目标；相同，你对其或其对你使用的黑色【杀】改为【决斗】。当你因【杀】与【决斗】首次累计造成或受到至少3点伤害后，你回复1点体力，修改“灼魂”并入魔。" },
-      { name: "马术", desc: "锁定技，你与其他角色的距离-1。" },
-      { name: "铁骑", desc: "当你使用【杀】指定一个目标后，你可令其本回合内非锁定技失效，然后你判定，除非该角色弃置与结果花色相同的一张牌，否则不能使用【闪】响应此【杀】。" },
-      { name: "资援", desc: "出牌阶段限一次，你可以交给一名其他角色任意张点数之和为13的牌，然后该角色回复1点体力。" },
-      { name: "巨贾", desc: "锁定技，你的手牌上限+X；游戏开始时，你摸X张牌（X为你的体力上限）。" },
-      { name: "辅汉", desc: "当你/其他角色获得其他角色/你的手牌后，该角色可以废除/恢复你的一个装备栏。每个回合结束时，若你本回合发动过此技能，你令当前回合角色将手牌摸至其体力上限。" },
-      { name: "臣德", desc: "出牌阶段，你可以展示并交给其他角色至少两张手牌，然后你可以视为使用其中一张基本牌或普通锦囊牌。" },
-      { name: "完夙", desc: "锁定技，有装备栏被废除的角色不能响应虚拟牌；虚拟牌即将造成的伤害视为失去体力。" },
-      { name: "倾师", desc: "准备阶段，你可以令至多X名角色议事（X为你的体力值），若结果为：红色，直到本轮结束，意见为红色的角色与其外的角色互相距离+1；黑色，你摸意见为黑色的角色数张牌，然后你可以交给任意名意见为黑色的角色各一张牌。" },
-      { name: "夷临", desc: "每回合每名角色限一次，当你获得其他角色的牌后，或当其他角色获得你的牌后，你可以令获得牌的角色选择是否使用其中一张牌。" },
-      { name: "恒毅", desc: "每回合限一次，当你失去点数最大的手牌后，你可以选择一项：1.令一名其他角色获得此牌；2.摸一张牌。" },
-      { name: "寅谋", desc: "转换技，游戏开始时可自选状态。每回合结束时，若有角色本回合失去的手牌数大于其手牌数，你可以观看牌堆顶三张牌并将其中一张牌交给其。其失去此牌时，①摸体力值张牌（至多摸五张）；②弃置体力值张手牌。" },
-      { name: "连环", desc: "出牌阶段限X次，你可以将一张牌当【铁索连环】使用；若此牌仅指定两个目标，结算后均分目标的所有手牌（无法均分的手牌须交给你；X为洗牌的次数+1）。" },
-      { name: "理贤", desc: "当你受到伤害后，你可将一张牌当【无中生有】使用。当你以此法使用过三种不同牌名的锦囊牌后，此技能于你的结束阶段也可发动。" },
-      { name: "并才", desc: "每回合首张基本牌被使用时，你可重铸一张牌，若这两张牌均为伤害牌或非伤害牌，则被使用的牌多结算一次。然后若重铸的牌为锦囊牌，你为“理贤”添加一个以下牌名：【顺手牵羊】、【过河拆桥】、【铁索连环】。若以上牌名均已添加，“理贤”于你的准备阶段也可发动。" },
-      { name: "集智", desc: "锁定技，当你使用非转化的普通锦囊牌时，你摸一张牌，然后本回合手牌上限+1。" },
-      { name: "逐日", desc: "你的阶段结束时，若你本阶段手牌数变化过，你可以拼点，若你：赢，你可以使用一张拼点牌；没赢，你失去1点体力或失去此技能直到回合结束。" },
-      { name: "挑衅", desc: "出牌阶段限一次，你可以令至多X名其他角色依次选择一项（X为你的体力值）：1.对你使用一张无距离限制的【杀】，此【杀】结算结束后，若此【杀】未造成伤害，你获得其一张牌；2.令你获得其一张牌。" },
-      { name: "矜伐", desc: "出牌阶段限一次，你可以展示一张手牌，然后令所有体力上限不大于你的角色议事，若结果与此牌颜色相同，你令其中至多两名角色将手牌摸至体力上限，不同，你获得两张【影】，若没有角色与你意见相同，你可以变更势力。" },
-      { name: "绝谋", desc: "转换技，游戏开始时可自选状态。当你使用锦囊牌时，你可以：①对自己造成1点伤害并摸X张牌（X为已损失体力值）；②令一名角色弃置另一名角色一张牌并受到其造成的1点伤害。若你因此伤害进入濒死状态，你将体力值回复至1点。" },
-      { name: "擎汉", desc: "出牌阶段限一次，你可以用装备牌与一名其他角色拼点，若你：赢，你可以视为对其使用一张以其为唯一目标的普通锦囊牌；没赢，你获得双方拼点的牌。" },
-      { name: "狂骨", desc: "当你对距离不大于1的角色造成1点伤害后，你可以摸一张牌或回复1点体力。" },
-      { name: "奇击", desc: "出牌阶段开始时，你可以展示手牌并视为对一名其他角色使用X张无距离限制且不计入次数的【杀】（X为你手牌包含的类别数），这些【杀】指定目标时，其可以选择一名本回合未以此法选择过的另一名其他角色，被选择的角色摸一张牌且可以将此【杀】转移给自己。" },
-      { name: "偏狂", desc: "锁定技，当你使用【杀】对目标角色造成伤害时，若你本回合使用【杀】造成过伤害，此伤害+1；当你于回合内使用【杀】结算结束后，若此【杀】未造成伤害，本回合你的手牌上限-1。" },
-      { name: "壮誓", desc: "出牌阶段开始时，你可以执行其中的任意项：1.弃置任意张手牌，然后你此阶段使用的前等量张牌无距离限制且不可被响应；2.失去任意点体力，然后你此阶段使用的前等量张牌不计入次数。" },
-      { name: "饮战", desc: "锁定技，当你使用【杀】对一名角色造成伤害时，若你的：体力值小于等于其，此【杀】对其造成的伤害+1；手牌数小于等于其，你于此【杀】结算结束后弃置其一张牌。乘势：你回复1点体力并获得其弃置的牌。" },
-      { name: "飞军", desc: "出牌阶段限一次，你可以弃置一张牌，然后选择一项：1.令一名手牌数大于你的角色交给你一张牌；2.令一名装备区里牌数大于你的角色弃置一张装备牌。" },
-      { name: "栖梧", desc: "当你每回合第一次受到伤害时，若伤害来源为你或在你攻击范围内，你可以弃置一张红色牌，防止此伤害。" },
-      { name: "恩怨", desc: "当你获得一名其他角色至少两张牌后，你可以令其摸一张牌；当你受到1点伤害后，你可以令伤害来源选择一项：1.交给你一张红色手牌；2.失去1点体力。" },
-      { name: "眩惑", desc: "摸牌阶段结束时，你可以交给一名其他角色两张牌，令其选择一项：1.对你指定的另一名角色使用一张【杀】；2.你观看其手牌并获得其两张牌。" },
-      { name: "知机", desc: "准备阶段，你可以弃置任意张手牌（可不弃），然后将手牌摸至五张。若你因此弃置的牌数：比摸牌数多，你可以对至多X名其他角色各造成1点伤害（X为弃置的牌数减摸牌数）；与摸牌数相等，你本回合使用牌不能被响应；比摸牌数少，你本回合手牌上限+2。" },
-      { name: "谙计", desc: "锁定技，每轮每花色首次被使用时，你摸一张牌。" },
-      { name: "悉性", desc: "出牌阶段限一次，你可以观看一名其他角色的手牌并获得其中一张牌，然后若你使用的下一张牌对其造成伤害，你视为未发动过此技能。" },
-      { name: "散谣", desc: "出牌阶段各限一次，你可以弃置一张牌，然后对体力值/手牌数最大的一名角色造成1点伤害。" },
-      { name: "制蛮", desc: "当你对其他角色造成伤害时，可防止此伤害，然后获得其区域内1张牌。" },
-      { name: "父魂", desc: "你可以将两张牌当【杀】使用或打出。你使用的转化【杀】目标角色只能使用颜色相同的手牌响应；你于出牌阶段使用【杀】造成伤害后，你本回合获得“武圣”和“咆哮”。" },
-      { name: "血祭", desc: "出牌阶段限一次，你可以对至多X名角色各造成1点火焰伤害（X为你的已损失体力值且至少为1）。" },
-      { name: "虎啸", desc: "当你每回合首次造成火焰伤害后，你摸一张牌，然后本回合对受伤角色使用牌无次数限制。" },
-      { name: "姻谋", desc: "男性角色的结束阶段，其可以连接你与其各一张未连接的手牌。当你每回合首次失去连接牌后，本次一同失去连接牌的角色依次摸X张牌（X为这些角色数且至多为5）。" },
-      { name: "驱斥", desc: "出牌阶段限一次，你可以对一名角色造成1点火焰伤害，若其有连接牌，则重置其连接牌令此伤害+1。" },
-      { name: "征南", desc: "每名角色限一次，当一名角色进入濒死状态时，你可以回复1点体力并摸一张牌，然后获得下列一个技能：“武圣”、“当先”、“制蛮”（均已拥有则改为摸三张牌）。" },
-      { name: "撷芳", desc: "锁定技，你计算与其他角色的距离-X（X为存活的女性角色数）。" },
-      { name: "修文", desc: "每牌名限一次，当你使用牌时，你摸一张牌。" },
-      { name: "陷嗣", desc: "回合开始时，你可以选择至多两名角色，将这些角色的各一张牌置于你的武将牌上，称为“逆”；其他角色可以移去两张“逆”并视为对你使用一张【杀】。若“逆”的数量大于你的体力值，你可以移去一张“逆”并视为使用一张【杀】。" },
-      { name: "沉勋", desc: "每轮开始时，你可以视为对一名其他角色使用一张【决斗】，此牌结算结束后，若此牌其造成过伤害，你摸两张牌，然后可以一名本轮未选择过的角色发动此技能；否则，你失去1点体力。" },
-      { name: "怀兵", desc: "准备阶段，你可以选择两名角色，获得这两名角色各一张手牌，然后你展示手牌，令其中体力值较少的角色下个摸牌阶段摸牌数、出牌阶段【杀】的使用次数、弃牌阶段手牌上限改为其中红色牌的数量。" },
-      { name: "战绝", desc: "出牌阶段，你可以将所有手牌（至少一张）当一张【决斗】使用，结算完成后，你与受伤角色各摸一张牌。每阶段你因此摸第三张牌后，此技能本阶段失效。" },
-      { name: "统度", desc: "准备阶段，你可以令一名角色交给你一张手牌，然后出牌阶段结束时，你将此牌置于牌堆顶。" },
-      { name: "铸币", desc: "出牌阶段限X次（X为你的体力上限），你可以令一名角色重铸一张牌，因此获得的牌明置之并称为“币”；有“币”的角色的结束阶段，其观看牌堆底的五张牌，然后可以用任意张“币”交换其中等量张牌。" },
-      { name: "丹心", desc: "你可以将X张牌当【推心置腹】使用（X为此技能本回合发动次数），你须展示获得和给出的牌，以此法得到♥牌的角色回复1点体力并摸一张牌，此牌结算后，本回合你计算与此牌目标的距离+1。" },
-      { name: "封乡", desc: "锁定技，当你每回合首次受到或造成伤害后，你须与一名其他角色交换装备区里的所有牌，若你装备区里的牌数因此减少，你摸等同于减少数的牌。" },
-      { name: "俟奋", desc: "出牌阶段限一次，你可以令一名其他角色将任意张手牌当一张【决斗】使用，然后你摸两张牌且本阶段内你可以将等量张红色牌当一张【决斗】对其使用。" },
-      { name: "献图", desc: "其他角色的出牌阶段开始时，你可以摸两张牌，然后将两张牌交给其。此阶段结束时，若其于此阶段未造成过伤害，你失去1点体力。" },
-      { name: "强识", desc: "出牌阶段开始时，你可以展示一名其他角色的一张手牌，然后此阶段当你使用与展示的牌类别相同的牌时，你可以摸一张牌。" },
-      { name: "甚贤", desc: "当其他角色于你的回合外因弃置而失去基本牌后，你可以摸一张牌。" },
-      { name: "枪舞", desc: "出牌阶段限一次，你可以判定，然后本回合你使用点数小于判定牌的【杀】无距离限制，点数大于判定牌的【杀】无次数限制。" },
-      { name: "暮锐", desc: "每轮开始时，或有角色死亡的回合的结束时，或回合开始时，你可以使用一张牌。若此牌造成了伤害，你摸两张牌并删去此发动时机。" },
-      { name: "殿军", desc: "锁定技，回合结束时，你受到1点伤害并执行一个额外的出牌阶段。" },
-      { name: "亢锐", desc: "当一名角色于其回合内首次受到伤害后，你可以摸一张牌并选择一项：1.其回复1点体力；2.其本回合下次造成的伤害+1。若如此做，当其于本回合造成伤害时，其本回合的手牌上限等于0" },
-      { name: "执义", desc: "锁定技，一名角色的结束阶段，若你本回合使用或打出过基本牌，你选择一项：1.视为使用任意一张你本回合使用或打出过的基本牌；2.摸一张牌。" },
-      { name: "鸿济", desc: "每轮各限一次，每名角色的准备阶段，若其手牌数为全场最少/最多，你可以令其于本回合摸牌/出牌阶段后额外执行一个摸牌/出牌阶段。" },
-      { name: "蕙质", desc: "准备阶段，你可以弃置任意张手牌（可不弃），然后将手牌摸至与全场手牌数最多的角色相同（至少摸一张，至多摸五张）。" },
-      { name: "潜袭", desc: "出牌阶段开始时，你可以展示一张牌。若如此做，距离为1的其他角色不能使用或打出与“潜袭”牌颜色相同的手牌，你本回合使用“潜袭”牌造成的伤害+1。" },
-      { name: "凤魄", desc: "当你于回合内使用第一张【杀】或第一张【决斗】仅指定一名角色为目标后，你可以选择一项：1.摸X张牌且此牌造成的伤害+1；2.摸一张牌且此牌造成的伤害+X（X为其♦牌数）。" },
-      { name: "自书", desc: "锁定技，你的回合外，你获得的牌均会在当前回合结束后置入弃牌堆；你的回合内，当你不因此技能效果获得牌时，你摸一张牌。" },
-      { name: "应援", desc: "当你于回合内使用的基本牌或普通锦囊牌结算结束后，你可以将之交给一名其他角色（每种牌名每回合限一次）。" },
-      { name: "仗关", desc: "每回合开始时，你可以将手牌调整至体力值，若你的手牌数因此：不变，你回复1点体力；减少，你获得当前回合角色一张牌。" },
-      { name: "从风", desc: "你/其他角色不因此技能获得其他角色/你的牌时，可再随机获得一张。" },
-      { name: "寝情", desc: "结束阶段，你可以弃置一名攻击范围内含有一号位的其他角色的一张牌。若其手牌数大于一号位，你摸一张牌。" },
-      { name: "贿生", desc: "当你受到其他角色造成的伤害时，你可以选择任意张牌，令其观看之并选择一项：1.获得这些牌中的一张，防止此伤害，然后你不能再对其发动此技能；2.弃置等量的牌。" },
-      { name: "存畏", desc: "锁定技，当你成为锦囊牌的目标后，若你为唯一目标，则你摸一张牌，否则你弃置一张牌。" },
-      { name: "谏计", desc: "出牌阶段限一次，你可以令一名其他角色摸一张牌，然后其可以使用此牌。" },
-      { name: "劝谏", desc: "出牌阶段每项各限一次，你可以选择一项，令一名其他角色选择是否执行之（若其不执行，其本回合下一次受到的伤害+1）：1.对其攻击范围内你指定的一名角色造成1点伤害；2.将手牌摸至（至多摸至五张）或弃置至手牌上限，且其本回合不能使用手牌。" },
-      { name: "伏械", desc: "出牌阶段，你可以弃置一张武器牌或移除一个技能，令一名其他角色弃置两张牌。" },
-      { name: "灵隐", desc: "当你成为普通锦囊牌的目标后，你可以展示牌堆顶的一张牌，若这两张牌：颜色相同，你获得展示的牌；花色相同，你令此牌对你无效；颜色不同，你将展示的牌置入弃牌堆。" },
-      { name: "乘烟", desc: "当你使用【杀】或普通锦囊牌指定其他角色为目标后，你可以摸一张牌并展示之。若此牌为【杀】或普通锦囊牌，则你将使用牌的效果改为此牌的效果，否则你摸一张牌并标记为“笛”。" },
-      { name: "祈禳", desc: "当有装备牌进入你的装备区后，你可以视为使用一张无距离限制、不可被响应且可增加或减少一个目标的普通锦囊牌（每种牌名每回合限一次）。" },
-      { name: "羽化", desc: "你的非基本牌不计入手牌上限。你于回合外失去非基本牌后，你可以观看牌堆顶X张牌并将任意张牌置于牌堆两端，然后摸X张牌（X为你此次失去牌的数量且至多为5）。" },
-      { name: "罪论", desc: "结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便获得其中的一张，然后将其余牌以任意顺序置于牌堆顶：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色各失去1点体力。" },
-      { name: "父荫", desc: "锁定技，当你每回合第一次成为【杀】或【决斗】的目标后，若你的手牌数小于等于使用者，此牌对你无效。" },
-      { name: "众望", desc: "锁定技，摸牌阶段，你改为令所有其他角色依次选择是否将其至少一张牌置于牌堆顶，然后你摸五张牌；回合结束时，若你本回合满足以下至少两项条件，则本回合以此法将牌置于牌堆顶的角色各摸两张牌，否则你与这些角色各失去1点体力：造成过伤害、未弃置过牌、手牌最少。" },
-      { name: "负荫", desc: "锁定技，你的手牌上限+X（X为蜀势力角色数）；当你成为【杀】的目标时，若此【杀】为本回合指定你为目标的第一张【杀】，则你取消之，否则你本回合不能回复体力。" },
-      { name: "耕读", desc: "出牌阶段开始时，你可以亮出牌堆顶四张牌，并选择一种颜色的牌获得：<黑色>当你本阶段使用黑色牌后，你摸两张牌，本回合这些牌无法使用或打出且不计入手牌上限；<红色>你可以将一张红色牌当作一张本回合未使用过的普通锦囊牌使用（每个分支至多发动X次，X为你本次未因此获得的牌数）。" },
-      { name: "孤脉", desc: "每轮限一次，当你造成/受到伤害时，你可以展示所有手牌，令此伤害+1/-1。若展示的牌花色相同，你可以弃置一张手牌令此技能视为未发动过。" },
-      { name: "奔袭", desc: "锁定技，你于回合内与其他角色的距离-X（X为你本回合使用的牌数）；当你于回合内使用目标唯一的【杀】或普通锦囊牌时，若你与其他角色的距离均为1，你选择至多两项：1.此牌无视防具；2.此牌不能被抵消；3.此牌每次造成伤害后，你摸一张牌；4.为此牌增加一个目标。" },
-      { name: "识变", desc: "每轮开始时，你可以选择一名其他角色：本轮其攻击范围内的角色视为在你的攻击范围内，且你使用【杀】与普通锦囊牌可以多指定其攻击范围内的一名角色为目标。" },
-      { name: "庇部", desc: "你的上家或下家每回合首次成为【杀】或普通锦囊牌的唯一目标时， 你可以摸一张牌并令此牌的目标改为你。你的上家和下家每回合首次使用【杀】或普通锦囊牌后，你可以摸一张牌，然后可以视为使用此牌。" },
-      { name: "斩钉", desc: "你可以将任意张牌当【杀】使用并令你手牌上限-1，若此【杀】：造成伤害，你将手牌数调整至手牌上限；未造成伤害，此【杀】不计入次数。" },
-      { name: "穆荫", desc: "宗族技，回合开始时，你可以令一名手牌上限不为全场最大的同族角色手牌上限+1。" },
-      { name: "移荣", desc: "出牌阶段限两次，你可以将手牌摸/弃至手牌上限并令你手牌上限-1/+1。" },
-      { name: "贵相", desc: "锁定技，你的第X个阶段改为出牌阶段（X为你的手牌上限）。" },
-      { name: "当先", desc: "回合开始时，你执行一个额外的出牌阶段。此阶段开始时，你可以从牌堆或弃牌堆中获得一张无距离限制的【杀】，然后直到此阶段结束时，若你未造成伤害，你对自己造成1点伤害。" },
-      { name: "往烈", desc: "出牌阶段开始时，你可以选择一张手牌，你于此阶段内：使用此牌无距离限制且不能被响应；使用此牌结算结束后不能再对其他角色使用牌。" },
-      { name: "歃盟", desc: "出牌阶段限一次，你可以弃置两张颜色相同的手牌并选择一名其他角色，其摸两张牌，然后你摸三张牌。" },
-      { name: "擎北", desc: "每轮开始时，你可令自己本轮无法使用任意种花色的牌，然后本轮你使用手牌后，摸本轮“擎北”选择过的花色数的牌。" },
-      { name: "权宠", desc: "锁定技，每轮限一次，结束阶段，你弃置所有牌，然后于当前回合结束后执行一个额外的回合。若你的体力值不为全场唯一最大，此额外回合开始时，你失去1点体力。" },
-      { name: "任行", desc: "每轮限两次，当每回合首次有牌不于弃牌阶段被弃置时，你可以选择一项：1.与当前回合角色各摸一张牌；2.弃置一名本回合未使用或打出过【杀】的角色一张牌。" },
-      { name: "忠勇", desc: "当你对其他角色使用【杀】结算结束后，你可以将此【杀】和目标角色使用的【闪】交给另一名其他角色，然后若你交给其获得的牌中包含：红色牌，其可以对你攻击范围内的一名角色使用一张【杀】；黑色牌，其摸一张牌。" },
-      { name: "谶说", desc: "准备阶段，你可以令一名角色展示一张手牌，然后展示牌堆顶的牌，若两张牌类型/花色/点数/牌名字数中任意项相同且展示牌堆顶牌数小于3，重复此流程，最后你获得以此法展示的牌。" },
-      { name: "识命", desc: "每轮限一次，一名角色的摸牌阶段，你可以观看牌堆顶的三张牌，然后可以将其中一张置于牌堆底。若如此做，其可以放弃摸牌，改为对自己造成1点伤害，然后从牌堆底摸三张牌。" },
-      { name: "将息", desc: "每回合结束时，若本回合：一号位进入过濒死状态或未受到过伤害，你重置“识命”并摸一张牌；所有角色均未受到过伤害，你可以与当前回合角色各摸一张牌。" },
-      { name: "简亮", desc: "摸牌阶段开始时，若你的手牌数不是全场最多的，你可以令至多两名角色各摸一张牌。" },
-      { name: "危盟", desc: "出牌阶段限一次，你可以获得一名其他角色的至多X张手牌（X为你的体力值），交给其等量的牌。若你给出的牌点数之和大于/小于获得的牌，你摸一张牌/弃置其区域内的一张牌。" },
-      { name: "晏如", desc: "出牌阶段各限一次，若你的手牌数为：奇数，你可以摸三张牌并弃置至少半数手牌；偶数，你可以弃置至少半数手牌并摸三张牌。" },
-      { name: "和衷", desc: "每回合各限一次，当你的手牌数变为1后，你可以展示此牌并摸一张牌，然后你于本回合使用的下一张点数大于/小于此牌点数的普通锦囊牌多结算一次。" },
-      { name: "生息", desc: "结束阶段，若你本回合未造成过伤害，你可以摸两张牌。" },
-      { name: "守成", desc: "每回合限一次，当一名角色于其回合外失去最后的手牌时，你可以令其摸两张牌。" },
-      { name: "自若", desc: "锁定技，转换技，当你使用最①左侧；②右侧的手牌时，你摸一张牌，然后你本回合不能调整手牌顺序。" },
-      { name: "蓄发", desc: "出牌阶段各限一次，你可以：1.将至少半数手牌置为“蓄发”牌，然后可以将一张牌当“蓄发”牌中的一张普通锦囊牌使用；2.移去至少半数“蓄发”牌，然后可以将一张牌当移去牌中的一张普通锦囊牌使用。" },
-      { name: "镇庭", desc: "每回合结束时，若本回合至少两名角色受到过伤害，你可以选择一项：1.令本回合受到过伤害的一名角色回复1点体力并摸一张牌；2.令本回合造成过伤害的一名角色获得本回合弃牌堆中两张牌。" },
-      { name: "督粮", desc: "出牌阶段限一次，你可以获得一名其他角色的至多X张手牌，然后选择一项：1.令其亮出牌堆顶的两倍数量的牌，获得其中的基本牌；2.令其于其下个摸牌阶段额外摸等量的牌（X为其已损失体力值且至少为1）。" },
-      { name: "腹鳞", desc: "当你于回合内获得手牌时，你可以将其中任意张牌置于牌堆顶，若如此做，此回合结束后，你摸等量的牌。" },
-      { name: "巨象", desc: "锁定技，【南蛮入侵】对你无效；其他角色使用的【南蛮入侵】结算结束后，你获得之。" },
-      { name: "烈刃", desc: "当你使用【杀】对目标角色造成伤害后，你可以与其拼点，若你赢，你获得其一张牌。" },
-      { name: "长标", desc: "出牌阶段限一次，你可以将任意张手牌（至少一张）当一张无距离限制的【杀】使用，若此【杀】造成过伤害，此阶段结束时，你摸等量的牌。" },
-      { name: "祸首", desc: "锁定技，【南蛮入侵】对你无效；当其他角色使用【南蛮入侵】指定目标后，你代替其成为此牌的伤害来源。" },
-      { name: "再起", desc: "摸牌阶段，若你已受伤，你可以改为亮出牌堆顶的X+1张牌（X为你已损失的体力值），然后回复等同于其中的♥牌数量的体力，并获得其余的牌。" },
-      { name: "苟得", desc: "每回合结束时，若与你势力相同的角色于本回合执行过其中一项；1.摸一张牌；2.弃置一名角色的一张手牌；3.视为使用一张【杀】；4.变更势力。你可以执行另一项。" },
-      { name: "蓄业", desc: "每回合限一次，当手牌数全场最小的角色受到伤害后，你可以令其摸两张牌，然后若其手牌数全场最大，你将其区域里的一张牌置于牌堆顶。" },
-      { name: "刚简", desc: "锁定技，每个回合结束时，若你本回合未受到过伤害，你摸X张牌。（X为本回合展示过的牌数至多为5）" },
-      { name: "武威", desc: "出牌阶段限一次，你可将一种颜色的所有手牌当无次数和距离限制的【杀】使用，其中的牌每有一种类型你可选择一项并执行一次：1.摸一张牌；2.目标角色本回合非锁定技失效；3.此技能本回合可多发动一次。若此【杀】执行了所有选项，则此【杀】伤害+1。" },
-      { name: "龙吟", desc: "每回合限一次，当一名角色于其出牌阶段内使用红色【杀】时，你可以摸一张牌并展示之，然后令此【杀】不计入次数，若你展示的牌与此【杀】颜色相同，你可以令此【杀】多结算一次。" },
-      { name: "才瑕", desc: "当你造成或受到伤害后，你可以摸至多X张牌（X为游戏人数且至多为5），此技能失效直到你累计使用等量张牌。" },
-      { name: "带砺", desc: "每回合结束时，若你有偶数张展示过的手牌，你可以翻面，摸三张牌并展示之。" },
-      { name: "蒺藜", desc: "当你于一回合内使用或打出第X张牌时，你可以摸X张牌（X为你的攻击范围）。" },
-      { name: "乘虚", desc: "蜀势力技，与你势力相同的其他角色无法响应你使用的牌。" },
-      { name: "仁释", desc: "锁定技，当你受到【杀】造成的伤害时，若你已受伤，你防止此伤害，然后获得此【杀】，减1点体力上限。" },
-      { name: "武缘", desc: "出牌阶段限一次，你可以将一张【杀】交给一名其他角色，然后你回复1点体力并与其各摸一张牌。若此【杀】为属性【杀】，其多摸一张；红色【杀】，其回复1点体力。" },
-      { name: "怀子", desc: "锁定技，你的手牌上限等于你的体力上限。" },
-      { name: "武娘", desc: "你可以将一张非基本牌当无距离限制且不能被响应的【杀】使用，然后获得一名目标角色的一张牌，若此牌为非基本牌，你可以失去1点体力，然后令所有角色的“镇南”视为未发动过。" },
-      { name: "姝勇", desc: "当你使用或打出【杀】时，你可以获得一名其他角色区域里的一张牌，若本轮你以此法获得其区域里的牌数大于1，其摸一张牌。" },
-      { name: "狷狭", desc: "结束阶段，你可以选择一名其他角色，视为依次使用至多三张牌名各不相同的仅指定唯一目标的普通锦囊牌。若如此做，该角色的下一个结束阶段开始时，其可以视为对你使用等量张【杀】。" },
-      { name: "定措", desc: "每回合限一次，你造成或受到伤害后可以摸两张牌。若这两张牌颜色不同，你弃置一张手牌。" },
-      { name: "诱言", desc: "出牌和弃牌阶段各限一次，当你的牌因弃置而置入弃牌堆后，你可以亮出牌堆顶五张牌，获得其中与弃置牌花色不同的牌各一张。" },
-      { name: "追还", desc: "结束阶段，你可以选择一名角色，其下个准备阶段，此期间对其造成过伤害的角色：若体力值大于其，则受到其造成的2点伤害；若体力值小于等于其，随机弃置两张手牌。" },
-      { name: "铿锵", desc: "每回合限一次，当你使用伤害牌时，你可以选择一项：1.摸X张牌（X为你的体力上限）；2.令此牌伤害+1，若此牌造成伤害，你获得之。" },
-      { name: "匮饬", desc: "锁定技，回合结束时，若你本回合摸牌数和造成的伤害值均不小于你的体力上限，你失去1点体力。" },
-      { name: "经音", desc: "每回合限一次，当一名角色于其回合外使用的【杀】进入弃牌堆后，你可以令另一名角色获得此【杀】（其使用此牌无次数限制）。" },
-      { name: "迟行", desc: "一名角色的出牌阶段结束时，若此阶段有【杀】进入过弃牌堆，你可以摸等量的牌，然后若其中有【杀】，你可以使用其中一张。" },
-      { name: "蛮裔", desc: "锁定技，【南蛮入侵】对你无效。" },
-      { name: "蛮嗣", desc: "出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。" },
-      { name: "薮影", desc: "每回合限一次，当你使用/被使用牌指定唯一目标后，若使用者本回合已对目标角色使用过牌，你可以弃置一张牌，获得此牌/令此牌对你无效。" },
-      { name: "翊赞", desc: "你可以将两张牌（其中至少一张牌是基本牌）当任意基本牌使用或打出。" },
-      { name: "援讨", desc: "每回合限一次，一名角色使用基本牌时，你可以令此牌额外使用一次，若如此做，当前回合结束时，你失去1点体力。" },
-      { name: "燕语", desc: "出牌阶段限两次，你可以弃置一张【杀】并摸一张牌。出牌阶段结束时，你可以令一名其他角色摸X张牌（X为你此回合以此法弃置【杀】的数量的三倍）。" },
-      { name: "樵拾", desc: "每回合限一次，当你受到其他角色造成的伤害后，伤害来源可以令你回复等同此次伤害值的体力，若如此做，该角色摸两张牌。" },
-      { name: "耽意", desc: "当你使用牌指定目标后，若此牌与你使用的上一张牌有相同的目标，你可以摸X张牌（X为相同的目标数）。" },
-      { name: "文灿", desc: "出牌阶段限一次，你可以令至多两名体力值不同的其他角色依次选择一项：1.弃置两张花色不同的牌；2.令你本回合对其使用牌无距离与次数限制。" },
-      { name: "诛害", desc: "其他角色的结束阶段，若其本回合造成过伤害，你可以将一张手牌当【杀】或【过河拆桥】对其使用。" },
-      { name: "火厄", desc: "结束阶段，你可以视为对至多四名其他角色使用一张【火攻】，若能造成伤害，须造成伤害并取消剩余目标（否则当前目标观看你的手牌）。最后你分配因此展示的牌，点数之和小于13则失去1点体力。" },
-      { name: "贪惰", desc: "锁定技，你需要弃牌的弃牌阶段改为摸牌阶段。" },
-      { name: "肃伍", desc: "准备阶段，你可以连接至多四名角色的各一张手牌。若你有连接牌，则有连接牌的角色每回合首次使用伤害牌不可被响应且结算后摸两张牌。" },
-      { name: "仁王", desc: "每回合限一次，你可以将你的一张连接牌当【桃】使用。" },
-      { name: "良助", desc: "当一名角色于其出牌阶段内回复体力后，你可以摸一张牌或令其摸两张牌。" },
-      { name: "谦雅", desc: "当你成为锦囊牌的目标后，你可以将任意张手牌交给一名其他角色。" },
-      { name: "说盟", desc: "出牌阶段结束时，你可以与一名角色拼点，若你：赢，你视为使用一张【无中生有】；没赢，其视为对你使用一张【过河拆桥】。" },
-      { name: "铤险", desc: "每回合限一次，当你使用【杀】指定目标后，你可以摸X张牌，然后可以令此【杀】对其中至多X个目标无效（X为你装备区里的牌数+1）。" },
-      { name: "奔矢", desc: "锁定技，你的攻击范围+1；你使用【杀】时，指定你攻击范围内的所有其他角色为目标。" },
-      { name: "守执", desc: "锁定技，一名角色的回合结束时，若你的手牌数大于/小于你本回合开始时的手牌数，你弃置一张手牌/摸两张牌。" },
-      { name: "竭虑", desc: "锁定技，一名角色的回合结束时，若你本回合未对其使用过牌，你失去1点体力。当你失去1点体力或受到1点伤害后，若你的体力上限小于7，你加1点体力上限。" },
-      { name: "抚黎", desc: "出牌阶段限一次，你可以展示所有手牌并弃置一种类别的所有手牌，然后摸弃置牌的牌名字数之和张牌（至多为场上最大手牌数），令一名角色的攻击范围-1（若弃置牌中包含伤害牌，则减至0）直到你的下个回合开始。" },
-      { name: "德化", desc: "锁定技，每轮游戏开始时，你视为使用一张未因此使用过的伤害牌，然后你手牌上限+1且你本局游戏不能再使用手牌中相同牌名的牌。若所有伤害牌均因此使用过，你失去此技能。" },
-      { name: "辞应", desc: "每回合限一次，你可以将至少X张牌当任意基本牌使用或打出（X为本回合未进入过弃牌堆的花色数且至少为1）。此牌结算结束后，若本回合所有花色的牌均进入过弃牌堆，你将手牌摸至体力上限。" },
-      { name: "陈笃", desc: "锁定技，当你的牌因使用、打出或弃置进入弃牌堆时，若数量大于2，则你将这些牌交给任意名其他角色（若此时为你的回合外，则选择的角色须包含当前回合角色）。" }
-    ];
+const RAW = {"gens":[["陈到","标风","标风·雷",[["往烈","出牌阶段开始时，你可以选择一张手牌，你于此阶段内：使用此牌无距离限制且不能被响应；使用此牌结算结束后不能再对其他角色使用牌。"]]],["关羽","标风","标风·标准",[["武圣","你可以将任意张牌当无距离限制的【杀】使用或打出，此【杀】结算后，若转化此牌的牌数量为本回合首次，你摸两张牌且此【杀】不计入次数。"]]],["黄月英","标风","标风·标准",[["集智","锁定技，当你使用非转化的普通锦囊牌时，你摸一张牌，然后本回合手牌上限+1。"]]],["黄忠","线下","线下-山河煮酒",[["烈弓","若你未装备武器，你的【杀】只能当作普通【杀】使用或打出。你使用牌时或成为其他角色使用牌的目标后，若记录此牌花色（不重复）。当你使用【杀】指定唯一目标后，你可以展示牌堆顶的X张牌（X为你记录的花色数-1），然后每有一张牌花色与记录花色相同，此【杀】伤害便+1，且其不能使用记录花色的牌响应此【杀】。若如此做，此【杀】结算结束后，清除记录的花色。"]]],["姜维","标风","标风·山",[["挑衅","出牌阶段限一次，你可以令至多X名其他角色依次选择一项（X为你的体力值）：1.对你使用一张无距离限制的【杀】，此【杀】结算结束后，若此【杀】未造成伤害，你获得其一张牌；2.令你获得其一张牌。"]]],["刘备","标风","标风·标准",[["仁德","出牌阶段每名角色限一次，你可以将任意张手牌交给一名其他角色，当此阶段内你以此法给出第二张牌时，你可以视为使用一张基本牌。"]]],["刘禅","标风","标风·山",[["享乐","锁定技，当你成为一名角色使用【杀】的目标后，该角色选择一项：1.弃置一张基本牌；2.令此【杀】对你无效。"],["放权","你可以跳过出牌阶段，然后弃牌阶段开始时，你可以弃置一张手牌，令一名其他角色于回合结束时执行一个额外的回合。"]]],["马超","标风","标风·标准",[["马术","锁定技，你与其他角色的距离-1。"],["铁骑","当你使用【杀】指定一个目标后，你可令其本回合内非锁定技失效，然后你判定，除非该角色弃置与结果花色相同的一张牌，否则不能使用【闪】响应此【杀】。"]]],["孟获","OL","OL-神话",[["祸首","锁定技，【南蛮入侵】对你无效；当其他角色使用【南蛮入侵】指定目标后，你代替其成为此牌的伤害来源。"],["再起","摸牌阶段，若你已受伤，你可以改为亮出牌堆顶的X+1张牌（X为你已损失的体力值），然后回复等同于其中的♥牌数量的体力，并获得其余的牌。"]]],["庞统","标风","标风·火",[["连环","出牌阶段限X次，你可以将一张牌当【铁索连环】使用；若此牌仅指定两个目标，结算后均分目标的所有手牌（无法均分的手牌须交给你；X为洗牌的次数+1）。"]]],["王平","手杀","手杀-界限突破",[["飞军","出牌阶段限一次，你可以弃置一张牌，然后选择一项：1.令一名手牌数大于你的角色交给你一张牌；2.令一名装备区里牌数大于你的角色弃置一张装备牌。"]]],["魏延","标风","标风·风",[["狂骨","当你对距离不大于1的角色造成1点伤害后，你可以摸一张牌或回复1点体力。"]]],["卧龙诸葛亮","标风","标风·火",[["八阵","锁定技，若你装备区里没有防具牌，你视为装备着【八卦阵】。"],["火计","你可以将一张红色牌当【火攻】使用。你的【火攻】改为令目标展示随机手牌，你弃置与其展示牌颜色相同的手牌以造成伤害。"],["看破","你可以将一张黑色牌当【无懈可击】使用。你的【无懈可击】不能被响应。"]]],["张飞","标风","标风·标准",[["咆哮","锁定技，你使用【杀】无次数限制；若你的装备区里有武器牌，你使用【杀】无距离限制。出牌阶段非首次使用【杀】指定的目标角色本回合非锁定技失效，且此【杀】不能被响应、伤害值+1；此【杀】造成伤害后，若目标角色未死亡，你失去1点体力并随机弃置一张手牌。"]]],["赵云","标风","标风·标准",[["龙胆","你可以将一张【闪】当【杀】、【杀】当【闪】、【酒】当【桃】、【桃】当【酒】使用或打出。"]]],["诸葛亮","标风","标风·标准",[["观星","准备阶段，你可以观看牌堆顶的五张牌（若存活角色数小于4则改为三张），然后将这些牌以任意顺序置于牌堆顶或牌堆底。若你将这些牌均置于牌堆底，则结束阶段你可以再发动一次“观星”。"],["空城","锁定技，若你没有手牌，你不能成为【杀】或【决斗】的目标。"]]],["诸葛瞻","标风","标风·雷",[["罪论","结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便获得其中的一张，然后将其余牌以任意顺序置于牌堆顶：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色各失去1点体力。"],["父荫","锁定技，当你每回合第一次成为【杀】或【决斗】的目标后，若你的手牌数小于等于使用者，此牌对你无效。"]]],["祝融","标风","标风·林",[["巨象","锁定技，【南蛮入侵】对你无效；其他角色使用的【南蛮入侵】结算结束后，你获得之。"],["烈刃","当你使用【杀】对目标角色造成伤害后，你可以与其拼点，若你赢，你获得其一张牌。"]]],["界关羽","标风","标风·界限突破",[["武圣","你可以将任意张牌当无距离限制的【杀】使用或打出，此【杀】结算后，若转化此牌的牌数量为本回合首次，你摸两张牌且此【杀】不计入次数。"],["义绝","锁定技，你对一名角色造成伤害时，若此伤害会令其进入濒死状态，其选择是否交给你任意张牌，然后你选择一项：1.本回合其不能使用或打出牌，你弃置所有与这些牌花色相同的手牌；2.防止此伤害，本轮其与你使用牌指定对方为目标时，取消之。"]]],["界黄月英","标风","标风·界限突破",[["集智","锁定技，当你使用非转化的普通锦囊牌时，你摸一张牌，然后本回合手牌上限+1。"]]],["界刘备","OL","OL-界限突破",[["仁德","出牌阶段每名角色限一次，你可以将任意张手牌交给一名其他角色，当此阶段内你以此法给出第二张牌时，你可以视为使用一张基本牌。"]]],["界马超","标风","标风·界限突破",[["马术","锁定技，你与其他角色的距离-1。"],["铁骑","当你使用【杀】指定一个目标后，你可令其本回合内非锁定技失效，然后你判定，除非该角色弃置与结果花色相同的一张牌，否则不能使用【闪】响应此【杀】。"]]],["界张飞","手杀","手杀-界限突破",[["咆哮","锁定技，你使用【杀】无次数限制；若你的装备区里有武器牌，你使用【杀】无距离限制。出牌阶段非首次使用【杀】指定的目标角色本回合非锁定技失效，且此【杀】不能被响应、伤害值+1；此【杀】造成伤害后，若目标角色未死亡，你失去1点体力并随机弃置一张手牌。"]]],["界赵云","OL","OL-界限突破",[["龙胆","你可以将一张【闪】当【杀】、【杀】当【闪】、【酒】当【桃】、【桃】当【酒】使用或打出。"],["涯角","当你于回合外使用或打出手牌时，你可以亮出牌堆顶的一张牌。若这两张牌的类别相同，你将亮出的牌交给一名角色或置于牌堆顶；若类别不同，你可以弃置攻击范围内包含你的角色区域里的一张牌，然后将亮出的牌置于牌堆顶。"]]],["界诸葛亮","标风","标风·界限突破",[["观星","准备阶段，你可以观看牌堆顶的五张牌（若存活角色数小于4则改为三张），然后将这些牌以任意顺序置于牌堆顶或牌堆底。若你将这些牌均置于牌堆底，则结束阶段你可以再发动一次“观星”。"],["空城","锁定技，若你没有手牌，你不能成为【杀】或【决斗】的目标。"]]],["徐庶","标风","标风·界限突破",[["诛害","其他角色的结束阶段，若其本回合造成过伤害，你可以将一张手牌当【杀】或【过河拆桥】对其使用。"]]],["关羽","江山如故","江山如故·承",[["冠绝","锁定技，当你使用或打出一张牌时，你令所有其他角色于此回合内不能使用或打出花色与之相同的牌。"],["念恩","你可以将一张牌当任意基本牌使用或打出，然后若你以此法转化后的牌不为红色普通【杀】，则直到此回合结束，你视为拥有“马术”且不能发动本技能。"]]],["姜维","江山如故","江山如故·合",[["矜伐","出牌阶段限一次，你可以展示一张手牌，然后令所有体力上限不大于你的角色议事，若结果与此牌颜色相同，你令其中至多两名角色将手牌摸至体力上限，不同，你获得两张【影】，若没有角色与你意见相同，你可以变更势力。"]]],["李密","江山如故","江山如故·兴",[["辞应","每回合限一次，你可以将至少X张牌当任意基本牌使用或打出（X为本回合未进入过弃牌堆的花色数且至少为1）。此牌结算结束后，若本回合所有花色的牌均进入过弃牌堆，你将手牌摸至体力上限。"],["陈笃","锁定技，当你的牌因使用、打出或弃置进入弃牌堆时，若数量大于2，则你将这些牌交给任意名其他角色（若此时为你的回合外，则选择的角色须包含当前回合角色）。"]]],["刘永","江山如故","江山如故·合",[["丹心","你可以将X张牌当【推心置腹】使用（X为此技能本回合发动次数），你须展示获得和给出的牌，以此法得到♥牌的角色回复1点体力并摸一张牌，此牌结算后，本回合你计算与此牌目标的距离+1。"],["封乡","锁定技，当你每回合首次受到或造成伤害后，你须与一名其他角色交换装备区里的所有牌，若你装备区里的牌数因此减少，你摸等同于减少数的牌。"]]],["张飞","江山如故","江山如故·转",[["暴喝","一名角色出牌阶段结束时，你可以弃置两张牌，然后视为你对攻击范围内包含其的所有角色使用一张无距离限制的【杀】。当其中一名目标响应此【杀】后，此【杀】对剩余目标造成的伤害+1。"],["虚势","出牌阶段限一次，你可以交给任意名角色各一张牌，然后你获得两倍数量的【影】。"]]],["赵云","江山如故","江山如故·合",[["龙临","当其他角色于其出牌阶段内首次使用【杀】指定目标后，你可以弃置一张牌令此【杀】无效，然后其可以视为对你使用一张【决斗】，当你以此法造成伤害后，其本阶段不能再使用手牌。"],["镇胆","你可以将一张非基本手牌当任意基本牌使用或打出；当你受到伤害后或每轮结束时，你摸X张牌，此技能本轮失效（X为本轮所有角色执行过的回合数且至多为5）。"]]],["诸葛亮","江山如故","江山如故·合",[["问天","每回合限一次，你的任意阶段开始时，你可以观看牌堆顶五张牌，然后将其中一张牌交给一名其他角色，其余牌以任意顺序置于牌堆顶或牌堆底；你可以将牌堆顶的牌当【无懈可击】/【火攻】使用，若此牌不为黑色/红色，本技能于本轮内失效。"],["出师","出牌阶段限一次，你可以和主公议事，若结果为：红色，你与其重复各摸一张牌，直到你与其手牌之和不小于7；黑色，当你于本轮内造成属性伤害时，此伤害+1。"],["隐略","每轮每项各限一次，当一名角色受到火焰/雷电伤害时，你可以防止此伤害，然后若此时在一名角色的回合内，你于此回合结束后执行一个仅有摸牌/弃牌阶段的额外回合。"]]],["极关羽","小程序","小程序-登峰造极",[["翊汉","出牌阶段限一次，你可以展示一名其他角色的一张手牌，然后令其选择一项：1.将此牌交给你；2.令你视为对其使用一张无次数限制的【杀】。"],["武威","奋武技，出牌阶段，你可以弃置X+1张牌，然后弃置一名角色等量张牌（不足则全弃）。若你因此弃置的牌点数之和不大于其被弃置的牌的点数之和，你对其造成1点雷电伤害。（X为此阶段本技能的发动次数）"]]],["极刘备","小程序","小程序-登峰造极",[["恒毅","每回合限一次，当你失去点数最大的手牌后，你可以选择一项：1.令一名其他角色获得此牌；2.摸一张牌。"]]],["鲍三娘","手杀","手杀-SP",[["姝勇","当你使用或打出【杀】时，你可以获得一名其他角色区域里的一张牌，若本轮你以此法获得其区域里的牌数大于1，其摸一张牌。"]]],["陈震","手杀","手杀-始计篇",[["歃盟","出牌阶段限一次，你可以弃置两张颜色相同的手牌并选择一名其他角色，其摸两张牌，然后你摸三张牌。"]]],["费祎","手杀","手杀-始计篇",[["生息","结束阶段，若你本回合未造成过伤害，你可以摸两张牌。"]]],["关索","十周年","十周年-限定专属",[["征南","每名角色限一次，当一名角色进入濒死状态时，你可以回复1点体力并摸一张牌，然后获得下列一个技能：“武圣”、“当先”、“制蛮”（均已拥有则改为摸三张牌）。"],["撷芳","锁定技，你计算与其他角色的距离-X（X为存活的女性角色数）。"]]],["关银屏","OL","OL-璀璨星河",[["虎啸","当你每回合首次造成火焰伤害后，你摸一张牌，然后本回合对受伤角色使用牌无次数限制。"]]],["胡金定","手杀","手杀-SP",[["仁释","锁定技，当你受到【杀】造成的伤害时，若你已受伤，你防止此伤害，然后获得此【杀】，减1点体力上限。"],["武缘","出牌阶段限一次，你可以将一张【杀】交给一名其他角色，然后你回复1点体力并与其各摸一张牌。若此【杀】为属性【杀】，其多摸一张；红色【杀】，其回复1点体力。"],["怀子","锁定技，你的手牌上限等于你的体力上限。"]]],["蒋琬","手杀","手杀-始计篇",[["镇庭","每回合结束时，若本回合至少两名角色受到过伤害，你可以选择一项：1.令本回合受到过伤害的一名角色回复1点体力并摸一张牌；2.令本回合造成过伤害的一名角色获得本回合弃牌堆中两张牌。"]]],["界姜维","OL","OL-界限突破",[["挑衅","出牌阶段限一次，你可以令至多X名其他角色依次选择一项（X为你的体力值）：1.对你使用一张无距离限制的【杀】，此【杀】结算结束后，若此【杀】未造成伤害，你获得其一张牌；2.令你获得其一张牌。"]]],["界廖化","十周年","十周年-界一将成名",[["当先","回合开始时，你执行一个额外的出牌阶段。此阶段开始时，你可以从牌堆或弃牌堆中获得一张无距离限制的【杀】，然后直到此阶段结束时，若你未造成伤害，你对自己造成1点伤害。"]]],["界刘禅","OL","OL-界限突破",[["享乐","锁定技，当你成为一名角色使用【杀】的目标后，该角色选择一项：1.弃置一张基本牌；2.令此【杀】对你无效。"],["放权","你可以跳过出牌阶段，然后弃牌阶段开始时，你可以弃置一张手牌，令一名其他角色于回合结束时执行一个额外的回合。"]]],["界庞统","OL","OL-界限突破",[["连环","出牌阶段限X次，你可以将一张牌当【铁索连环】使用；若此牌仅指定两个目标，结算后均分目标的所有手牌（无法均分的手牌须交给你；X为洗牌的次数+1）。"]]],["界魏延","OL","OL-界限突破",[["狂骨","当你对距离不大于1的角色造成1点伤害后，你可以摸一张牌或回复1点体力。"]]],["界吴懿","十周年","十周年-界一将成名",[["奔袭","锁定技，你于回合内与其他角色的距离-X（X为你本回合使用的牌数）；当你于回合内使用目标唯一的【杀】或普通锦囊牌时，若你与其他角色的距离均为1，你选择至多两项：1.此牌无视防具；2.此牌不能被抵消；3.此牌每次造成伤害后，你摸一张牌；4.为此牌增加一个目标。"]]],["界周仓","十周年","十周年-界一将成名",[["忠勇","当你对其他角色使用【杀】结算结束后，你可以将此【杀】和目标角色使用的【闪】交给另一名其他角色，然后若你交给其获得的牌中包含：红色牌，其可以对你攻击范围内的一名角色使用一张【杀】；黑色牌，其摸一张牌。"]]],["界诸葛瞻","手杀","手杀-界限突破",[["罪论","结束阶段，你可以观看牌堆顶三张牌，你每满足以下一项便获得其中的一张，然后将其余牌以任意顺序置于牌堆顶：1.你于此回合内造成过伤害；2.你于此回合内未弃置过牌；3.手牌数为全场最少。若均不满足，你与一名其他角色各失去1点体力。"],["父荫","锁定技，当你每回合第一次成为【杀】或【决斗】的目标后，若你的手牌数小于等于使用者，此牌对你无效。"]]],["刘巴","手杀","手杀-始计篇",[["统度","准备阶段，你可以令一名角色交给你一张手牌，然后出牌阶段结束时，你将此牌置于牌堆顶。"]]],["马良","OL","OL-璀璨星河",[["自书","锁定技，你的回合外，你获得的牌均会在当前回合结束后置入弃牌堆；你的回合内，当你不因此技能效果获得牌时，你摸一张牌。"],["应援","当你于回合内使用的基本牌或普通锦囊牌结算结束后，你可以将之交给一名其他角色（每种牌名每回合限一次）。"]]],["马云騄","十周年","十周年-星火燎原",[["凤魄","当你于回合内使用第一张【杀】或第一张【决斗】仅指定一名角色为目标后，你可以选择一项：1.摸X张牌且此牌造成的伤害+1；2.摸一张牌且此牌造成的伤害+X（X为其♦牌数）。"],["马术","锁定技，你与其他角色的距离-1。"]]],["谋孙尚香","手杀","手杀-谋攻篇",[["良助","当一名角色于其出牌阶段内回复体力后，你可以摸一张牌或令其摸两张牌。"]]],["庞羲","手杀","手杀-兵势篇",[["蓄业","每回合限一次，当手牌数全场最小的角色受到伤害后，你可以令其摸两张牌，然后若其手牌数全场最大，你将其区域里的一张牌置于牌堆顶。"]]],["势陈到","手杀","手杀-兵势篇",[["往烈","出牌阶段开始时，你可以选择一张手牌，你于此阶段内：使用此牌无距离限制且不能被响应；使用此牌结算结束后不能再对其他角色使用牌。"]]],["势陈祗","手杀","手杀-兵势篇",[["权宠","锁定技，每轮限一次，结束阶段，你弃置所有牌，然后于当前回合结束后执行一个额外的回合。若你的体力值不为全场唯一最大，此额外回合开始时，你失去1点体力。"],["任行","每轮限两次，当每回合首次有牌不于弃牌阶段被弃置时，你可以选择一项：1.与当前回合角色各摸一张牌；2.弃置一名本回合未使用或打出过【杀】的角色一张牌。"]]],["势魏延","手杀","手杀-兵势篇",[["壮誓","出牌阶段开始时，你可以执行其中的任意项：1.弃置任意张手牌，然后你此阶段使用的前等量张牌无距离限制且不可被响应；2.失去任意点体力，然后你此阶段使用的前等量张牌不计入次数。"],["饮战","锁定技，当你使用【杀】对一名角色造成伤害时，若你的：体力值小于等于其，此【杀】对其造成的伤害+1；手牌数小于等于其，你于此【杀】结算结束后弃置其一张牌。乘势：你回复1点体力并获得其弃置的牌。"]]],["缘关羽","手杀","手杀-测试服",[["武圣","你可以将任意张牌当无距离限制的【杀】使用或打出，此【杀】结算后，若转化此牌的牌数量为本回合首次，你摸两张牌且此【杀】不计入次数。"],["义绝","锁定技，你对一名角色造成伤害时，若此伤害会令其进入濒死状态，其选择是否交给你任意张牌，然后你选择一项：1.本回合其不能使用或打出牌，你弃置所有与这些牌花色相同的手牌；2.防止此伤害，本轮其与你使用牌指定对方为目标时，取消之。"]]],["张翼","手杀","手杀-SP",[["执义","锁定技，一名角色的结束阶段，若你本回合使用或打出过基本牌，你选择一项：1.视为使用任意一张你本回合使用或打出过的基本牌；2.摸一张牌。"]]],["赵统赵广","十周年","十周年-群英荟萃",[["翊赞","你可以将两张牌（其中至少一张牌是基本牌）当任意基本牌使用或打出。"]]],["诸葛果","十周年","十周年-群英荟萃",[["祈禳","当有装备牌进入你的装备区后，你可以视为使用一张无距离限制、不可被响应且可增加或减少一个目标的普通锦囊牌（每种牌名每回合限一次）。"],["羽化","你的非基本牌不计入手牌上限。你于回合外失去非基本牌后，你可以观看牌堆顶X张牌并将任意张牌置于牌堆两端，然后摸X张牌（X为你此次失去牌的数量且至多为5）。"]]],["鲍三娘","OL","OL-祈福",[["武娘","你可以将一张非基本牌当无距离限制且不能被响应的【杀】使用，然后获得一名目标角色的一张牌，若此牌为非基本牌，你可以失去1点体力，然后令所有角色的“镇南”视为未发动过。"]]],["费祎","OL","OL-祈福",[["晏如","出牌阶段各限一次，若你的手牌数为：奇数，你可以摸三张牌并弃置至少半数手牌；偶数，你可以弃置至少半数手牌并摸三张牌。"],["和衷","每回合各限一次，当你的手牌数变为1后，你可以展示此牌并摸一张牌，然后你于本回合使用的下一张点数大于/小于此牌点数的普通锦囊牌多结算一次。"]]],["黄权","OL","OL-璀璨星河",[["谏计","出牌阶段限一次，你可以令一名其他角色摸一张牌，然后其可以使用此牌。"]]],["蒋琬","OL","OL-祈福",[["自若","锁定技，转换技，当你使用最①左侧；②右侧的手牌时，你摸一张牌，然后你本回合不能调整手牌顺序。"],["蓄发","出牌阶段各限一次，你可以：1.将至少半数手牌置为“蓄发”牌，然后可以将一张牌当“蓄发”牌中的一张普通锦囊牌使用；2.移去至少半数“蓄发”牌，然后可以将一张牌当移去牌中的一张普通锦囊牌使用。"]]],["界法正","十周年","十周年-界一将成名",[["恩怨","当你获得一名其他角色至少两张牌后，你可以令其摸一张牌；当你受到1点伤害后，你可以令伤害来源选择一项：1.交给你一张红色手牌；2.失去1点体力。"],["眩惑","摸牌阶段结束时，你可以交给一名其他角色两张牌，令其选择一项：1.对你指定的另一名角色使用一张【杀】；2.你观看其手牌并获得其两张牌。"]]],["界关平","十周年","十周年-界一将成名",[["龙吟","每回合限一次，当一名角色于其出牌阶段内使用红色【杀】时，你可以摸一张牌并展示之，然后令此【杀】不计入次数，若你展示的牌与此【杀】颜色相同，你可以令此【杀】多结算一次。"]]],["界关兴张苞","十周年","十周年-界一将成名",[["父魂","你可以将两张牌当【杀】使用或打出。你使用的转化【杀】目标角色只能使用颜色相同的手牌响应；你于出牌阶段使用【杀】造成伤害后，你本回合获得“武圣”和“咆哮”。"]]],["界黄忠","OL","OL-界限突破",[["烈弓","若你未装备武器，你的【杀】只能当作普通【杀】使用或打出。你使用牌时或成为其他角色使用牌的目标后，若记录此牌花色（不重复）。当你使用【杀】指定唯一目标后，你可以展示牌堆顶的X张牌（X为你记录的花色数-1），然后每有一张牌花色与记录花色相同，此【杀】伤害便+1，且其不能使用记录花色的牌响应此【杀】。若如此做，此【杀】结算结束后，清除记录的花色。"]]],["界刘封","十周年","十周年-界一将成名",[["陷嗣","回合开始时，你可以选择至多两名角色，将这些角色的各一张牌置于你的武将牌上，称为“逆”；其他角色可以移去两张“逆”并视为对你使用一张【杀】。若“逆”的数量大于你的体力值，你可以移去一张“逆”并视为使用一张【杀】。"]]],["界马岱","十周年","十周年-界一将成名",[["马术","锁定技，你与其他角色的距离-1。"],["潜袭","出牌阶段开始时，你可以展示一张牌。若如此做，距离为1的其他角色不能使用或打出与“潜袭”牌颜色相同的手牌，你本回合使用“潜袭”牌造成的伤害+1。"]]],["界孟获","OL","OL-界限突破",[["祸首","锁定技，【南蛮入侵】对你无效；当其他角色使用【南蛮入侵】指定目标后，你代替其成为此牌的伤害来源。"],["再起","摸牌阶段，若你已受伤，你可以改为亮出牌堆顶的X+1张牌（X为你已损失的体力值），然后回复等同于其中的♥牌数量的体力，并获得其余的牌。"]]],["界卧龙诸葛亮","OL","OL-界限突破",[["八阵","锁定技，若你装备区里没有防具牌，你视为装备着【八卦阵】。"],["火计","你可以将一张红色牌当【火攻】使用。你的【火攻】改为令目标展示随机手牌，你弃置与其展示牌颜色相同的手牌以造成伤害。"],["看破","你可以将一张黑色牌当【无懈可击】使用。你的【无懈可击】不能被响应。"],["藏拙","锁定技，弃牌阶段开始时，你本回合未使用过锦囊牌，你的锦囊牌不计入手牌上限。"]]],["界夏侯氏","十周年","十周年-界一将成名",[["樵拾","每回合限一次，当你受到其他角色造成的伤害后，伤害来源可以令你回复等同此次伤害值的体力，若如此做，该角色摸两张牌。"],["燕语","出牌阶段限两次，你可以弃置一张【杀】并摸一张牌。出牌阶段结束时，你可以令一名其他角色摸X张牌（X为你此回合以此法弃置【杀】的数量的三倍）。"]]],["界张松","十周年","十周年-界一将成名",[["强识","出牌阶段开始时，你可以展示一名其他角色的一张手牌，然后此阶段当你使用与展示的牌类别相同的牌时，你可以摸一张牌。"],["献图","其他角色的出牌阶段开始时，你可以摸两张牌，然后将两张牌交给其。此阶段结束时，若其于此阶段未造成过伤害，你失去1点体力。"]]],["界祝融","OL","OL-界限突破",[["巨象","锁定技，【南蛮入侵】对你无效；其他角色使用的【南蛮入侵】结算结束后，你获得之。"],["烈刃","当你使用【杀】对目标角色造成伤害后，你可以与其拼点，若你赢，你获得其一张牌。"],["长标","出牌阶段限一次，你可以将任意张手牌（至少一张）当一张无距离限制的【杀】使用，若此【杀】造成过伤害，此阶段结束时，你摸等量的牌。"]]],["刘巴","OL","OL-璀璨星河",[["统度","准备阶段，你可以令一名角色交给你一张手牌，然后出牌阶段结束时，你将此牌置于牌堆顶。"],["铸币","出牌阶段限X次（X为你的体力上限），你可以令一名角色重铸一张牌，因此获得的牌明置之并称为“币”；有“币”的角色的结束阶段，其观看牌堆底的五张牌，然后可以用任意张“币”交换其中等量张牌。"]]],["罗宪","OL","OL-璀璨星河",[["带砺","每回合结束时，若你有偶数张展示过的手牌，你可以翻面，摸三张牌并展示之。"]]],["马承","OL","OL-璀璨星河",[["马术","锁定技，你与其他角色的距离-1。"]]],["马谡","OL","OL-一将",[["散谣","出牌阶段各限一次，你可以弃置一张牌，然后对体力值/手牌数最大的一名角色造成1点伤害。"],["制蛮","当你对其他角色造成伤害时，可防止此伤害，然后获得其区域内1张牌。"]]],["孟达","OL","OL-璀璨星河",[["苟得","每回合结束时，若与你势力相同的角色于本回合执行过其中一项；1.摸一张牌；2.弃置一名角色的一张手牌；3.视为使用一张【杀】；4.变更势力。你可以执行另一项。"]]],["糜竺","OL","OL-璀璨星河",[["资援","出牌阶段限一次，你可以交给一名其他角色任意张点数之和为13的牌，然后该角色回复1点体力。"],["巨贾","锁定技，你的手牌上限+X；游戏开始时，你摸X张牌（X为你的体力上限）。"]]],["谋关羽","OL","OL-谋",[["威临","每回合限一次，你可以将一张牌当任意一种【杀】或【酒】使用，此牌目标角色与此牌颜色相同的手牌视为【杀】直到回合结束。"],["夺首","锁定技，每回合你：使用的首张红色牌无距离限制；使用的首张基本牌不计入次数限制；首次造成伤害后摸一张牌。"]]],["谋黄月英","OL","OL-谋",[["理贤","当你受到伤害后，你可将一张牌当【无中生有】使用。当你以此法使用过三种不同牌名的锦囊牌后，此技能于你的结束阶段也可发动。"],["并才","每回合首张基本牌被使用时，你可重铸一张牌，若这两张牌均为伤害牌或非伤害牌，则被使用的牌多结算一次。然后若重铸的牌为锦囊牌，你为“理贤”添加一个以下牌名：【顺手牵羊】、【过河拆桥】、【铁索连环】。若以上牌名均已添加，“理贤”于你的准备阶段也可发动。"]]],["谋姜维","OL","OL-谋",[["逐日","你的阶段结束时，若你本阶段手牌数变化过，你可以拼点，若你：赢，你可以使用一张拼点牌；没赢，你失去1点体力或失去此技能直到回合结束。"]]],["谋庞统","OL","OL-谋",[["栖梧","当你每回合第一次受到伤害时，若伤害来源为你或在你攻击范围内，你可以弃置一张红色牌，防止此伤害。"]]],["谋诸葛亮","OL","OL-谋",[["知天","出牌阶段，牌堆顶的七张牌始终对你可见。你使用的【火攻】结算中，你可以观看并选择牌堆顶七张牌中的一张牌代替【火攻】弃牌。"],["武靖","锁定技，你的回合内，有牌不因使用而进入弃牌堆后，你使用的下一张牌无次数限制；有不为手牌的牌首次进入弃牌堆后，你摸一张牌。"],["智绝","转换技，出牌阶段，你可以①将牌堆顶的一张牌当【火攻】使用；②将一种颜色的手牌置入弃牌堆（每回合每种颜色限一次），视为使用其中一张基本牌或普通锦囊牌。若以此法使用的牌未造成伤害，你令“知天”所有数字-1（至少为1），然后摸两张牌。"]]],["魔张飞","OL","OL-魔",[["灼魂","锁定技，你的回合内：你的【闪】均视为【杀】；当一名角色的勾玉首次变为一种颜色后，你摸一张牌。"],["瞋视","锁定技，若其他角色的勾玉颜色与你：不同，你使用黑色【杀】可以额外指定其为目标；相同，你对其或其对你使用的黑色【杀】改为【决斗】。当你因【杀】与【决斗】首次累计造成或受到至少3点伤害后，你回复1点体力，修改“灼魂”并入魔。"]]],["闪赵云","OL","OL-江山如故",[["龙临","当其他角色于其出牌阶段内首次使用【杀】指定目标后，你可以弃置一张牌令此【杀】无效，然后其可以视为对你使用一张【决斗】，当你以此法造成伤害后，其本阶段不能再使用手牌。"],["镇胆","你可以将一张非基本手牌当任意基本牌使用或打出；当你受到伤害后或每轮结束时，你摸X张牌，此技能本轮失效（X为本轮所有角色执行过的回合数且至多为5）。"]]],["孙乾","OL","OL-璀璨星河",[["谦雅","当你成为锦囊牌的目标后，你可以将任意张手牌交给一名其他角色。"],["说盟","出牌阶段结束时，你可以与一名角色拼点，若你：赢，你视为使用一张【无中生有】；没赢，其视为对你使用一张【过河拆桥】。"]]],["杨婉","十周年","十周年-群英荟萃",[["诱言","出牌和弃牌阶段各限一次，当你的牌因弃置而置入弃牌堆后，你可以亮出牌堆顶五张牌，获得其中与弃置牌花色不同的牌各一张。"],["追还","结束阶段，你可以选择一名角色，其下个准备阶段，此期间对其造成过伤害的角色：若体力值大于其，则受到其造成的2点伤害；若体力值小于等于其，随机弃置两张手牌。"]]],["杨仪","十周年","十周年-群英荟萃",[["狷狭","结束阶段，你可以选择一名其他角色，视为依次使用至多三张牌名各不相同的仅指定唯一目标的普通锦囊牌。若如此做，该角色的下一个结束阶段开始时，其可以视为对你使用等量张【杀】。"],["定措","每回合限一次，你造成或受到伤害后可以摸两张牌。若这两张牌颜色不同，你弃置一张手牌。"]]],["张世平","OL","OL-璀璨星河",[["鸿济","每轮各限一次，每名角色的准备阶段，若其手牌数为全场最少/最多，你可以令其于本回合摸牌/出牌阶段后额外执行一个摸牌/出牌阶段。"]]],["张星彩","OL","OL-璀璨星河",[["甚贤","当其他角色于你的回合外因弃置而失去基本牌后，你可以摸一张牌。"],["枪舞","出牌阶段限一次，你可以判定，然后本回合你使用点数小于判定牌的【杀】无距离限制，点数大于判定牌的【杀】无次数限制。"]]],["张翼","OL","OL-璀璨星河",[["殿军","锁定技，回合结束时，你受到1点伤害并执行一个额外的出牌阶段。"],["亢锐","当一名角色于其回合内首次受到伤害后，你可以摸一张牌并选择一项：1.其回复1点体力；2.其本回合下次造成的伤害+1。若如此做，当其于本回合造成伤害时，其本回合的手牌上限等于0"]]],["周仓","OL","OL-一将",[["忠勇","当你对其他角色使用【杀】结算结束后，你可以将此【杀】和目标角色使用的【闪】交给另一名其他角色，然后若你交给其获得的牌中包含：红色牌，其可以对你攻击范围内的一名角色使用一张【杀】；黑色牌，其摸一张牌。"]]],["周群","OL","OL-SP",[["谶说","准备阶段，你可以令一名角色展示一张手牌，然后展示牌堆顶的牌，若两张牌类型/花色/点数/牌名字数中任意项相同且展示牌堆顶牌数小于3，重复此流程，最后你获得以此法展示的牌。"]]],["族吴班","OL","OL-门阀士族",[["斩钉","你可以将任意张牌当【杀】使用并令你手牌上限-1，若此【杀】：造成伤害，你将手牌数调整至手牌上限；未造成伤害，此【杀】不计入次数。"],["穆荫","宗族技，回合开始时，你可以令一名手牌上限不为全场最大的同族角色手牌上限+1。"]]],["族吴苋","OL","OL-门阀士族",[["移荣","出牌阶段限两次，你可以将手牌摸/弃至手牌上限并令你手牌上限-1/+1。"],["贵相","锁定技，你的第X个阶段改为出牌阶段（X为你的手牌上限）。"],["穆荫","宗族技，回合开始时，你可以令一名手牌上限不为全场最大的同族角色手牌上限+1。"]]],["黄权","十周年","十周年-群英荟萃",[["劝谏","出牌阶段每项各限一次，你可以选择一项，令一名其他角色选择是否执行之（若其不执行，其本回合下一次受到的伤害+1）：1.对其攻击范围内你指定的一名角色造成1点伤害；2.将手牌摸至（至多摸至五张）或弃置至手牌上限，且其本回合不能使用手牌。"]]],["幻姜维","国际服","国际服-IF篇",[["擎汉","出牌阶段限一次，你可以用装备牌与一名其他角色拼点，若你：赢，你可以视为对其使用一张以其为唯一目标的普通锦囊牌；没赢，你获得双方拼点的牌。"]]],["幻刘禅","国际服","国际服-IF篇",[["归汉","出牌阶段限一次，你可以选择至多三名有手牌的其他角色，然后展示牌堆顶的一张牌，这些角色各选择一项：1.将一张类别相同的牌置于牌堆顶；2.失去1点体力。若如此做，你选择一项：1.摸X张牌；2.获得牌堆顶第X+1张牌开始的两张牌（X为以此法置于牌堆顶的牌数）。"],["任贤","出牌阶段限一次，你可以展示所有手牌，并将除【闪】外的所有基本牌（至少一张）交给一名其他角色。若如此做，本回合结束后，其执行一个只有出牌阶段的额外回合。此额外回合中，其只能使用或打出你以此法交给其的牌，且使用【杀】无次数限制。"]]],["幻刘封","国际服","国际服-IF篇",[["沉勋","每轮开始时，你可以视为对一名其他角色使用一张【决斗】，此牌结算结束后，若此牌其造成过伤害，你摸两张牌，然后可以一名本轮未选择过的角色发动此技能；否则，你失去1点体力。"]]],["幻魏延","国际服","国际服-IF篇",[["奇击","出牌阶段开始时，你可以展示手牌并视为对一名其他角色使用X张无距离限制且不计入次数的【杀】（X为你手牌包含的类别数），这些【杀】指定目标时，其可以选择一名本回合未以此法选择过的另一名其他角色，被选择的角色摸一张牌且可以将此【杀】转移给自己。"],["偏狂","锁定技，当你使用【杀】对目标角色造成伤害时，若你本回合使用【杀】造成过伤害，此伤害+1；当你于回合内使用【杀】结算结束后，若此【杀】未造成伤害，本回合你的手牌上限-1。"]]],["幻赵云","国际服","国际服-IF篇",[["竭战","其他角色的出牌阶段开始时，若其在你攻击范围内，你可以摸一张牌，然后其视为对你使用一张无距离限制且计入次数限制的【杀】。"]]],["幻诸葛果","国际服","国际服-IF篇",[["灵隐","当你成为普通锦囊牌的目标后，你可以展示牌堆顶的一张牌，若这两张牌：颜色相同，你获得展示的牌；花色相同，你令此牌对你无效；颜色不同，你将展示的牌置入弃牌堆。"]]],["幻诸葛亮","国际服","国际服-IF篇",[["竭虑","锁定技，一名角色的回合结束时，若你本回合未对其使用过牌，你失去1点体力。当你失去1点体力或受到1点伤害后，若你的体力上限小于7，你加1点体力上限。"]]],["关银屏","蚀心入魔","蚀心入魔·慢",[["姻谋","男性角色的结束阶段，其可以连接你与其各一张未连接的手牌。当你每回合首次失去连接牌后，本次一同失去连接牌的角色依次摸X张牌（X为这些角色数且至多为5）。"],["驱斥","出牌阶段限一次，你可以对一名角色造成1点火焰伤害，若其有连接牌，则重置其连接牌令此伤害+1。"]]],["寇封","蚀心入魔","蚀心入魔·慢",[["怀兵","准备阶段，你可以选择两名角色，获得这两名角色各一张手牌，然后你展示手牌，令其中体力值较少的角色下个摸牌阶段摸牌数、出牌阶段【杀】的使用次数、弃牌阶段手牌上限改为其中红色牌的数量。"]]],["糜芳","蚀心入魔","蚀心入魔·慢",[["火厄","结束阶段，你可以视为对至多四名其他角色使用一张【火攻】，若能造成伤害，须造成伤害并取消剩余目标（否则当前目标观看你的手牌）。最后你分配因此展示的牌，点数之和小于13则失去1点体力。"],["贪惰","锁定技，你需要弃牌的弃牌阶段改为摸牌阶段。"]]],["于禁","蚀心入魔","蚀心入魔·慢",[["肃伍","准备阶段，你可以连接至多四名角色的各一张手牌。若你有连接牌，则有连接牌的角色每回合首次使用伤害牌不可被响应且结算后摸两张牌。"],["仁王","每回合限一次，你可以将你的一张连接牌当【桃】使用。"]]],["陈式","十周年","十周年-一将成名",[["擎北","每轮开始时，你可令自己本轮无法使用任意种花色的牌，然后本轮你使用手牌后，摸本轮“擎北”选择过的花色数的牌。"]]],["邓芝","十周年","十周年-群英荟萃",[["简亮","摸牌阶段开始时，若你的手牌数不是全场最多的，你可以令至多两名角色各摸一张牌。"],["危盟","出牌阶段限一次，你可以获得一名其他角色的至多X张手牌（X为你的体力值），交给其等量的牌。若你给出的牌点数之和大于/小于获得的牌，你摸一张牌/弃置其区域内的一张牌。"]]],["关宁","十周年","十周年-群英荟萃",[["修文","每牌名限一次，当你使用牌时，你摸一张牌。"]]],["关樾","十周年","十周年-群英荟萃",[["守执","锁定技，一名角色的回合结束时，若你的手牌数大于/小于你本回合开始时的手牌数，你弃置一张手牌/摸两张牌。"]]],["花鬘","十周年","十周年-群英荟萃",[["蛮裔","锁定技，【南蛮入侵】对你无效。"],["蛮嗣","出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。"],["薮影","每回合限一次，当你使用/被使用牌指定唯一目标后，若使用者本回合已对目标角色使用过牌，你可以弃置一张牌，获得此牌/令此牌对你无效。"]]],["黄皓","十周年","十周年-群英荟萃",[["寝情","结束阶段，你可以弃置一名攻击范围内含有一号位的其他角色的一张牌。若其手牌数大于一号位，你摸一张牌。"],["贿生","当你受到其他角色造成的伤害时，你可以选择任意张牌，令其观看之并选择一项：1.获得这些牌中的一张，防止此伤害，然后你不能再对其发动此技能；2.弃置等量的牌。"],["存畏","锁定技，当你成为锦囊牌的目标后，若你为唯一目标，则你摸一张牌，否则你弃置一张牌。"]]],["黄舞蝶","十周年","十周年-群英荟萃",[["伏械","出牌阶段，你可以弃置一张武器牌或移除一个技能，令一名其他角色弃置两张牌。"]]],["胡金定","十周年","十周年-群英荟萃",[["武缘","出牌阶段限一次，你可以将一张【杀】交给一名其他角色，然后你回复1点体力并与其各摸一张牌。若此【杀】为属性【杀】，其多摸一张；红色【杀】，其回复1点体力。"],["怀子","锁定技，你的手牌上限等于你的体力上限。"]]],["蒋琬费祎","十周年","十周年-群英荟萃",[["生息","结束阶段，若你本回合未造成过伤害，你可以摸两张牌。"],["守成","每回合限一次，当一名角色于其回合外失去最后的手牌时，你可以令其摸两张牌。"]]],["界刘谌","十周年","十周年-界一将成名",[["战绝","出牌阶段，你可以将所有手牌（至少一张）当一张【决斗】使用，结算完成后，你与受伤角色各摸一张牌。每阶段你因此摸第三张牌后，此技能本阶段失效。"]]],["界马谡","十周年","十周年-界一将成名",[["散谣","出牌阶段各限一次，你可以弃置一张牌，然后对体力值/手牌数最大的一名角色造成1点伤害。"],["制蛮","当你对其他角色造成伤害时，可防止此伤害，然后获得其区域内1张牌。"]]],["界徐庶","十周年","十周年-界一将成名",[["诛害","其他角色的结束阶段，若其本回合造成过伤害，你可以将一张手牌当【杀】或【过河拆桥】对其使用。"]]],["乐诸葛果","十周年","十周年-群英荟萃",[["乘烟","当你使用【杀】或普通锦囊牌指定其他角色为目标后，你可以摸一张牌并展示之。若此牌为【杀】或普通锦囊牌，则你将使用牌的效果改为此牌的效果，否则你摸一张牌并标记为“笛”。"]]],["刘巴","十周年","十周年-群英荟萃",[["铸币","出牌阶段限X次（X为你的体力上限），你可以令一名角色重铸一张牌，因此获得的牌明置之并称为“币”；有“币”的角色的结束阶段，其观看牌堆底的五张牌，然后可以用任意张“币”交换其中等量张牌。"]]],["刘理","十周年","十周年-群英荟萃",[["抚黎","出牌阶段限一次，你可以展示所有手牌并弃置一种类别的所有手牌，然后摸弃置牌的牌名字数之和张牌（至多为场上最大手牌数），令一名角色的攻击范围-1（若弃置牌中包含伤害牌，则减至0）直到你的下个回合开始。"],["德化","锁定技，每轮游戏开始时，你视为使用一张未因此使用过的伤害牌，然后你手牌上限+1且你本局游戏不能再使用手牌中相同牌名的牌。若所有伤害牌均因此使用过，你失去此技能。"]]],["柳婒","十周年","十周年-群英荟萃",[["经音","每回合限一次，当一名角色于其回合外使用的【杀】进入弃牌堆后，你可以令另一名角色获得此【杀】（其使用此牌无次数限制）。"],["迟行","一名角色的出牌阶段结束时，若此阶段有【杀】进入过弃牌堆，你可以摸等量的牌，然后若其中有【杀】，你可以使用其中一张。"]]],["刘永","十周年","十周年-群英荟萃",[["封乡","锁定技，当你每回合首次受到或造成伤害后，你须与一名其他角色交换装备区里的所有牌，若你装备区里的牌数因此减少，你摸等同于减少数的牌。"]]],["马邈","十周年","十周年-群英荟萃",[["仗关","每回合开始时，你可以将手牌调整至体力值，若你的手牌数因此：不变，你回复1点体力；减少，你获得当前回合角色一张牌。"],["从风","你/其他角色不因此技能获得其他角色/你的牌时，可再随机获得一张。"]]],["谋法正","十周年","十周年-谋",[["悉性","出牌阶段限一次，你可以观看一名其他角色的手牌并获得其中一张牌，然后若你使用的下一张牌对其造成伤害，你视为未发动过此技能。"]]],["谋关平","十周年","十周年-谋",[["武威","出牌阶段限一次，你可将一种颜色的所有手牌当无次数和距离限制的【杀】使用，其中的牌每有一种类型你可选择一项并执行一次：1.摸一张牌；2.目标角色本回合非锁定技失效；3.此技能本回合可多发动一次。若此【杀】执行了所有选项，则此【杀】伤害+1。"]]],["谋姜维","十周年","十周年-谋",[["绝谋","转换技，游戏开始时可自选状态。当你使用锦囊牌时，你可以：①对自己造成1点伤害并摸X张牌（X为已损失体力值）；②令一名角色弃置另一名角色一张牌并受到其造成的1点伤害。若你因此伤害进入濒死状态，你将体力值回复至1点。"]]],["谋庞统","十周年","十周年-谋",[["寅谋","转换技，游戏开始时可自选状态。每回合结束时，若有角色本回合失去的手牌数大于其手牌数，你可以观看牌堆顶三张牌并将其中一张牌交给其。其失去此牌时，①摸体力值张牌（至多摸五张）；②弃置体力值张手牌。"]]],["谋吴懿","十周年","十周年-谋",[["识变","每轮开始时，你可以选择一名其他角色：本轮其攻击范围内的角色视为在你的攻击范围内，且你使用【杀】与普通锦囊牌可以多指定其攻击范围内的一名角色为目标。"],["庇部","你的上家或下家每回合首次成为【杀】或普通锦囊牌的唯一目标时， 你可以摸一张牌并令此牌的目标改为你。你的上家和下家每回合首次使用【杀】或普通锦囊牌后，你可以摸一张牌，然后可以视为使用此牌。"]]],["庞宏","十周年","十周年-群英荟萃",[["刚简","锁定技，每个回合结束时，若你本回合未受到过伤害，你摸X张牌。（X为本回合展示过的牌数至多为5）"]]],["谯周","十周年","十周年-一将成名",[["识命","每轮限一次，一名角色的摸牌阶段，你可以观看牌堆顶的三张牌，然后可以将其中一张置于牌堆底。若如此做，其可以放弃摸牌，改为对自己造成1点伤害，然后从牌堆底摸三张牌。"],["将息","每回合结束时，若本回合：一号位进入过濒死状态或未受到过伤害，你重置“识命”并摸一张牌；所有角色均未受到过伤害，你可以与当前回合角色各摸一张牌。"]]],["沙摩柯","十周年","十周年-群英荟萃",[["蒺藜","当你于一回合内使用或打出第X张牌时，你可以摸X张牌（X为你的攻击范围）。"]]],["孙狼","十周年","十周年-群英荟萃",[["铤险","每回合限一次，当你使用【杀】指定目标后，你可以摸X张牌，然后可以令此【杀】对其中至多X个目标无效（X为你装备区里的牌数+1）。"],["奔矢","锁定技，你的攻击范围+1；你使用【杀】时，指定你攻击范围内的所有其他角色为目标。"]]],["威刘备","十周年","十周年-威",[["烈骧","出牌阶段限一次，你可以摸至多五张牌并对一名其他角色造成1点伤害，然后若你的手牌数：大于其，本回合你出【杀】次数+1且可交给一名其他角色至多X张牌；等于其，你获得其一张牌且其下回合使用的前X张牌无效；小于其，你失去X点体力，此技能本回合改为“出牌阶段限两次”且可额外选择至多X名角色（X为你选择的摸牌数）。"]]],["文鸳","十周年","十周年-群英荟萃",[["铿锵","每回合限一次，当你使用伤害牌时，你可以选择一项：1.摸X张牌（X为你的体力上限）；2.令此牌伤害+1，若此牌造成伤害，你获得之。"],["匮饬","锁定技，回合结束时，若你本回合摸牌数和造成的伤害值均不小于你的体力上限，你失去1点体力。"]]],["武关羽","十周年","十周年-限定专属",[["绝武","出牌阶段，你可以将一张点数为2的牌当任意伤害牌使用（每回合每种牌名限一次）。你从其他角色区域内获得的手牌点数均视为2。"]]],["武诸葛亮","十周年","十周年-限定专属",[["情势","每种牌名每回合限一次，当你于出牌阶段内使用一张牌时，若手牌中有同名牌，你可以选择一项：1.令此牌对其中一个目标造成的伤害+1；2.令任意名其他角色各摸一张牌；3.摸三张牌，然后此技能本回合失效。"]]],["星法正","十周年","十周年-星河璀璨",[["知机","准备阶段，你可以弃置任意张手牌（可不弃），然后将手牌摸至五张。若你因此弃置的牌数：比摸牌数多，你可以对至多X名其他角色各造成1点伤害（X为弃置的牌数减摸牌数）；与摸牌数相等，你本回合使用牌不能被响应；比摸牌数少，你本回合手牌上限+2。"],["谙计","锁定技，每轮每花色首次被使用时，你摸一张牌。"]]],["星蒋琬","十周年","十周年-星河璀璨",[["镇庭","每回合结束时，若本回合至少两名角色受到过伤害，你可以选择一项：1.令本回合受到过伤害的一名角色回复1点体力并摸一张牌；2.令本回合造成过伤害的一名角色获得本回合弃牌堆中两张牌。"]]],["郤正","十周年","十周年-群英荟萃",[["耽意","当你使用牌指定目标后，若此牌与你使用的上一张牌有相同的目标，你可以摸X张牌（X为相同的目标数）。"],["文灿","出牌阶段限一次，你可以令至多两名体力值不同的其他角色依次选择一项：1.弃置两张花色不同的牌；2.令你本回合对其使用牌无距离与次数限制。"]]],["许靖","十周年","十周年-群英荟萃",[["才瑕","当你造成或受到伤害后，你可以摸至多X张牌（X为游戏人数且至多为5），此技能失效直到你累计使用等量张牌。"]]],["张瑾云","十周年","十周年-群英荟萃",[["蕙质","准备阶段，你可以弃置任意张手牌（可不弃），然后将手牌摸至与全场手牌数最多的角色相同（至少摸一张，至多摸五张）。"]]],["张翼","十周年","十周年-群英荟萃",[["暮锐","每轮开始时，或有角色死亡的回合的结束时，或回合开始时，你可以使用一张牌。若此牌造成了伤害，你摸两张牌并删去此发动时机。"]]],["诸葛均","十周年","十周年-群英荟萃",[["耕读","出牌阶段开始时，你可以亮出牌堆顶四张牌，并选择一种颜色的牌获得：<黑色>当你本阶段使用黑色牌后，你摸两张牌，本回合这些牌无法使用或打出且不计入手牌上限；<红色>你可以将一张红色牌当作一张本回合未使用过的普通锦囊牌使用（每个分支至多发动X次，X为你本次未因此获得的牌数）。"],["孤脉","每轮限一次，当你造成/受到伤害时，你可以展示所有手牌，令此伤害+1/-1。若展示的牌花色相同，你可以弃置一张手牌令此技能视为未发动过。"]]],["关平","线下","线下-山河煮酒",[["龙吟","每回合限一次，当一名角色于其出牌阶段内使用红色【杀】时，你可以摸一张牌并展示之，然后令此【杀】不计入次数，若你展示的牌与此【杀】颜色相同，你可以令此【杀】多结算一次。"]]],["关羽","线下","线下-山河煮酒",[["超绝","准备阶段，你可以摸一张牌并展示一张手牌，然后令所有其他角色本回合不能使用该花色的牌，然后这些角色依次选择一项：1.展示并交给你一张该花色的手牌；2.本回合非锁定技失效。"],["军神","你可以将一张红色牌当【杀】使用或打出，你的♦【杀】无距离限制，♥【杀】可以额外指定一个目标。以此法使用的【杀】造成伤害时，你可以令受伤角色弃置装备区所有牌，然后你选择一项执行X次（X为其因此失去的装备数）：1.弃置其一张手牌；2.此伤害+1。"]]],["关银屏","线下","线下-山河煮酒",[["血祭","出牌阶段限一次，你可以对至多X名角色各造成1点火焰伤害（X为你的已损失体力值且至少为1）。"],["虎啸","当你每回合首次造成火焰伤害后，你摸一张牌，然后本回合对受伤角色使用牌无次数限制。"]]],["刘备","线下","线下-山河煮酒",[["倾师","准备阶段，你可以令至多X名角色议事（X为你的体力值），若结果为：红色，直到本轮结束，意见为红色的角色与其外的角色互相距离+1；黑色，你摸意见为黑色的角色数张牌，然后你可以交给任意名意见为黑色的角色各一张牌。"],["夷临","每回合每名角色限一次，当你获得其他角色的牌后，或当其他角色获得你的牌后，你可以令获得牌的角色选择是否使用其中一张牌。"]]],["孙权","线下","线下-山河煮酒",[["辅汉","当你/其他角色获得其他角色/你的手牌后，该角色可以废除/恢复你的一个装备栏。每个回合结束时，若你本回合发动过此技能，你令当前回合角色将手牌摸至其体力上限。"],["臣德","出牌阶段，你可以展示并交给其他角色至少两张手牌，然后你可以视为使用其中一张基本牌或普通锦囊牌。"],["完夙","锁定技，有装备栏被废除的角色不能响应虚拟牌；虚拟牌即将造成的伤害视为失去体力。"]]],["廖化","线下","线下-山河煮酒",[["当先","回合开始时，你执行一个额外的出牌阶段。此阶段开始时，你可以从牌堆或弃牌堆中获得一张无距离限制的【杀】，然后直到此阶段结束时，若你未造成伤害，你对自己造成1点伤害。"]]],["诸葛瞻","线下","线下-山河煮酒",[["众望","锁定技，摸牌阶段，你改为令所有其他角色依次选择是否将其至少一张牌置于牌堆顶，然后你摸五张牌；回合结束时，若你本回合满足以下至少两项条件，则本回合以此法将牌置于牌堆顶的角色各摸两张牌，否则你与这些角色各失去1点体力：造成过伤害、未弃置过牌、手牌最少。"],["负荫","锁定技，你的手牌上限+X（X为蜀势力角色数）；当你成为【杀】的目标时，若此【杀】为本回合指定你为目标的第一张【杀】，则你取消之，否则你本回合不能回复体力。"]]],["赵广","线下","线下-山河煮酒",[["翊赞","你可以将两张牌（其中至少一张牌是基本牌）当任意基本牌使用或打出。"]]],["赵统","线下","线下-山河煮酒",[["翊赞","你可以将两张牌（其中至少一张牌是基本牌）当任意基本牌使用或打出。"]]],["赵融","线下","线下-山河煮酒",[["援讨","每回合限一次，一名角色使用基本牌时，你可以令此牌额外使用一次，若如此做，当前回合结束时，你失去1点体力。"]]],["刘璿","线下","线下-珍藏",[["俟奋","出牌阶段限一次，你可以令一名其他角色将任意张手牌当一张【决斗】使用，然后你摸两张牌且本阶段内你可以将等量张红色牌当一张【决斗】对其使用。"]]],["孙尚香","线下","线下-珍藏",[["良助","当一名角色于其出牌阶段内回复体力后，你可以摸一张牌或令其摸两张牌。"]]],["李严","线下","线下-珍藏",[["督粮","出牌阶段限一次，你可以获得一名其他角色的至多X张手牌，然后选择一项：1.令其亮出牌堆顶的两倍数量的牌，获得其中的基本牌；2.令其于其下个摸牌阶段额外摸等量的牌（X为其已损失体力值且至少为1）。"],["腹鳞","当你于回合内获得手牌时，你可以将其中任意张牌置于牌堆顶，若如此做，此回合结束后，你摸等量的牌。"]]],["慢关银屏","国际服","国际服-蚀心入魔",[["姻谋","男性角色的结束阶段，其可以连接你与其各一张未连接的手牌。当你每回合首次失去连接牌后，本次一同失去连接牌的角色依次摸X张牌（X为这些角色数且至多为5）。"],["驱斥","出牌阶段限一次，你可以对一名角色造成1点火焰伤害，若其有连接牌，则重置其连接牌令此伤害+1。"]]],["吕布","江山如故","江山如故·承",[["乘虚","蜀势力技，与你势力相同的其他角色无法响应你使用的牌。"]]]],"stats":{"gens":165,"uniq":143,"skills":256}};
 
-    // ---------- DOM 元素 ----------
-    const numberDisplay = document.getElementById('numberDisplay');
-    const decrementBtn = document.getElementById('decrementBtn');
-    const incrementBtn = document.getElementById('incrementBtn');
-    const fuHanBtn = document.getElementById('fuHanBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const skillSlot1 = document.getElementById('skillSlot1');
-    const skillSlot2 = document.getElementById('skillSlot2');
-    const modalOverlay = document.getElementById('modalOverlay');
-    const skillListContainer = document.getElementById('skillListContainer');
-    const confirmSelectionBtn = document.getElementById('confirmSelectionBtn');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const selectedCountBadge = document.getElementById('selectedCountBadge');
-    const moodSub = document.getElementById('moodSub');
+const S = { mei: 0, x: 4, picks: [], generals: [] };
 
-    // ---------- 台词 ----------
-    const MOOD_LINES = [
-      '芳年华月，不负期望。',
-      '志洁行芳，承父高志。',
-      '汉盛刘兴，定可指日成之。',
-      '蜀汉兴存，吾必定尽力而为。',
-      '父亲的教导铭记心上。',
-      '龙胆虎威，摄敌胆寒。',
-      '我知道你们一直在我身边。',
-      '我也不会输给先辈们。',
-      '凝傲雪之梅为魄，英魂长存，独耀山河万古明！',
-      '铸凌霜之寒成剑，青锋出鞘，斩尽天下不臣贼！',
-      '逝者如斯，亘古长流，唯英烈之魂悬北斗而长存！',
-      '赵氏之女，跪祈诸公勿渡黄泉，暂留人间，佑大汉万年！',
-      '当年明月凝霜刃，此日送尔渡黄泉！',
-      '已识万里乾坤大，何虑千山草木青！',
-      '龙凤在侧，五虎在前，天命在汉，既寿永昌！',
-      '人言为信，日月为明，言日月为证，佑大汉长明！',
-      '流花灼灼，我心炽炽。',
-      '此身当如名花照眼，岂惧零落成泥？',
-      '叹春时难逢，未能与诸位将军共战。',
-      '扶汉兴刘，此身不会停息。'
-    ];
-    const MOOD_CHANCE = 0.5; // 点击任意元素后随机切换台词的概率
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+function save(){ try{ localStorage.setItem('zhaoxiang-tool', JSON.stringify({mei:S.mei, x:S.x})); }catch(e){} }
+function load(){
+  try{
+    const raw = localStorage.getItem('zhaoxiang-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(typeof d.mei === 'number') S.mei = Math.max(0, d.mei);
+    if(typeof d.x === 'number') S.x = Math.min(8, Math.max(4, d.x));
+  }catch(e){}
+}
 
-    // ---------- 状态 ----------
-    let currentNumber = 0;
-    let extractedSkills = [];
-    let selectedSkills = new Set();
-    let currentMood = '';
+/* 梅影 */
+function renderMeri(){
+  const v = $('meriVal');
+  v.textContent = S.mei;
+  v.classList.toggle('hot', S.mei >= 6);
+}
+$('meriPlus').addEventListener('click', ()=>{ S.mei++; renderMeri(); save(); });
+$('meriMinus').addEventListener('click', ()=>{
+  if(S.mei <= 0){ toast('梅影已经是 0'); return; }
+  S.mei--; renderMeri(); save();
+});
 
-    // ---------- 工具函数 ----------
-    function pickMood() {
-      if (MOOD_LINES.length <= 1) return MOOD_LINES[0];
-      let next = currentMood;
-      while (next === currentMood) {
-        next = MOOD_LINES[Math.floor(Math.random() * MOOD_LINES.length)];
-      }
-      return next;
-    }
-    function setMood() {
-      currentMood = pickMood();
-      moodSub.textContent = currentMood;
-    }
+/* 张数 X：扶汉 X 至少为 4 */
+function renderX(){ $('xVal').textContent = S.x; }
+$('xPlus').addEventListener('click', ()=>{ S.x = Math.min(8, S.x + 1); renderX(); save(); });
+$('xMinus').addEventListener('click', ()=>{
+  if(S.x <= 4){ toast('扶汉至少取 4 张'); return; }
+  S.x = Math.max(4, S.x - 1); renderX(); save();
+});
 
-    function updateNumberDisplay() {
-      numberDisplay.textContent = currentNumber;
-    }
+/* 抽将 */
+let allCollapsed = false;
+function updateFoldLabel(){
+  const b = $('foldAll');
+  if(b) b.textContent = allCollapsed ? '展开全部' : '收起全部';
+}
+/* 界/谋 前缀与无前缀视为同一个将 */
+function baseName(n){ return n.replace(/^(界|谋)/, ''); }
+function buildVariants(){
+  const map = new Map();
+  RAW.gens.forEach(([name, pkg, sub, skills])=>{
+    const k = baseName(name);
+    if(!map.has(k)) map.set(k, []);
+    map.get(k).push({name, pkg, sub, skills});
+  });
+  return map;
+}
 
-    function resetNumber() {
-      currentNumber = 0;
-      updateNumberDisplay();
-    }
+function draw(){
+  const map = buildVariants();
+  const keys = [...map.keys()];
+  for(let i=keys.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [keys[i],keys[j]]=[keys[j],keys[i]]; }
+  S.generals = keys.slice(0, S.x).map(k=>{
+    const vs = map.get(k);
+    return vs[Math.floor(Math.random()*vs.length)];
+  });
+  // 按字数由低到高排列（字数 = 武将名 + 各技能名与描述的总字符数）
+  S.generals.sort((a,b)=>wordCount(a)-wordCount(b));
+  S.picks = [];
+  allCollapsed = false;
+  updateFoldLabel();
+  renderBoard(); renderPicks();
+}
 
-    function clearSkillSlots() {
-      skillSlot1.textContent = '';
-      skillSlot2.textContent = '';
-    }
+function wordCount(g){
+  let n = (g.name||'').length;
+  (g.skills||[]).forEach(([sk, desc])=>{ n += (sk||'').length + (desc||'').length; });
+  return n;
+}
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, c => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[c]));
-    }
+function skillOn(name, from){ return S.picks.some(p=>p.skill===name && p.from===from); }
 
-    // 描述开头的“XX技”类型标注（锁定技/转换技/宗族技等）红色加粗高亮
-    function buildDescHtml(desc) {
-      const text = String(desc);
-      const m = text.match(/^([一-龥]{1,4}技)[，,]/);
-      if (m) {
-        const prefix = escapeHtml(m[1]);
-        const rest = escapeHtml(text.slice(m[0].length));
-        return `<span class="skill-type-tag">${prefix}</span>，${rest}`;
-      }
-      return escapeHtml(text);
-    }
+function pkgLabel(g){
+  const p = g.pkg || '', s = g.sub || '';
+  if(!s) return p;
+  if(s.indexOf(p) === 0) return s;
+  if(s === p) return p;
+  return p ? p + '·' + s : s;
+}
 
-    // 渲染技能槽：技能名以高亮小标签呈现，描述跟在其后
-    function renderSkillSlot(slot, skill) {
-      if (!skill) {
-        slot.textContent = '';
-        return;
-      }
-      slot.innerHTML =
-        `<span class="skill-name-tag">${escapeHtml(skill.name)}</span>` +
-        `<span class="skill-text">${buildDescHtml(skill.desc)}</span>`;
-    }
+function renderBoard(){
+  const board = $('board');
+  board.innerHTML = '';
+  if(!S.generals.length){
+    const tip = document.createElement('div');
+    tip.className = 'empty'; tip.textContent = '点上方「抽取」';
+    board.appendChild(tip);
+    return;
+  }
+  S.generals.forEach(g=>{
+    const card = document.createElement('div');
+    card.className = 'gcard' + (allCollapsed ? ' collapsed' : '');
 
-    function fullReset() {
-      resetNumber();
-      clearSkillSlots();
-      closeModalAndClean();
-    }
+    const nm = document.createElement('div');
+    nm.className = 'gname'; nm.textContent = g.name;
+    card.appendChild(nm);
 
-    function updateSelectedBadge() {
-      selectedCountBadge.textContent = selectedSkills.size;
-    }
+    const sub = document.createElement('div');
+    sub.className = 'gsub'; sub.textContent = pkgLabel(g);
+    card.appendChild(sub);
 
-    function closeModalAndClean() {
-      modalOverlay.style.display = 'none';
-      extractedSkills = [];
-      selectedSkills.clear();
-      updateSelectedBadge();
-    }
+    const body = document.createElement('div');
+    body.className = 'gbody';
+    card.appendChild(body);
 
-    // 随机抽取指定数量不重复技能
-    function getRandomSkills(count) {
-      if (count > SKILL_LIBRARY.length) {
-        count = SKILL_LIBRARY.length;
-      }
-      const shuffled = [...SKILL_LIBRARY];
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-      }
-      return shuffled.slice(0, count);
-    }
-
-    // 渲染弹窗列表
-    function renderModalSkills(skills) {
-      skillListContainer.innerHTML = '';
-      selectedSkills.clear();
-      updateSelectedBadge();
-      if (!skills || skills.length === 0) {
-        skillListContainer.innerHTML = '<div style="padding:20px;text-align:center;">暂无技能</div>';
-        return;
-      }
-
-      skills.forEach(skill => {
-        const itemDiv = document.createElement('div');
-        itemDiv.className = 'skill-item';
-        itemDiv.dataset.skill = skill.name;
-
-        const headerDiv = document.createElement('div');
-        headerDiv.className = 'skill-item-header';
-
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.className = 'skill-checkbox';
-        checkbox.checked = false;
-        checkbox.addEventListener('click', (e) => {
-          e.stopPropagation();
-          handleSkillToggle(skill.name, checkbox.checked);
-        });
-
-        const nameSpan = document.createElement('span');
-        nameSpan.className = 'skill-name-title';
-        nameSpan.textContent = skill.name;
-
-        headerDiv.appendChild(checkbox);
-        headerDiv.appendChild(nameSpan);
-
-        const descDiv = document.createElement('div');
-        descDiv.className = 'skill-desc';
-        descDiv.innerHTML = buildDescHtml(skill.desc);
-
-        itemDiv.appendChild(headerDiv);
-        itemDiv.appendChild(descDiv);
-
-        itemDiv.addEventListener('click', (e) => {
-          if (e.target.tagName === 'INPUT') return;
-          const currentCheckbox = itemDiv.querySelector('.skill-checkbox');
-          const newChecked = !currentCheckbox.checked;
-          currentCheckbox.checked = newChecked;
-          handleSkillToggle(skill.name, newChecked);
-        });
-
-        skillListContainer.appendChild(itemDiv);
-      });
-    }
-
-    function handleSkillToggle(skillName, isChecked) {
-      if (isChecked) {
-        if (selectedSkills.size >= 2) {
-          alert('最多只能选择两个技能');
-          const targetCheckbox = document.querySelector(`.skill-item[data-skill="${skillName}"] .skill-checkbox`);
-          if (targetCheckbox) targetCheckbox.checked = false;
-          return;
-        }
-        selectedSkills.add(skillName);
-      } else {
-        selectedSkills.delete(skillName);
-      }
-      updateSelectedBadge();
-      document.querySelectorAll('.skill-item').forEach(item => {
-        const skill = item.dataset.skill;
-        if (selectedSkills.has(skill)) {
-          item.classList.add('selected');
-        } else {
-          item.classList.remove('selected');
-        }
-      });
-    }
-
-    function openModalWithSkills(skills) {
-      extractedSkills = [...skills];
-      selectedSkills.clear();
-      updateSelectedBadge();
-      renderModalSkills(extractedSkills);
-      modalOverlay.style.display = 'flex';
-    }
-
-    // 确认选择：将完整技能描述填入下方两个框
-    function confirmSelection() {
-      const selectedArray = Array.from(selectedSkills);
-      const selectedSkillObjects = extractedSkills.filter(s => selectedArray.includes(s.name));
-
-      renderSkillSlot(skillSlot1, selectedSkillObjects[0] || null);
-      renderSkillSlot(skillSlot2, selectedSkillObjects[1] || null);
-
-      closeModalAndClean();
-      resetNumber();
-    }
-
-    // ---------- 事件绑定 ----------
-    decrementBtn.addEventListener('click', () => {
-      if (currentNumber > 0) {
-        currentNumber--;
-        updateNumberDisplay();
-      }
+    g.skills.forEach(([sk, desc])=>{
+      const box = document.createElement('div');
+      box.className = 'sk';
+      const nm2 = document.createElement('div');
+      nm2.className = 'skname' + (skillOn(sk, g.name) ? ' on' : '');
+      nm2.textContent = sk;
+      nm2.addEventListener('click', ()=>pick(g.name, sk, desc));
+      const d = document.createElement('div');
+      d.className = 'skdesc'; d.textContent = desc || '（暂无描述）';
+      box.appendChild(nm2); box.appendChild(d);
+      body.appendChild(box);
     });
+    board.appendChild(card);
+  });
+}
 
-    incrementBtn.addEventListener('click', () => {
-      currentNumber++;
-      updateNumberDisplay();
-    });
+function pick(genName, skill, desc){
+  const idx = S.picks.findIndex(p=>p.skill===skill && p.from===genName);
+  if(idx !== -1){ S.picks.splice(idx,1); }
+  else{
+    if(S.picks.length >= 2){ toast('扶汉最多选择 2 个技能'); return; }
+    S.picks.push({skill, desc, from:genName});
+  }
+  renderBoard(); renderPicks();
+}
 
-    fuHanBtn.addEventListener('click', () => {
-      let count = currentNumber;
-      if (count < 4) {
-        count = 4;
-      } else if (count > 10) {
-        count = 10;
-      }
-      const skills = getRandomSkills(count);
-      if (skills.length === 0) {
-        alert('技能库为空');
-        return;
-      }
-      openModalWithSkills(skills);
-    });
+function renderPicks(){
+  document.querySelectorAll('.pick-slot').forEach((slot,i)=>{
+    const p = S.picks[i];
+    slot.classList.toggle('filled', !!p);
+    if(p){
+      slot.innerHTML = '';
+      const b = document.createElement('b');
+      b.textContent = `【${p.skill}】`;
+      const d = document.createElement('span');
+      d.className = 'pd';
+      d.textContent = p.desc || '（暂无描述）';
+      slot.appendChild(b); slot.appendChild(d);
+    }else{
+      slot.textContent = '空';
+    }
+  });
+}
 
-    resetBtn.addEventListener('click', () => {
-      fullReset();
-    });
+$('drawBtn').addEventListener('click', draw);
+$('clearPick').addEventListener('click', ()=>{ S.picks=[]; renderBoard(); renderPicks(); });
+$('foldAll').addEventListener('click', ()=>{
+  allCollapsed = !allCollapsed;
+  updateFoldLabel();
+  renderBoard();
+});
 
-    confirmSelectionBtn.addEventListener('click', () => {
-      confirmSelection();
-    });
-
-    closeModalBtn.addEventListener('click', () => {
-      closeModalAndClean();
-    });
-
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) {
-        e.stopPropagation();
-      }
-    });
-
-    // 初始化
-    setMood();
-    updateNumberDisplay();
-    clearSkillSlots();
-    closeModalAndClean();
-
-    // 点击任意元素后，按概率随机切换副标题台词
-    document.addEventListener('click', () => {
-      if (Math.random() < MOOD_CHANCE) setMood();
-    });
-  })();
+load();
+renderMeri(); renderX(); updateFoldLabel();
+renderBoard(); renderPicks();
 </script>
 <a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
 </body>

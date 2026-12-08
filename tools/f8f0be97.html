@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>技能板 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+    --blue:#4f86d8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%), var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 36px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:14px;}
+  .title{
+    font-size:1.55rem;letter-spacing:.3em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.3em;
+  }
+
+  /* 板子切换 */
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:2px 2px 10px;margin-bottom:10px;}
+  .tabs::-webkit-scrollbar{height:0;}
+  .tab{
+    border:1px solid var(--line);background:#241a21;color:var(--muted);text-align:center;
+    border-radius:999px;padding:8px 2px;font-size:.72rem;letter-spacing:0;cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tab.on{border-color:var(--gold);color:var(--gold);background:#2e232b;}
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:12px 12px 14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .board-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .board-name{font-size:.92rem;letter-spacing:.1em;color:var(--gold);font-weight:600;}
+  .board-count{font-size:.68rem;color:var(--muted);}
+  .head-btns{margin-left:auto;display:flex;gap:6px;}
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);
+    border-radius:9px;padding:6px 10px;font-size:.7rem;letter-spacing:.04em;cursor:pointer;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{color:var(--muted);}
+
+  .hint{
+    background:#1b1319;border:1px solid var(--line);border-left:3px solid var(--gold-dim);
+    border-radius:10px;padding:9px 11px;margin-bottom:11px;
+    font-size:.72rem;line-height:1.65;color:#c8b7ac;
+  }
+  .hint b{font-weight:600;}
+  .hint b.blue{color:var(--blue);}
+  .hint b.red{color:var(--red-soft);}
+
+  /* 曹操袁绍 计数 */
+  .counters{display:flex;flex-direction:column;gap:8px;margin-bottom:11px;}
+  .counter{
+    display:flex;align-items:center;gap:8px;background:#1b1319;border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;
+  }
+  .c-label{font-size:.75rem;color:var(--text);letter-spacing:.05em;}
+  .c-note{font-size:.66rem;color:var(--muted);margin-left:auto;}
+  .c-num{font-size:1.05rem;font-weight:700;color:var(--gold);min-width:20px;text-align:center;font-variant-numeric:tabular-nums;}
+  .step{
+    width:30px;height:28px;border-radius:8px;border:1px solid var(--line);background:#241a21;
+    color:var(--text);font-size:.95rem;line-height:1;cursor:pointer;
+  }
+  .step:active{background:#33262f;}
+  .counter.blue{border-color:#2f4a72;}
+  .counter.red{border-color:#6b2f31;}
+  .counter.mark{border-color:rgba(216,176,113,.38);justify-content:center;gap:10px;}
+  .counter.mark .c-label{color:var(--gold);font-weight:600;letter-spacing:.14em;}
+  .counter.mark .c-note{display:none;}
+  .counter.done.blue{border-color:var(--blue);box-shadow:0 0 12px rgba(79,134,216,.35);}
+  .counter.done.red{border-color:var(--red-soft);box-shadow:0 0 12px rgba(198,81,90,.35);}
+  .counter.done .c-label{font-weight:600;}
+  .counter.done.blue .c-label{color:var(--blue);}
+  .counter.done.red .c-label{color:var(--red-soft);}
+
+  /* 格子 */
+  .grid{display:flex;flex-direction:column;gap:9px;}
+  .slot{
+    display:flex;gap:10px;background:#1b1319;border:1px solid var(--line);border-radius:12px;
+    padding:10px 10px 10px 9px;transition:.18s;position:relative;
+  }
+  
+  .slot .badge{
+    flex:0 0 auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--gold-dim);
+    color:var(--gold);display:flex;align-items:center;justify-content:center;
+    font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums;
+  }
+  .slot .badge.wide{font-size:.68rem;letter-spacing:-.02em;}
+  .slot .badge.suit-red{color:#e0707a;border-color:#7d3a42;font-size:.9rem;}
+  .slot .body{flex:1 1 auto;min-width:0;}
+  .sk-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+  .sk-name{font-size:.95rem;font-weight:700;color:var(--gold);letter-spacing:.06em;}
+  .tag{
+    font-size:.62rem;color:#bca58f;border:1px solid #5a4048;border-radius:5px;
+    padding:1px 5px;letter-spacing:.02em;
+  }
+  .sk-src{font-size:.65rem;color:var(--muted);margin-top:3px;letter-spacing:.02em;}
+  .sk-desc{font-size:.75rem;line-height:1.6;color:#dccfc2;margin-top:5px;}
+  .sk-desc .ln-blue{color:#6f9de0;}
+  .sk-desc .ln-red{color:#e0707a;}
+  .sk-desc .ln-blue b,.sk-desc .ln-red b{font-weight:600;color:inherit;}
+  .tick{
+    flex:0 0 auto;align-self:flex-start;width:32px;height:32px;border-radius:50%;
+    border:1px solid #6a4b55;background:#2a1f26;color:transparent;font-size:.86rem;
+    line-height:1;cursor:pointer;
+  }
+  /* 有勾选功能的板：未勾选=暗，已勾选=高亮 */
+  .slot.tk{background:#171017;border-color:#2e2129;}
+  .slot.tk .sk-name{color:#9d8a80;}
+  .slot.tk .sk-desc{color:#8e7c72;}
+  .slot.tk .sk-src{color:#7a6862;}
+  .slot.tk .tag{color:#8d7a6e;border-color:#4a3238;}
+  .slot.tk .badge{color:#9c887c;border-color:#4e3a42;}
+  .slot.used{background:#211720;border-color:rgba(216,176,113,.45);}
+  .slot.used .sk-name{color:var(--gold);}
+  .slot.used .sk-desc{color:#f0e3d5;}
+  .slot.used .sk-src{color:#a2918a;}
+  .slot.used .tag{color:#cdb39a;border-color:#6d4d54;}
+  .slot.used .badge{color:var(--gold);border-color:var(--gold-dim);}
+  .slot.used .tick{background:var(--red);border-color:#7d1f27;color:#ffe9e9;}
+  .slot.c-blue{border-left:3px solid #2f5a94;}
+  .slot.c-red{border-left:3px solid #8c3a3a;}
+
+  body.fold .sk-desc{display:none;}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:8px 15px;border-radius:10px;font-size:.74rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;max-width:88vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:380px){
+    .title{font-size:1.3rem;}
+    .sk-name{font-size:.9rem;}
+    .sk-desc{font-size:.72rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="title">技能板</div></header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <section>
+    <div class="board-head">
+      <span class="board-name" id="bname"></span>
+      <span class="board-count" id="bcount"></span>
+      <div class="head-btns">
+        <button class="btn ghost" id="foldBtn">收起描述</button>
+        <button class="btn ghost" id="resetBtn">重置</button>
+      </div>
+    </div>
+    <div id="hintBox"></div>
+    <div id="counterBox"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW = [{"board":"魔吕布技能板","hint":["游戏开始时，你获得〖无前〗〖神愤〗和至多五个由你选择的不同限定技；然后你将获得的所有限定技改为“每轮限一次”并减等量体力上限。"],"hintOff":false,"counter":null,"items":[{"show":"无前","gen":"神吕布","sub":"标风·神","desc":"出牌阶段，你可以弃2枚“暴怒”并选择一名此回合内未以此法选择过的其他角色，你于此回合内拥有〖无双〗且其防具技能于此回合内无效。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"神愤","gen":"神吕布","sub":"标风·神","desc":"出牌阶段限一次，你可以弃6枚“暴怒”，对所有其他角色各造成1点伤害，然后这些角色各弃置其装备区里的所有牌，各弃置四张手牌，最后你翻面。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"无双","gen":"吕布","sub":"标风·标准","desc":"锁定技，当你使用【杀】指定目标后，其使用【闪】抵消此【杀】的方式改为需连续使用两张【闪】；当你使用【决斗】指定目标后，或当你成为【决斗】的目标后，你令其打出【杀】响应此【决斗】的方式改为需连续打出两张【杀】。","tags":["锁定技"],"color":"","badge":null,"desc_html":null},{"show":"焚城","gen":"界李儒","sub":"OL-界一将","desc":"限定技，出牌阶段，你可以选择一名角色，从该角色开始，所有其他角色依次选择一项：1.弃置至少X张牌（X为上一名角色因此弃置的牌数+1）；2.你对其造成2点火焰伤害。","tags":["限定技"],"color":"","badge":null,"desc_html":null},{"show":"业炎","gen":"神周瑜","sub":"标风·神","desc":"限定技，出牌阶段，你可以指定一至三名角色，你分别对这些角色造成至多共计3点火焰伤害；若你对一名角色分配2点或更多的火焰伤害，你须先弃置四张不同花色的手牌并失去3点体力。","tags":["限定技"],"color":"","badge":null,"desc_html":null},{"show":"乱武","gen":"界贾诩","sub":"OL-界限突破","desc":"限定技，出牌阶段，你可以令所有其他角色依次选择一项：1.对距离最小的另一名角色使用【杀】；2.失去1点体力。最后，你可以视为使用一张无距离次数限制的【杀】。","tags":["限定技"],"color":"","badge":null,"desc_html":null},{"show":"涅槃","gen":"庞统","sub":"标风·火","desc":"限定技，当你处于濒死状态时，你可以弃置区域里的所有牌，复原你的武将牌，然后摸三张牌并将体力回复至3点。","tags":["限定技"],"color":"","badge":null,"desc_html":null},{"show":"奋威","gen":"界甘宁","sub":"标风·界限突破","desc":"限定技，当一张锦囊牌指定多个目标后，你可令此牌对其中任意个目标无效。","tags":["限定技"],"color":"","badge":null,"desc_html":null},{"show":"勇进","gen":"界凌统","sub":"十周年-界一将成名","desc":"限定技，出牌阶段，你可以依次移动场上至多三张装备牌。","tags":["限定技"],"color":"","badge":null,"desc_html":null}]},{"board":"魔曹操技能板","hint":["A 智迟 2 刚烈 3 反馈 4 遗计 5 节命 6 放逐 7 矢北","8 称象 9 智愚 10 鸡肋 J 贲育 Q 筹策 K 武魂"],"hintOff":false,"counter":null,"items":[{"show":"智迟","gen":"界陈宫","sub":"十周年-界一将成名","desc":"锁定技，你的回合外，当你受到伤害后，此回合【杀】和普通锦囊牌对你无效。","tags":["锁定技"],"color":"","badge":null,"desc_html":null},{"show":"刚烈","gen":"界夏侯惇","sub":"标风·界限突破","desc":"当你受到1点伤害后，你可以判定，若结果为：红色，你对来源造成1点伤害；黑色，你弃置来源的一张牌。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"反馈","gen":"界司马懿","sub":"标风·界限突破","desc":"当你受到1点伤害后，你可以获得来源的一张牌。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"遗计","gen":"界郭嘉","sub":"标风·界限突破","desc":"当你受到1点伤害后，你可以摸两张牌，然后你可以将至多两张手牌分配给其他角色。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"节命","gen":"界荀彧","sub":"OL-界限突破","desc":"当你受到1点伤害后或当你死亡时，你可令一名角色摸X张牌，其将手牌弃置至X张。（X为其体力上限且至多为5）","tags":[],"color":"","badge":null,"desc_html":null},{"show":"放逐","gen":"曹丕","sub":"标风·林","desc":"当你受到伤害后，你可以令一名其他角色翻面，然后其摸X张牌（X为你已损失的体力值）。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"矢北","gen":"界沮授","sub":"十周年-界一将成名","desc":"锁定技，你每回合受到第一次伤害后，你回复1点体力；你每回合受到第二次伤害后，你失去1点体力。","tags":["锁定技"],"color":"","badge":null,"desc_html":null},{"show":"称象","gen":"界曹冲","sub":"OL-界一将","desc":"当你受到1点伤害后，你可以亮出牌堆顶四张牌，获得其中任意张数量点数之和不大于13的牌，将其余的牌置入弃牌堆。若获得的牌点数之和恰好为13，你下次发动〖称象〗时多亮出一张牌。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"智愚","gen":"界荀攸","sub":"十周年-界一将成名","desc":"当你受到伤害后，你可以摸一张牌，然后展示所有手牌且伤害来源弃置一张手牌。若你的手牌颜色均相同，你获得其弃置的牌且下回合〖奇策〗可发动次数+1。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"鸡肋","gen":"杨修","sub":"十周年-群英荟萃","desc":"当你受到伤害后，你可以声明一种牌的类别，伤害来源不能使用、打出或弃置你声明的此类手牌直到其下回合开始。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"贲育","gen":"程昱","sub":"十周年-群英荟萃","desc":"当你受到伤害后，你可以选择一项：1.将手牌摸至与伤害来源相同（最多摸至5张）；2.弃置大于伤害来源手牌数张牌，然后对其造成1点伤害。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"筹策","gen":"戏志才","sub":"OL-璀璨星河","desc":"当你受到1点伤害后，你可以进行判定，若结果为：黑色，你弃置一名角色区域里的一张牌；红色，你令一名角色摸一张牌（先辅的角色摸两张）。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"武魂","gen":"神关羽","sub":"标风·神","desc":"锁定技，当你受到1点伤害后，伤害来源获得1枚“梦魇”；你死亡时，令“梦魇”最多的一名其他角色判定，若不为【桃】或【桃园结义】，其死亡。","tags":["锁定技"],"color":"","badge":null,"desc_html":null}]},{"board":"OL魔张角技能板","hint":["重铸这些牌获得对应技能：","火杀→疬火；雷杀→佐练；冰杀→清冷；闪电→雷击；火攻→火计"],"hintOff":false,"counter":null,"items":[{"show":"疬火","gen":"界程普","sub":"OL-界一将","desc":"你使用非火【杀】可以改为火【杀】，此牌结算后，若造成了伤害，你弃置一张牌或失去1点体力。你使用火【杀】时可以增加一个目标。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"佐练","gen":"蔡瑁","sub":"OL-璀璨星河","desc":"出牌阶段限一次，你可以选择至多X名有手牌的角色（X为你的体力值），你随机展示这些角色的各一张手牌，你可以令这些角色各将展示的牌与弃牌堆或牌堆中的火【杀】或雷【杀】交换。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"清冷","gen":"张春华","sub":"线下-珍藏","desc":"其他角色回合结束时，若其体力值与手牌数之和大于等于X，你可将一张牌当无距离限制的冰【杀】对其使用。若你首次对其发动此技能，你摸一张牌（X为上一张被使用牌点数的个位数）。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"雷击","gen":"界张角","sub":"OL-界限突破","desc":"当你使用或打出【闪】或【闪电】时，你可以进行判定。当你的判定结果确定后，若结果为：♠，你可以对一名其他角色造成2点雷电伤害；♣，你回复1点体力，然后你可以对一名其他角色造成1点雷电伤害。","tags":[],"color":"","badge":null,"desc_html":null},{"show":"火计","gen":"界卧龙诸葛亮","sub":"OL-界限突破","desc":"你可以将一张红色牌当【火攻】使用。你使用的【火攻】效果改为：目标角色随机展示一张手牌，然后你可以弃置一张与此牌颜色相同的手牌对其造成1点火焰伤害。","tags":[],"color":"","badge":null,"desc_html":null}]},{"board":"曹操袁绍技能板","hint":["一选项小奸雄，二选项小乱击","三次一选项变<span style=\"color:#2f6bd8\">曹操</span>，三次二选项变<span style=\"color:#d1453b\">袁绍</span>"],"hintOff":false,"counter":null,"items":[{"show":"道择","gen":"曹操袁绍","sub":"线下-官盗E系列","desc":"使命技，当你首次受到一种花色的牌造成的伤害时，防止此伤害，你选择一项：\n1.获得造成伤害的牌；2.使用一张指定所有其他角色为目标的【杀】。\n⬤ 成功：当你因此获得至少三张牌后，你失去〖劫出〗，变更势力至魏，获得〖清正〗〖治暗〗〖护驾〗。\n⬤ 失败：当你因此使用至少三张【杀】后，你失去〖劫出〗，变更势力至群，获得〖神离〗〖诛逆〗〖士首〗。","tags":["使命技"],"color":"","badge":null,"desc_html":"使命技，当你首次受到一种花色的牌造成的伤害时，防止此伤害，你选择一项：<br>1.获得造成伤害的牌；2.使用一张指定所有其他角色为目标的【杀】。<br><span class=\"ln-blue\"><b>⬤ 成功：</b>当你因此获得至少三张牌后，你失去〖劫出〗，变更势力至魏，获得〖清正〗〖治暗〗〖护驾〗。</span><br><span class=\"ln-red\"><b>⬤ 失败：</b>当你因此使用至少三张【杀】后，你失去〖劫出〗，变更势力至群，获得〖神离〗〖诛逆〗〖士首〗。</span>"},{"show":"清正","gen":"曹操袁绍","sub":"线下-官盗E系列","desc":"出牌阶段开始时，你可以选择一名有手牌的其他角色，你弃置3-X（X为你的“治世”标记数）种花色的所有手牌，然后观看其手牌并弃置其中一种花色的所有牌，若其被弃置的牌数小于你弃置的牌数，你对其造成1点伤害。然后若你拥有〖奸雄〗且“治世”标记数小于2，你可以获得1枚“治世”。","tags":["衍生技"],"color":"#3f7ad6","badge":null,"desc_html":null},{"show":"治暗","gen":"曹操袁绍","sub":"线下-官盗E系列","desc":"每回合限一次，当一名其他角色使用装备牌或延时锦囊牌结算结束后，你可选择一项：1. 从场上弃置此牌；2. 弃置一张手牌，获得此牌；3. 对其造成1点伤害。","tags":["衍生技"],"color":"#3f7ad6","badge":null,"desc_html":null},{"show":"护驾","gen":"曹操袁绍","sub":"线下-官盗E系列","desc":"主公技，当你需要使用或打出【闪】时，你可以令其他魏势力角色选择是否打出一张【闪】（视为由你使用或打出）。","tags":["衍生技"],"color":"#3f7ad6","badge":null,"desc_html":null},{"show":"神离","gen":"曹操袁绍","sub":"线下-官盗E系列","desc":"出牌阶段限一次，你使用【杀】指定目标后，可令所有其他角色均成为此【杀】的目标。然后若此【杀】造成的伤害值： ⬤大于你的手牌数，你摸X张牌（X为此【杀】造成的伤害值且至多为5）； ⬤大于你的体力值，你对相同目标再次使用此【杀】。","tags":["衍生技"],"color":"#cf4a45","badge":null,"desc_html":null},{"show":"诛逆","gen":"曹操袁绍","sub":"线下-官盗E系列","desc":"出牌阶段限一次，你可以令所有角色同时选择一名除你外的角色，你本回合对此次被指定次数唯一最多的角色使用牌无距离次数限制。","tags":["衍生技"],"color":"#cf4a45","badge":null,"desc_html":null},{"show":"士首","gen":"曹操袁绍","sub":"线下-官盗E系列","desc":"主公技，当其他群势力角色失去装备区里的牌后，若你的装备区里没有武器牌，其可以将【思召剑】置入你的装备区。","tags":["衍生技"],"color":"#cf4a45","badge":null,"desc_html":null}]},{"board":"梦貂蝉技能板","hint":["低语：每轮开始时，你可以令一名角色本轮造成的伤害+1，然后你从〖崩坏〗〖同疾〗〖弼昏〗〖义拒〗中选择一个未选择过的技能令其获得。"],"hintOff":false,"counter":null,"items":[{"show":"崩坏","gen":"梦貂蝉","sub":"线下-珍藏","desc":"锁定技，结束阶段，若你不是体力值最小的角色，你选择：1.减1点体力上限；2.失去1点体力。","tags":["锁定技","衍生技"],"color":null,"badge":null,"desc_html":null},{"show":"同疾","gen":"梦貂蝉","sub":"线下-珍藏","desc":"锁定技，若你的手牌数大于体力值，攻击范围含有你的角色使用【杀】只能以你为目标。","tags":["锁定技","衍生技"],"color":null,"badge":null,"desc_html":null},{"show":"弼昏","gen":"梦貂蝉","sub":"线下-珍藏","desc":"锁定技，当你使用牌指定其他角色为目标时，若你的手牌数大于手牌上限，你取消之并令唯一目标获得此牌。","tags":["锁定技","衍生技"],"color":null,"badge":null,"desc_html":null},{"show":"义拒","gen":"梦貂蝉","sub":"线下-珍藏","desc":"锁定技，其他角色使用牌指定你为唯一目标后，你弃置一张牌。","tags":["锁定技","衍生技"],"color":null,"badge":null,"desc_html":null}]},{"board":"神司马懿技能板","hint":[],"hintOff":true,"counter":{"label":"忍","max":99},"items":[{"show":"鬼才","gen":"司马懿","sub":"标风·标准","desc":"当一名角色的判定牌生效前，你可以打出一张手牌代替之。","tags":[],"color":null,"badge":null,"desc_html":null},{"show":"放逐","gen":"曹丕","sub":"标风·林","desc":"当你受到伤害后，你可以令一名其他角色翻面，然后其摸X张牌（X为你已损失的体力值）。","tags":[],"color":null,"badge":null,"desc_html":null},{"show":"集智","gen":"黄月英","sub":"标风·标准","desc":"当你使用非转化的普通锦囊牌时，你可摸一张牌。","tags":[],"color":null,"badge":null,"desc_html":null},{"show":"制衡","gen":"孙权","sub":"标风·标准","desc":"出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。","tags":[],"color":null,"badge":null,"desc_html":null},{"show":"完杀","gen":"贾诩","sub":"标风·林","desc":"锁定技，除进行濒死流程的角色以外的其他角色于你的回合内不能使用【桃】。","tags":["锁定技"],"color":null,"badge":null,"desc_html":null}]},{"board":"周群技能板","hint":["♥〖烈暑〗；♦〖凝雾〗；♠〖骤雨〗；♣〖严霜〗。"],"hintOff":false,"counter":null,"items":[{"show":"烈暑","gen":"周群","sub":"OL-SP","desc":"锁定技，其他角色的结束阶段，若其体力值全场最大，其失去1点体力。","tags":["锁定技","衍生技"],"color":null,"badge":"♥","desc_html":null},{"show":"凝雾","gen":"周群","sub":"OL-SP","desc":"锁定技，当其他角色使用【杀】指定不与其相邻的角色为唯一目标时，其判定，若判定牌点数大于此【杀】，此【杀】无效。","tags":["锁定技","衍生技"],"color":null,"badge":"♦","desc_html":null},{"show":"骤雨","gen":"周群","sub":"OL-SP","desc":"锁定技，防止其他角色造成的火焰伤害。当一名角色受到雷电伤害后，其相邻的角色失去1点体力。","tags":["锁定技","衍生技"],"color":null,"badge":"♠","desc_html":null},{"show":"严霜","gen":"周群","sub":"OL-SP","desc":"锁定技，其他角色的结束阶段，若其体力值全场最小，其失去1点体力。","tags":["锁定技","衍生技"],"color":null,"badge":"♣","desc_html":null}]}];
+const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const KEY = 'jinengban-v1';
+
+const S = { bi: 0, cnt: {}, used: {}, folded: false };
+const TICK_BOARDS = ['魔吕布技能板', 'OL魔张角技能板', '神司马懿技能板', '周群技能板'];
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1500);
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({cnt:S.cnt, used:S.used, bi:S.bi})); }catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if(d.cnt && typeof d.cnt === 'object') S.cnt = d.cnt;
+    if(d.used && typeof d.used === 'object') S.used = d.used;
+    if(typeof d.bi === 'number' && d.bi >= 0 && d.bi < RAW.length) S.bi = d.bi;
+  }catch(e){}
+}
+function usedArr(board){
+  if(!S.used[board]){
+    const b = RAW.find(x=>x.board===board);
+    const arr = b.items.map(()=>false);
+    /* 魔吕布：无前 / 神愤 / 无双 开局即持有，默认勾选 */
+    if(board === '魔吕布技能板'){ arr[0] = arr[1] = arr[2] = true; }
+    /* 神司马懿：鬼才 开局即持有，默认勾选 */
+    if(board === '神司马懿技能板'){ arr[0] = true; }
+    S.used[board] = arr;
+  }
+  return S.used[board];
+}
+
+/* ---------------- 渲染 ---------------- */
+function renderTabs(){
+  const box = $('tabs');
+  box.innerHTML = '';
+  RAW.forEach((b, i)=>{
+    const el = document.createElement('div');
+    el.className = 'tab' + (i === S.bi ? ' on' : '');
+    el.textContent = b.board.replace(/技能板$/, '');
+    el.addEventListener('click', ()=>{
+      if(S.bi === i) return;
+      S.bi = i; save(); renderAll();
+    });
+    box.appendChild(el);
+  });
+}
+
+function renderHint(b){
+  const box = $('hintBox');
+  box.innerHTML = '';
+  if(b.hintOff) return;
+  let lines = b.hint && b.hint.length ? b.hint.slice() : [];
+  if(!lines.length){
+    lines = ['固定顺序：' + b.items.map(it=>it.show + '(' + it.gen + ')').join(' › ')];
+  }
+  const div = document.createElement('div');
+  div.className = 'hint';
+  div.innerHTML = lines.map(l=>l
+      .replace(/<span style="color:#2f6bd8">/g, '<b class="blue">')
+      .replace(/<span style="color:#d1453b">/g, '<b class="red">')
+      .replace(/<\/span>/g, '</b>')).join('<br>');
+  box.appendChild(div);
+}
+
+function renderCounters(b){
+  const box = $('counterBox');
+  box.innerHTML = '';
+  let defs = [];
+  if(b.board === '曹操袁绍技能板'){
+    defs = [
+      {k:'曹操', label:'一选项', cls:'blue', note:'满 3 变曹操', max:3, doneAt:3, doneTxt:'已变身曹操'},
+      {k:'袁绍', label:'二选项', cls:'red',  note:'满 3 变袁绍', max:3, doneAt:3, doneTxt:'已变身袁绍'}
+    ];
+  } else if(b.counter){
+    defs = [{ k:b.counter.label, label:b.counter.label, cls:'mark', note:'', max:b.counter.max || 99 }];
+  }
+  if(!defs.length) return;
+
+  defs.forEach(d=>{
+    const n = S.cnt[d.k] || 0;
+    const row = document.createElement('div');
+    row.className = 'counter ' + d.cls + (d.doneAt && n >= d.doneAt ? ' done' : '');
+
+    const lab = document.createElement('span');
+    lab.className = 'c-label';
+    lab.textContent = d.label;
+
+    const minus = document.createElement('button');
+    minus.className = 'step'; minus.textContent = '−';
+    minus.addEventListener('click', ()=>{
+      S.cnt[d.k] = Math.max(0, (S.cnt[d.k] || 0) - 1); save(); renderAll();
+    });
+
+    const num = document.createElement('span');
+    num.className = 'c-num'; num.textContent = n;
+
+    const plus = document.createElement('button');
+    plus.className = 'step'; plus.textContent = '+';
+    plus.addEventListener('click', ()=>{
+      const cur = S.cnt[d.k] || 0;
+      const v = Math.min(d.max || 99, cur + 1);
+      if(v === cur){ if(d.doneAt) toast('已变身' + d.k); return; }
+      S.cnt[d.k] = v; save(); renderAll();
+      if(d.doneAt && v === d.doneAt) toast(d.k === '曹操' ? '三次一选项，变身为曹操' : '三次二选项，变身为袁绍');
+    });
+
+    const note = document.createElement('span');
+    note.className = 'c-note';
+    note.textContent = (d.doneAt && n >= d.doneAt) ? d.doneTxt : (d.note || '');
+
+    row.appendChild(lab); row.appendChild(minus); row.appendChild(num);
+    row.appendChild(plus); row.appendChild(note);
+    box.appendChild(row);
+  });
+}
+
+function renderGrid(b){
+  const grid = $('grid');
+  grid.innerHTML = '';
+  const tickable = TICK_BOARDS.indexOf(b.board) >= 0;
+  const used = tickable ? usedArr(b.board) : null;
+  b.items.forEach((it, i)=>{
+    const card = document.createElement('div');
+    card.className = 'slot' + (tickable ? ' tk' : '') + (used && used[i] ? ' used' : '') +
+      (it.color === '#3f7ad6' ? ' c-blue' : it.color === '#cf4a45' ? ' c-red' : '');
+
+    const badge = document.createElement('div');
+    let label;
+    if(it.badge) label = it.badge;
+    else if(b.board === '魔曹操技能板' && RANKS[i]) label = RANKS[i];
+    else if(b.board === '曹操袁绍技能板') label = it.color === '#3f7ad6' ? '曹' : (it.color === '#cf4a45' ? '袁' : '命');
+    else label = String(i + 1);
+    badge.className = 'badge' + (label.length > 1 ? ' wide' : '') +
+      (label === '♥' || label === '♦' ? ' suit-red' : '');
+    badge.textContent = label;
+
+    const body = document.createElement('div');
+    body.className = 'body';
+
+    const line = document.createElement('div');
+    line.className = 'sk-line';
+    const nm = document.createElement('span');
+    nm.className = 'sk-name'; nm.textContent = it.show;
+    line.appendChild(nm);
+    (it.tags || []).forEach(t=>{
+      const tg = document.createElement('span');
+      tg.className = 'tag'; tg.textContent = t;
+      line.appendChild(tg);
+    });
+
+    const src = document.createElement('div');
+    src.className = 'sk-src';
+    src.textContent = it.gen + ' · ' + it.sub;
+
+    const desc = document.createElement('div');
+    desc.className = 'sk-desc';
+    if(it.desc_html) desc.innerHTML = it.desc_html;
+    else desc.textContent = it.desc || '（暂无描述）';
+
+    body.appendChild(line); body.appendChild(src); body.appendChild(desc);
+
+    card.appendChild(badge); card.appendChild(body);
+
+    if(tickable){
+      const tick = document.createElement('button');
+      tick.className = 'tick'; tick.textContent = '✓';
+      tick.setAttribute('aria-label', '标记已获得');
+      tick.addEventListener('click', (ev)=>{
+        ev.stopPropagation();
+        const arr = usedArr(b.board);
+        arr[i] = !arr[i];
+        save(); renderAll();
+        if(arr[i]) toast('已勾选「' + it.show + '」');
+      });
+      card.appendChild(tick);
+    }
+
+    grid.appendChild(card);
+  });
+}
+
+function renderAll(){
+  const b = RAW[S.bi];
+  const tickable = TICK_BOARDS.indexOf(b.board) >= 0;
+  $('bname').textContent = b.board;
+  if(tickable){
+    const n = usedArr(b.board).filter(Boolean).length;
+    $('bcount').textContent = '已勾选 ' + n + ' / ' + b.items.length;
+  } else {
+    $('bcount').textContent = b.items.length + ' 格';
+  }
+  $('resetBtn').style.display = (tickable || b.board === '曹操袁绍技能板') ? '' : 'none';
+  document.body.classList.toggle('fold', S.folded);
+  $('foldBtn').textContent = S.folded ? '展开描述' : '收起描述';
+  renderTabs();
+  renderHint(b);
+  renderCounters(b);
+  renderGrid(b);
+}
+
+$('foldBtn').addEventListener('click', ()=>{
+  S.folded = !S.folded;
+  renderAll();
+});
+$('resetBtn').addEventListener('click', ()=>{
+  const b = RAW[S.bi];
+  if(TICK_BOARDS.indexOf(b.board) >= 0){
+    delete S.used[b.board];
+    usedArr(b.board);
+    if(b.counter) delete S.cnt[b.counter.label];
+    save(); renderAll();
+    toast('已恢复初始勾选');
+  } else {
+    delete S.cnt['曹操']; delete S.cnt['袁绍'];
+    save(); renderAll();
+    toast('已重置选项计数');
+  }
+});
+
+load();
+renderAll();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

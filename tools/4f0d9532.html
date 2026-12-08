@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>曹植 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+    --card:#f6efe3;
+    --card-line:#b8935f;
+    --ink:#33251a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:18px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.32em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.32em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:14px 14px 16px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:12px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);
+    border-radius:10px;padding:8px 14px;font-size:.76rem;letter-spacing:.06em;
+    cursor:pointer;transition:.15s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.ghost{color:var(--muted);}
+
+  .draw-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-bottom:12px;}
+  .draw-main{
+    flex:0 0 auto;
+    border:1px solid var(--gold);background:#33262c;color:var(--gold);
+    border-radius:12px;padding:11px 22px;font-size:.86rem;letter-spacing:.1em;cursor:pointer;
+    box-shadow:0 4px 0 #131014;white-space:nowrap;
+  }
+  .draw-main:active{transform:translateY(3px);box-shadow:0 1px 0 #131014;}
+  .draw-row .btn{flex:0 0 auto;padding:10px 11px;font-size:.73rem;letter-spacing:.02em;white-space:nowrap;}
+
+  /* 技能卡：竖排，一张一行 */
+  .stack{display:flex;flex-direction:column;gap:10px;}
+  .scard{
+    background:var(--card);border:1px solid var(--card-line);border-radius:14px;
+    padding:12px 13px 11px;color:var(--ink);position:relative;
+    box-shadow:0 8px 18px rgba(0,0,0,.4);
+  }
+  .scard .corners{position:absolute;inset:5px;border:1px solid rgba(184,147,95,.35);border-radius:10px;pointer-events:none;}
+  .scard-top{display:flex;align-items:center;gap:9px;padding-bottom:7px;border-bottom:1px solid #d9c6a4;}
+  .suit-badge{
+    flex:0 0 auto;width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1rem;line-height:1;border:1px solid #cbb38b;background:#efe3cc;
+  }
+  .suit-badge.red{color:#b8343f;}
+  .suit-badge.black{color:#312620;}
+  .sname{font-size:1.04rem;font-weight:700;letter-spacing:.06em;}
+  .sdesc{font-size:.8rem;line-height:1.62;color:#4a3a29;margin-top:8px;}
+  .sdesc .sym{font-weight:700;font-size:.92em;}
+  .sdesc .sym.red{color:#b8343f;}
+  .sdesc .sym.black{color:#2b221b;}
+  .suit-row{display:flex;gap:6px;margin-top:10px;align-items:center;}
+  .suit-row .lab{font-size:.66rem;color:#9b8563;letter-spacing:.06em;margin-right:2px;}
+  .chip{
+    width:32px;height:27px;border-radius:8px;border:1px solid #cbb38b;background:#efe3cc;
+    font-size:.86rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:#5a472f;transition:.12s;
+  }
+  .chip.red{color:#b8343f;}
+  .chip.on{border-color:#8c6c3c;background:#3b2c1c;color:#f6efe3;}
+  .chip.on.red{color:#ffc9cb;}
+
+  .empty{
+    color:var(--muted);font-size:.74rem;text-align:center;padding:16px 0;letter-spacing:.06em;
+  }
+
+  /* 弃身 */
+  .seats{display:grid;grid-template-columns:repeat(5,1fr);gap:11px 8px;padding:6px 2px 0;}
+  .seat{
+    position:relative;height:40px;border-radius:10px;border:1px solid var(--line);
+    background:#1b1319;color:var(--muted);font-size:.82rem;cursor:pointer;transition:.12s;
+  }
+  /* 上次：只有暗金描边，不填色 */
+  .seat.prev{border-color:var(--gold-dim);background:#1f161c;color:var(--gold-dim);}
+  /* 待选：整块实心亮金，和「上次」一眼分开 */
+  .seat.on{
+    background:var(--gold);border-color:var(--gold);color:#241a21;font-weight:700;
+    box-shadow:0 3px 8px rgba(0,0,0,.45);
+  }
+  .seat .tag{
+    position:absolute;top:-6px;right:-6px;background:var(--gold);color:#241a21;
+    font-size:.5rem;line-height:1;padding:2px 3px;border-radius:4px;letter-spacing:0;font-weight:600;
+  }
+  .seat.on .tag{background:#241a21;color:var(--gold);}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .sdesc{font-size:.79rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">曹植</div>
+  </header>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">〖华茂〗</div></div>
+
+    <div class="draw-row">
+      <button class="draw-main" id="drawBtn">抽取</button>
+      <button class="btn ghost" id="clearBtn">清空</button>
+    </div>
+
+    <div class="stack" id="stack"></div>
+    <div class="empty" id="empty">点击抽取</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">〖弃身〗</div></div>
+
+    <div class="seats" id="seats"></div>
+    <div class="draw-row" style="margin-top:12px;margin-bottom:0;">
+      <button class="draw-main" id="confirmSeats" style="padding:9px 20px;font-size:.8rem;">确定</button>
+      <button class="btn ghost" id="resetSeats">清空</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"suits": {"heart": "♥", "diamond": "♦", "spade": "♠", "club": "♣"}, "order": ["heart", "diamond", "spade", "club"], "skills": [{"id": "wushen", "name": "武神", "suit": "heart", "desc": "锁定技，你的§手牌视为【杀】；你使用§【杀】无距离限制。"}, {"id": "liushi", "name": "流矢", "suit": "heart", "desc": "出牌阶段，你可以将一张§牌置于牌堆顶，视为对一名角色使用一张【杀】（无距离次数限制）。受到此【杀】伤害的角色手牌上限-1。"}, {"id": "gongxin", "name": "攻心", "suit": "heart", "desc": "出牌阶段限一次，你可以观看一名其他角色的手牌并可以展示其中的一张§牌，然后选择一项：1.将此牌置于牌堆顶；2.弃置此牌。"}, {"id": "tianxiang", "name": "天香", "suit": "heart", "desc": "当你受到伤害时，你可以弃置一张§手牌并选择一名其他角色。若如此做，你将此伤害转移给该角色，然后其摸X张牌（X为其已损失体力值）。"}, {"id": "guose", "name": "国色", "suit": "diamond", "desc": "你可以将一张§牌当【乐不思蜀】使用。"}, {"id": "limu", "name": "立牧", "suit": "diamond", "desc": "出牌阶段，你可以将一张§牌当【乐不思蜀】对自己使用，然后回复1点体力；你的判定区有牌时，你对攻击范围内的其他角色使用牌无距离次数限制。"}, {"id": "fengpo", "name": "凤魄", "suit": "diamond", "desc": "当你于回合内首次使用【杀】或【决斗】指定目标后，你可以选择一项：1.摸X张牌；2.此牌伤害+X（X为其§手牌数）。"}, {"id": "jiexun", "name": "诫训", "suit": "diamond", "desc": "结束阶段，你可以令一名其他角色摸等同于场上§牌数的牌，然后弃置X张牌（X为本技能发动过的次数）。"}, {"id": "leiji", "name": "雷击", "suit": "spade", "desc": "当你使用或打出【闪】时，你可以令一名角色进行判定，若结果为§，你对其造成2点雷电伤害。"}, {"id": "zuoding", "name": "佐定", "suit": "spade", "desc": "当其他角色于其出牌阶段内使用§牌指定目标后，若本阶段没有角色受到过伤害，你可以令其中一名目标角色摸一张牌。"}, {"id": "miehai", "name": "灭害", "suit": "spade", "desc": "你可以将两张牌当无距离次数限制的刺【杀】使用，然后此流程中正面朝上失去过§牌且已受伤的角色各摸两张牌并回复1点体力。"}, {"id": "jiyu", "name": "讥谀", "suit": "spade", "desc": "出牌阶段每名角色限一次，若你有可以使用的手牌，你可以令一名角色弃置一张手牌，然后本回合你不能使用与之相同花色的牌。若其以此法弃置的牌为§，其失去1点体力，你翻面。"}, {"id": "luoying", "name": "落英", "suit": "club", "desc": "当其他角色的§牌因弃置或判定进入弃牌堆后，你可以获得之。"}, {"id": "lianhuan", "name": "连环", "suit": "club", "desc": "你可以将一张§手牌当【铁索连环】使用或重铸。"}, {"id": "zhujiu", "name": "煮酒", "suit": "club", "desc": "你可以将至少X+1张牌当【酒】使用（X为你本回合使用【酒】次数），若不均为§，此技能本回合失效。"}, {"id": "ninghan", "name": "凝寒", "suit": "club", "desc": "锁定技，所有角色手牌中的§【杀】均视为冰【杀】；当一名角色受到冰冻伤害后，你可以将造成此伤害的牌置于武将牌上。"}]};
+
+const SUITS = DATA.suits;                                  // {heart:'♥',...}
+const ORDER = DATA.order;                                  // ['heart','diamond','spade','club']
+const RED = {heart:1, diamond:1};
+const BYID = {};
+DATA.skills.forEach(s => { BYID[s.id] = s; });
+
+const S = {picks: [], cur: [], last: []};                  // picks:[{id,suit}] cur:待选号位 last:已确定(上次)
+const SEATS = [1,2,3,4,5,6,7,8,9,10];
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1500);
+}
+function save(){
+  try{ localStorage.setItem('caozhi-tool', JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('caozhi-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.picks)) S.picks = d.picks.filter(p => BYID[p.id]);
+    if(Array.isArray(d.cur)) S.cur = d.cur;
+    if(Array.isArray(d.last)) S.last = d.last;
+  }catch(e){}
+}
+
+/* ---------------- 华茂 ---------------- */
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function draw(){
+  // 从四种花色里随机取三种，再从每种花色里随机取一个技能
+  const suits = shuffle(ORDER.slice()).slice(0,3);
+  S.picks = suits.map(su=>{
+    const pool = DATA.skills.filter(x => x.suit === su);
+    return {id: pool[Math.floor(Math.random()*pool.length)].id, suit: su};
+  });
+  render(); save();
+}
+
+function setSuit(i, suit){
+  const picks = S.picks;
+  if(!picks[i] || picks[i].suit === suit) return;
+  const old = picks[i].suit;
+  const j = picks.findIndex((p, k) => k !== i && p.suit === suit);
+  picks[i].suit = suit;
+  if(j !== -1) picks[j].suit = old;      // 被占用的花色交换过来，保证三者仍各不相同
+  render(); save();
+}
+
+function suitClass(su){ return RED[su] ? 'red' : 'black'; }
+
+function descNode(desc, suit){
+  const frag = document.createDocumentFragment();
+  const cls = 'sym ' + suitClass(suit);
+  desc.split('§').forEach((part, i)=>{
+    if(i > 0){
+      const sp = document.createElement('span');
+      sp.className = cls;
+      sp.textContent = SUITS[suit];
+      frag.appendChild(sp);
+    }
+    if(part) frag.appendChild(document.createTextNode(part));
+  });
+  return frag;
+}
+
+function render(){
+  const stack = $('stack');
+  stack.textContent = '';
+  $('empty').style.display = S.picks.length ? 'none' : 'block';
+
+  S.picks.forEach((p, i)=>{
+    const sk = BYID[p.id];
+    const card = document.createElement('div');
+    card.className = 'scard';
+
+    const corners = document.createElement('div');
+    corners.className = 'corners';
+    card.appendChild(corners);
+
+    const top = document.createElement('div');
+    top.className = 'scard-top';
+    const badge = document.createElement('div');
+    badge.className = 'suit-badge ' + suitClass(p.suit);
+    badge.textContent = SUITS[p.suit];
+    const nm = document.createElement('div');
+    nm.className = 'sname';
+    nm.textContent = sk.name;
+    top.appendChild(badge); top.appendChild(nm);
+    card.appendChild(top);
+
+    const ds = document.createElement('div');
+    ds.className = 'sdesc';
+    ds.appendChild(descNode(sk.desc, p.suit));
+    card.appendChild(ds);
+
+    const row = document.createElement('div');
+    row.className = 'suit-row';
+    const lab = document.createElement('div');
+    lab.className = 'lab';
+    lab.textContent = '花色';
+    row.appendChild(lab);
+    ORDER.forEach(su=>{
+      const chip = document.createElement('button');
+      chip.className = 'chip ' + suitClass(su) + (su === p.suit ? ' on' : '');
+      chip.textContent = SUITS[su];
+      chip.addEventListener('click', ()=>setSuit(i, su));
+      row.appendChild(chip);
+    });
+    card.appendChild(row);
+
+    stack.appendChild(card);
+  });
+}
+
+$('drawBtn').addEventListener('click', draw);
+$('clearBtn').addEventListener('click', ()=>{ S.picks = []; render(); save(); });
+
+/* ---------------- 弃身 ---------------- */
+function renderSeats(){
+  const box = $('seats');
+  box.textContent = '';
+  SEATS.forEach(n=>{
+    const b = document.createElement('button');
+    b.className = 'seat'
+      + (S.cur.includes(n) ? ' on' : '')
+      + (S.last.includes(n) ? ' prev' : '');
+    b.textContent = n;
+    if(S.last.includes(n)){
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.textContent = '上次';
+      b.appendChild(tag);
+    }
+    b.addEventListener('click', ()=>{
+      const i = S.cur.indexOf(n);
+      if(i !== -1) S.cur.splice(i, 1);
+      else{
+        if(S.cur.length >= 3){ toast('弃身最多 3 名角色'); return; }
+        S.cur.push(n);
+      }
+      S.cur.sort((a,b)=>a-b);
+      renderSeats(); save();
+    });
+    box.appendChild(b);
+  });
+}
+
+$('confirmSeats').addEventListener('click', ()=>{
+  S.last = S.cur.slice();      // 本轮确定的号位，下一轮起作为「上次」参照
+  S.cur = [];
+  renderSeats(); save();
+});
+
+$('resetSeats').addEventListener('click', ()=>{
+  S.cur = []; S.last = [];
+  renderSeats(); save();
+});
+
+/* ---------------- 启动 ---------------- */
+load();
+render();
+renderSeats();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>
