@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11100f">
+<title>陈寿</title>
+<style>
+  :root{
+    --bg:#11100f; --panel:#1a1917; --line:#2c2a26; --txt:#e8e3da;
+    --dim:#9a938a; --gold:#e0bd7d; --red:#c8523f; --red-dim:#7d3227;
+    --shu:#b8452f;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;}
+  body{padding:0 0 calc(24px + env(safe-area-inset-bottom));}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px;}
+
+  /* 头部 */
+  header{display:flex;align-items:flex-end;gap:10px;padding:18px 2px 14px;}
+  .name{font-size:30px;font-weight:800;letter-spacing:3px;line-height:1;}
+  .name::after{content:"";display:block;height:2px;margin-top:8px;width:100%;
+    background:linear-gradient(90deg,var(--shu),transparent);}
+  .meta{font-size:12px;color:var(--dim);padding-bottom:3px;letter-spacing:1px;}
+
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:12px 12px 14px;margin-bottom:12px;}
+  .ptitle{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;
+    color:var(--gold);letter-spacing:1px;margin-bottom:10px;}
+  .ptitle .bar{width:3px;height:14px;border-radius:2px;background:var(--red);}
+  .ptitle .r{margin-left:auto;font-size:12px;font-weight:400;color:var(--dim);letter-spacing:0;}
+
+  /* 已得技能格 */
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .slot{min-height:52px;border-radius:10px;border:1px dashed var(--line);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:6px 8px;color:#5f5a53;font-size:12px;transition:.16s;}
+  .slot.filled{border-style:solid;border-color:var(--red-dim);background:#221c19;
+    justify-content:flex-start;align-items:stretch;color:var(--txt);}
+  .slot .sn{font-size:15px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+  .slot.filled .sn::before{content:"〖";color:var(--red);}
+  .slot.filled .sn::after{content:"〗";color:var(--red);}
+  .slot .shead{display:flex;align-items:baseline;gap:6px;}
+  .slot .swap{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:400;letter-spacing:0;
+    color:#8b8177;border:1px solid var(--line);border-radius:6px;padding:1px 5px;line-height:1.4;}
+  .slot.mark .swap{color:#e9c9a2;border-color:var(--red-dim);}
+  .slot .sd{font-size:12px;line-height:1.5;color:#b7b0a6;margin-top:4px;}
+  .slot.mark{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,82,63,.28) inset;}
+  .slot.pulse{animation:pulse 1.1s infinite;}
+  @keyframes pulse{0%,100%{border-color:var(--line);}50%{border-color:var(--red);}}
+
+  /* 按钮 */
+  .row{display:flex;gap:8px;margin-top:12px;}
+  .btn{flex:1;border:0;border-radius:11px;padding:12px 0;font-size:15px;font-weight:700;
+    letter-spacing:1px;color:#fff;background:linear-gradient(180deg,#c8523f,#a53d2d);
+    box-shadow:0 4px 12px rgba(200,82,63,.22);}
+  .btn.ghost{flex:0 0 92px;background:transparent;border:1px solid var(--line);color:#8d867d;
+    box-shadow:none;font-weight:500;}
+  .btn:active{transform:translateY(1px);filter:brightness(.94);}
+
+  /* 抽取结果 */
+  .cards{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+  .card{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#161514;}
+  .card.off{opacity:.34;}
+  .card .cn{font-size:16px;font-weight:800;letter-spacing:1px;color:var(--gold);}
+  .card .cn::before{content:"〖";color:var(--red);}
+  .card .cn::after{content:"〗";color:var(--red);}
+  .card .cd{font-size:13px;line-height:1.62;color:#b7b0a6;margin-top:5px;}
+  .card .tag{float:right;font-size:11px;color:var(--dim);letter-spacing:0;font-weight:400;}
+  .card:active{background:#1d1a17;}
+
+  /* 春秋笔 */
+  .cq-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .xh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);}
+  .step-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:#1d1b18;color:var(--txt);font-size:17px;line-height:1;}
+  .xh .v{min-width:26px;text-align:center;font-size:17px;font-weight:700;color:var(--gold);}
+  .mini-btn{margin-left:auto;flex:0 0 auto;border:1px solid var(--line);border-radius:9px;
+    background:#1d1b18;color:#c6bfb4;font-size:13px;letter-spacing:.5px;padding:9px 14px;}
+  .mini-btn:active{background:#24201d;}
+  .ord b{color:var(--red);font-weight:700;}
+  .steps{display:flex;flex-direction:column;gap:6px;}
+  .st{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:10px;
+    background:#161514;border:1px solid var(--line);}
+  .st.first{border-color:var(--red-dim);background:#221c19;}
+  .st .k{flex:0 0 auto;font-size:17px;font-weight:800;color:var(--gold);letter-spacing:1px;}
+  .st .idx{flex:0 0 auto;font-size:11px;color:var(--dim);padding-top:5px;width:12px;}
+  .st .d{font-size:13px;line-height:1.55;color:#c6bfb4;}
+  .st .d em{font-style:normal;color:var(--gold);font-weight:700;}
+
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    background:#2a2623;border:1px solid #3b3631;color:var(--txt);font-size:13px;padding:9px 16px;
+    border-radius:20px;opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="name">陈寿</div>
+    <div class="meta">蜀 · 3 体力</div>
+  </header>
+
+  <section>
+    <div class="ptitle"><span class="bar"></span>点墨<span class="r" id="dmRight"></span></div>
+    <div class="slots" id="slots"></div>
+    <div class="row">
+      <button class="btn" id="drawBtn">抽取组合</button>
+      <button class="btn ghost" id="resetBtn">重置</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <div class="ptitle"><span class="bar"></span>春秋笔</div>
+    <div class="cq-top">
+      <div class="xh">
+        <span>目标已损体力</span>
+        <button class="step-btn" data-d="-1">−</button>
+        <span class="v" id="xhVal">1</span>
+        <button class="step-btn" data-d="1">＋</button>
+      </div>
+      <button class="mini-btn" id="pickBtn">随机选项</button>
+    </div>
+    <div class="steps" id="steps"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = {"general":{"name":"陈寿","title":"婉而成章","kingdom":"蜀","hp":3},"skills":{"武圣":"你可以将一张红色牌当【杀】使用或打出；你使用方块【杀】无距离限制。","奇策":"出牌阶段限一次，你可以将所有手牌当任意一张普通锦囊牌使用。","诛害":"其他角色的结束阶段，若其本回合造成过伤害，你可以将一张手牌当【杀】或【过河拆桥】对其使用。","国色":"出牌阶段限一次，你可以选择一项：1. 将一张方块牌当【乐不思蜀】使用；2. 弃置一张方块牌并弃置场上的一张【乐不思蜀】。选择完成后，你摸一张牌。","火计":"你可以将一张红色牌当【火攻】使用；你的【火攻】改为展示目标角色一张手牌，你弃置与其展示牌颜色相同的手牌以造成伤害。","连环":"你可以将一张梅花牌当【铁索连环】使用或重铸；你使用【铁索连环】可以多指定一名角色为目标。","双雄":"摸牌阶段结束时，你可以弃置一张牌，然后本回合你可以将一张与之颜色不同的牌当【决斗】使用。结束阶段，你获得本回合对你造成伤害的牌。","乱击":"你可以将两张花色相同的手牌当【万箭齐发】使用；你使用【万箭齐发】可以少选择一个目标。","断粮":"你可以将一张黑色非锦囊牌当【兵粮寸断】使用；若你本回合未造成过伤害，你使用【兵粮寸断】无距离限制。","倾国":"你可以将一张黑色手牌当【闪】使用或打出。","龙魂":"你可以将至多两张同花色的牌按以下规则使用或打出：红桃当【桃】；方块当火【杀】；梅花当【闪】；黑桃当【无懈可击】。若你以此法转化了两张：红色牌，此牌回复值或伤害值+1；黑色牌，你弃置当前回合角色一张牌。","战绝":"你可以将所有手牌当【决斗】使用，然后你和因此受伤的角色各摸一张牌。若你本阶段因此技能而摸过至少三张牌，此技能本阶段失效。","念恩":"你可以将一张牌当任意基本牌使用或打出，然后若你以此法转化后的牌不为红色普通【杀】，直到回合结束，你视为拥有〖马术〗且不能发动此技能。","绝武":"你可以将一张点数为2的牌当任意伤害牌使用（每回合每种牌名限一次）。你从其他角色区域里获得的手牌点数均视为2。","晖云":"你可以将一张牌当【火攻】使用，结算后选择一项（每轮每项限一次），令目标可以：1.使用展示牌，然后重铸所有手牌；2.使用一张手牌，然后重铸展示牌；3.摸一张牌。","急救":"你于回合外可以将一张红色牌当【桃】使用。","肃疾":"一名已受伤角色的出牌阶段开始时，你可以将一张黑色牌当【杀】使用，若其受到了此【杀】造成的伤害，你获得其一张牌。","蛮嗣":"出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。","破竹":"出牌阶段，你可以将一张手牌当【出其不意】使用，若此【出其不意】未造成伤害，此技能失效直到回合结束。","谬焰":"转换技，阳：你可以将一张黑色牌当【火攻】使用，若此牌造成伤害，你获得本阶段展示过的所有手牌；阴：你可以将一张黑色牌当【火攻】使用，若此牌未造成伤害，本轮本技能失效。","酒池":"你可以将一张黑桃手牌当【酒】使用。你使用【酒】无次数限制。","父魂":"你可以将两张手牌当【杀】使用或打出；当你于出牌阶段内以此法造成伤害后，你于此回合内拥有〖武圣〗和〖咆哮〗。","解悬":"转换技，限定技，阳：你可以将一张红色牌当【顺手牵羊】使用；阴：你可以将一张黑色牌当【过河拆桥】使用。","奇袭":"你可以将一张黑色牌当【过河拆桥】使用。","连讨":"出牌阶段开始时，你可以令一名其他角色选择一种颜色，然后你展示所有手牌并依次将此颜色的手牌当【决斗】对其使用，直到有一方进入濒死状态，然后你摸X张牌（X为你此法造成的伤害值）。若该角色未因此受到伤害，你摸一张牌、本回合手牌上限+1且不能使用【杀】。","威临":"每回合限一次，你可以将一张牌当任意一种【杀】或【酒】使用，此牌目标角色与此牌颜色相同的手牌视为【杀】直到回合结束。","违忤":"出牌阶段限一次，你可以将一张红色牌当【顺手牵羊】对手牌数大于你的角色使用。","看破":"你可以将一张黑色牌当【无懈可击】使用；你的【无懈可击】不能被响应。","煮酒":"你可以将至少X+1张牌当【酒】使用（X为你本回合已使用过【酒】的次数），若这些牌不均为梅花，此技能本回合失效。","谗逆":"出牌阶段限一次，你可以交给一名其他角色任意张手牌，然后其可以将至多等量张手牌当一张【决斗】使用。其因此【决斗】：造成伤害后，其摸X张牌（X为其转化此【决斗】的牌数）；受到伤害后，你弃置所有手牌。","伺盗":"出牌阶段内限一次，当你对一名其他角色连续使用两张牌后，你可以将一张手牌当【顺手牵羊】对其使用。","垦伤":"你可以将至少两张牌当【杀】使用，然后可以将目标改为等量名角色。若这些牌数大于此牌造成的伤害，你摸一张牌。"},"cards":[["武圣","奇策"],["武圣","诛害"],["武圣","国色"],["武圣","火计"],["武圣","连环"],["武圣","双雄"],["武圣","乱击"],["武圣","断粮"],["倾国","龙魂"],["倾国","战绝"],["倾国","念恩"],["倾国","绝武"],["倾国","晖云"],["急救","肃疾"],["急救","蛮嗣"],["急救","破竹"],["急救","谬焰"],["酒池","解悬"],["酒池","父魂"],["奇袭","连讨"],["奇袭","威临"],["奇袭","违忤"],["看破","煮酒"],["看破","谗逆"],["看破","伺盗"],["看破","垦伤"]]};
+
+const S = {
+  got: [null, null, null, null],   // {skill, combo} | null
+  cards: [],                        // 当前展示的两个技能名
+  curCombo: -1,
+  replaceIdx: null,
+  xh: 1,                           // 目标已损失体力
+  pick: -1                         // 随机高亮的起始项
+};
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+const OWNED = () => new Set(S.got.filter(Boolean).map(g=>g.skill));
+
+/* ---------- 点墨：已得技能格 ---------- */
+function renderSlots(){
+  const box = $('slots');
+  box.innerHTML = '';
+  const owned = OWNED();
+  for(let i=0;i<4;i++){
+    const g = S.got[i];
+    const el = document.createElement('div');
+    el.className = 'slot' + (g?' filled':'') + (S.replaceIdx===i?' mark':'')
+                 + (S.cards.length && !g ? ' pulse':'');
+    if(g){
+      const head = document.createElement('div');
+      head.className = 'shead';
+      const n = document.createElement('div');
+      n.className = 'sn'; n.textContent = g.skill;
+      head.appendChild(n);
+      if(S.cards.length){                       // 只有抽出新卡时才提示可交换
+        const tag = document.createElement('div');
+        tag.className = 'swap';
+        tag.textContent = S.replaceIdx===i ? '再点取消' : '点击可交换';
+        head.appendChild(tag);
+      }
+      const d = document.createElement('div');
+      d.className = 'sd'; d.textContent = DATA.skills[g.skill] || '';
+      el.appendChild(head); el.appendChild(d);
+      el.addEventListener('click', ()=>{
+        if(S.cards.length){
+          S.replaceIdx = S.replaceIdx === i ? null : i;
+          renderSlots();
+          if(S.replaceIdx !== null) toast('已选中〖'+g.skill+'〗，再点一张新技能完成替换');
+        }else{
+          S.replaceIdx = S.replaceIdx === i ? null : i;
+          renderSlots();
+        }
+      });
+    }else{
+      el.textContent = '空';
+    }
+    box.appendChild(el);
+  }
+  const nOwn = owned.size;
+  $('dmRight').textContent = '已得 ' + nOwn + ' / 4 · 可抽 ' + candidates().length + ' 组';
+  document.querySelectorAll('.slot').forEach(s=>{
+    if(S.replaceIdx!==null){ s.classList.remove('pulse'); }
+  });
+}
+
+/* ---------- 可抽组合 ---------- */
+function candidates(){
+  const owned = OWNED();
+  const recorded = new Set(S.got.filter(Boolean).map(g=>g.combo));
+  const out = [];
+  DATA.cards.forEach((pair, i)=>{
+    if(recorded.has(i)) return;
+    if(pair.filter(s=>!owned.has(s)).length === 0) return;
+    out.push(i);
+  });
+  return out;
+}
+
+function draw(){
+  const list = candidates();
+  if(!list.length){ toast('没有可抽的组合了，先重置'); return; }
+  S.curCombo = list[Math.floor(Math.random()*list.length)];
+  S.cards = DATA.cards[S.curCombo].slice();
+  S.replaceIdx = null;
+  renderSlots(); renderCards();
+}
+
+function renderCards(){
+  const box = $('cards');
+  box.innerHTML = '';
+  if(!S.cards.length) return;
+  const owned = OWNED();
+  const full = S.got.filter(Boolean).length >= 4;
+  S.cards.forEach(name=>{
+    const has = owned.has(name);
+    const c = document.createElement('div');
+    c.className = 'card' + (has?' off':'');
+    const n = document.createElement('div');
+    n.className = 'cn';
+    n.textContent = name;
+    if(has){
+      const t = document.createElement('span');
+      t.className = 'tag'; t.textContent = '已拥有';
+      n.appendChild(t);
+    }
+    const d = document.createElement('div');
+    d.className = 'cd'; d.textContent = DATA.skills[name] || '';
+    c.appendChild(n); c.appendChild(d);
+    if(!has){
+      c.addEventListener('click', ()=>take(name, full));
+    }
+    box.appendChild(c);
+  });
+}
+
+function take(name, full){
+  if(full && S.replaceIdx === null){
+    toast('已满 4 个：先点上方一个已有技能，再选新技能替换');
+    return;
+  }
+  if(S.replaceIdx !== null){
+    S.got[S.replaceIdx] = {skill:name, combo:S.curCombo};
+  }else{
+    const i = S.got.findIndex(g=>!g);
+    if(i < 0){ toast('已满 4 个'); return; }
+    S.got[i] = {skill:name, combo:S.curCombo};
+  }
+  S.cards = []; S.curCombo = -1; S.replaceIdx = null;
+  renderSlots(); renderCards();
+  const n = 4 - S.got.filter(Boolean).length;
+  toast('获得〖' + name + '〗 · 空置 ' + n + ' 格 → 摸 ' + n + ' 张');
+}
+
+$('drawBtn').addEventListener('click', draw);
+$('resetBtn').addEventListener('click', ()=>{
+  S.got = [null,null,null,null]; S.cards = []; S.curCombo = -1; S.replaceIdx = null;
+  renderSlots(); renderCards();
+  toast('已重置');
+});
+
+/* ---------- 春秋笔 ---------- */
+const STEPS = [
+  {k:'起', d:'失去 <em>1</em> 点体力'},
+  {k:'承', d:'摸 <em>{x}</em> 张牌（已损失体力值）'},
+  {k:'转', d:'回复 <em>1</em> 点体力'},
+  {k:'合', d:'弃置 <em>{x}</em> 张手牌（不足则全弃）'}
+];
+
+function renderCq(){
+  const box = $('steps');
+  box.innerHTML = '';
+  $('xhVal').textContent = S.xh;
+  STEPS.forEach((st, i)=>{
+    const row = document.createElement('div');
+    row.className = 'st' + (i===S.pick ? ' first' : '');
+    const n = document.createElement('span'); n.className='idx'; n.textContent = i+1;
+    const k = document.createElement('span'); k.className='k'; k.textContent = st.k;
+    const d = document.createElement('span'); d.className='d';
+    d.innerHTML = st.d.replace('{x}', S.xh);
+    row.appendChild(n); row.appendChild(k); row.appendChild(d);
+    box.appendChild(row);
+  });
+}
+
+$('pickBtn').addEventListener('click', ()=>{
+  S.pick = Math.floor(Math.random()*4);
+  renderCq();
+  toast('随机选项：' + STEPS[S.pick].k);
+});
+document.querySelectorAll('.step-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    S.xh = Math.max(0, Math.min(6, S.xh + (+b.dataset.d)));
+    renderCq();
+  });
+});
+
+/* ---------- 启动 ---------- */
+renderSlots(); renderCards(); renderCq();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

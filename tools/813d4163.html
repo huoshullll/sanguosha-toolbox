@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0908">
+<title>乐曹植</title>
+<style>
+/* ===== 基础 ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b0908; --panel:#17130f; --panel2:#1e1913; --line:#2c241b;
+  --gold:#c9a35c; --gold-2:#e5c98a; --txt:#e9e0d0; --mut:#8d8172;
+}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(120% 70% at 50% -10%, #1d1710 0%, #0b0908 60%) fixed,
+    var(--bg);
+  color:var(--txt);
+  font-family:"PingFang SC","Noto Serif SC","Songti SC",-apple-system,"Microsoft YaHei",serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+
+/* ===== 头部 ===== */
+.hd{
+  position:sticky;top:0;z-index:5;
+  margin:0 -14px;padding:12px 16px 10px;
+  background:linear-gradient(180deg,rgba(11,9,8,.97),rgba(11,9,8,.86));
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;
+}
+.hd .nm{font-size:26px;letter-spacing:.14em;color:var(--gold-2);line-height:1;
+  text-shadow:0 0 18px rgba(201,163,92,.28);font-weight:700}
+.hd .sub{font-size:12px;color:var(--mut);letter-spacing:.18em;padding-bottom:3px}
+
+/* ===== 分区 ===== */
+.sec{margin-top:16px}
+.sec-hd{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.tag{font-size:13px;color:var(--gold);letter-spacing:.08em;
+  border-left:3px solid var(--gold);padding-left:8px;font-weight:600}
+.tag::before{content:"〖"}
+.tag::after{content:"〗"}
+.sec-hd .sp{flex:1}
+.sec-hd .cnt{font-size:12px;color:var(--mut);letter-spacing:.06em}
+
+/* ===== 按钮 ===== */
+.btn{
+  appearance:none;border:1px solid var(--line);background:var(--panel2);
+  color:var(--txt);font-size:14px;padding:9px 14px;border-radius:9px;
+  font-family:inherit;letter-spacing:.06em;cursor:pointer;transition:.15s;
+}
+.btn:active{transform:translateY(1px);background:#241d16}
+.btn.gold{border-color:#5c4a2c;color:var(--gold-2);
+  background:linear-gradient(180deg,#251d13,#1a150f)}
+.btn.gold:active{background:#2f2417}
+.btn.ghost{background:transparent;color:var(--mut)}
+.btn.sm{font-size:12px;padding:6px 10px;border-radius:7px}
+
+/* ===== 赋 ===== */
+.fus{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fus .empty{
+  grid-column:1/-1;color:var(--mut);font-size:12.5px;line-height:1.7;
+  border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;
+}
+.fu{
+  position:relative;text-align:left;appearance:none;
+  border:1px solid var(--line);border-radius:10px;
+  background:linear-gradient(180deg,#1b1611,#14100c);
+  padding:9px 34px 9px 11px;cursor:pointer;transition:.14s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+  font-family:inherit;
+}
+.fu:active{background:#2a2117;border-color:#4c3d24}
+.fu .l1{display:flex;align-items:baseline;gap:6px;line-height:1.15}
+.fu .l2{display:flex;align-items:baseline;gap:6px;margin-top:4px;line-height:1.15}
+.fu i{font-style:normal;font-size:9.5px;color:var(--mut);letter-spacing:.1em;
+  border:1px solid #33291d;border-radius:4px;padding:0 3px;line-height:1.4;flex:none}
+.fu .n1{font-size:17px;color:var(--gold-2);letter-spacing:.05em}
+.fu .n2{font-size:13px;color:#a89b85;letter-spacing:.03em}
+.fu .pen{
+  position:absolute;right:0;top:0;bottom:0;width:30px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:#5f5647;
+}
+
+/* ===== 已用 ===== */
+.used{display:flex;flex-direction:column;gap:6px}
+.used .empty{
+  color:var(--mut);font-size:12.5px;line-height:1.7;
+  border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;
+}
+.urow{
+  display:flex;align-items:center;gap:8px;
+  border:1px solid var(--line);border-radius:9px;background:var(--panel);
+  padding:8px 11px;
+}
+.urow .idx{font-size:10.5px;color:#6b6152;width:18px;flex:none}
+.urow .rn{font-size:14.5px;color:var(--gold-2);letter-spacing:.03em}
+.urow .sep{font-size:10px;color:#4a4136;flex:none}
+.urow .rc{font-size:12.5px;color:#a1967f}
+
+/* ===== 编辑面板 ===== */
+.hide{display:none}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:20;
+  opacity:0;pointer-events:none;transition:.18s}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:21;
+  background:#15110d;border-top:1px solid #3a2f20;
+  border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:.24s cubic-bezier(.2,.8,.2,1);
+  max-height:86vh;overflow:auto;max-width:520px;margin:0 auto;
+}
+.sheet.on{transform:translateY(0)}
+.sheet h3{margin:0 0 12px;font-size:14px;color:var(--gold);letter-spacing:.1em;font-weight:600}
+.fld{margin-bottom:12px}
+.fld-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.fld-hd label{margin-bottom:0 !important}
+.mini{font-size:10.5px;padding:3px 8px;border-radius:6px;letter-spacing:.06em}
+.fld label{display:block;font-size:11px;color:var(--mut);letter-spacing:.14em;margin-bottom:6px}
+.fld .line{display:flex;gap:8px;align-items:center}
+.row{display:flex;gap:8px;margin-top:14px}
+input[type=text]{
+  appearance:none;width:100%;background:#1d1812;color:var(--txt);
+  border:1px solid var(--line);border-radius:9px;padding:10px 11px;
+  font-size:15px;font-family:inherit;
+}
+input::placeholder{color:#5c5346}
+.val{
+  flex:1;appearance:none;background:#1d1812;color:var(--gold-2);
+  border:1px solid var(--line);border-radius:9px;padding:10px 12px;
+  font-size:15px;font-family:inherit;letter-spacing:.04em;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;
+}
+.val::after{content:"▾";color:#6d6252;font-size:11px;flex:none}
+.val:active{background:#241d16}
+.pick-hd{
+  display:flex;align-items:center;gap:9px;margin:-2px 0 12px;
+  position:sticky;top:0;z-index:2;background:#15110d;padding:2px 0 8px;
+}
+.pick-hd .back{
+  width:34px;height:34px;flex:none;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--gold);font-size:17px;line-height:1;
+  font-family:inherit;cursor:pointer;
+}
+.pick-hd .back:active{background:#241d16}
+.pick-hd .tt{font-size:13px;color:var(--gold);letter-spacing:.12em}
+.pick-sec{margin-bottom:11px}
+.pick-sec .lb{font-size:11px;color:var(--mut);letter-spacing:.14em;margin-bottom:7px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.chip{
+  appearance:none;border:1px solid var(--line);background:#1b1611;color:#cfc4b0;
+  border-radius:8px;padding:10px 2px;font-size:13.5px;font-family:inherit;
+  letter-spacing:.02em;cursor:pointer;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;line-height:1.2;
+}
+.chip:active{background:#2a2117}
+.chip.on{border-color:#7a5f33;background:linear-gradient(180deg,#2d2415,#1e1811);
+  color:var(--gold-2);box-shadow:inset 0 0 0 1px rgba(201,163,92,.22)}
+.chip.used{opacity:.3;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="nm">乐曹植</div>
+    <div class="sub">漱律缀章 · 魏 · 3</div>
+  </header>
+
+  <!-- ===== 赋 ===== -->
+  <section class="sec">
+    <div class="sec-hd">
+      <span class="tag">赋</span>
+      <span class="sp"></span>
+      <span class="cnt" id="fuCnt">手牌中 0 张</span>
+      <button class="btn sm" id="initFu">开局</button>
+      <button class="btn sm gold" id="addFu">＋ 赋</button>
+    </div>
+    <div class="fus" id="fus"></div>
+  </section>
+
+  <!-- ===== 已用 ===== -->
+  <section class="sec">
+    <div class="sec-hd">
+      <span class="tag">已用</span>
+      <span class="sp"></span>
+      <span class="cnt" id="usedCnt">0 张</span>
+      <button class="btn sm ghost" id="undo">撤销</button>
+      <button class="btn sm ghost" id="reset">重置</button>
+    </div>
+    <div class="used" id="used"></div>
+  </section>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <!-- 编辑 -->
+  <div id="formView">
+    <h3 id="sheetTitle">编辑赋</h3>
+    <div class="fld">
+      <div class="fld-hd">
+        <label>本名</label>
+        <button class="btn sm ghost mini" id="useReal">自定义填入</button>
+      </div>
+      <div class="line">
+        <button class="val" id="valReal">杀</button>
+        <button class="btn sm" id="randReal">随机</button>
+      </div>
+    </div>
+    <div class="fld">
+      <div class="fld-hd">
+        <label>记录名</label>
+        <button class="btn sm ghost mini" id="useRec">自定义填入</button>
+      </div>
+      <div class="line">
+        <button class="val" id="valRec">桃</button>
+        <button class="btn sm" id="randRec">随机</button>
+      </div>
+    </div>
+    <div class="fld">
+      <label>自定义牌名</label>
+      <div class="line">
+        <input type="text" id="customName" placeholder="填写后点上方「自定义填入」" maxlength="8">
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="delFu" style="flex:1">删除</button>
+      <button class="btn gold" id="saveFu" style="flex:1">完成</button>
+    </div>
+  </div>
+  <!-- 选牌 -->
+  <div id="pickView" class="hide">
+    <div class="pick-hd">
+      <button class="back" id="pickBack">‹</button>
+      <span class="tt" id="pickTitle">本名</span>
+    </div>
+    <div id="pickBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 牌名 ===== */
+/* 非装备牌：赋的随机记录名只能从这里取 */
+const GROUPS = [
+  ['基本', ['杀','闪','桃','酒']],
+  ['普通锦囊', ['决斗','过河拆桥','顺手牵羊','无中生有','借刀杀人','无懈可击','南蛮入侵','万箭齐发','桃园结义','五谷丰登','铁索连环','火攻']],
+  ['延时锦囊', ['乐不思蜀','兵粮寸断','闪电']]
+];
+/* 装备牌：只能是赋的本名（实体牌本身是装备） */
+const EQUIP = [
+  ['武器', ['诸葛连弩','青釭剑','雌雄双股剑','青龙偃月刀','丈八蛇矛','贯石斧','方天画戟','麒麟弓','寒冰剑','古锭刀','朱雀羽扇']],
+  ['防具', ['八卦阵','仁王盾','藤甲','白银狮子']],
+  ['坐骑', ['赤兔','大宛','紫骍','的卢','绝影','爪黄飞电','骅骝']],
+  ['宝物', ['木牛流马']]
+];
+let customNames = [];
+
+function equipNames(){
+  const out = [];
+  EQUIP.forEach(g => g[1].forEach(n => out.push(n)));
+  return out;
+}
+/* 记录名候选：非装备牌 + 自定义 */
+function allNames(){
+  const out = [];
+  GROUPS.forEach(g => g[1].forEach(n => out.push(n)));
+  customNames.forEach(n => { if(out.indexOf(n) === -1) out.push(n); });
+  return out;
+}
+/* 本名候选：整副牌（含装备）+ 自定义 */
+function allCardNames(){
+  const out = allNames();
+  equipNames().forEach(n => { if(out.indexOf(n) === -1) out.push(n); });
+  return out;
+}
+
+/* ===== 状态 ===== */
+const S = { fus: [], used: [], undo: [] };
+let editing = null;
+let editingIsNew = false;
+let uid = 1;
+
+function save(){
+  try{ localStorage.setItem('lcz-tool',
+    JSON.stringify({fus:S.fus, used:S.used, custom:customNames})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem('lcz-tool');
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.fus)) S.fus = d.fus.map(f => ({id:f.id || uid++, real:f.real, rec:f.rec}));
+    if(Array.isArray(d.used)) S.used = d.used;
+    if(Array.isArray(d.custom)) customNames = d.custom;
+  }catch(e){}
+}
+
+/* ===== 工具 ===== */
+const $ = id => document.getElementById(id);
+function pickName(exclude){
+  const pool = allCardNames().filter(n => n !== exclude);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function pickRec(exclude){
+  const pool = allNames().filter(n => n !== exclude);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function snap(){
+  S.undo.push(JSON.stringify({fus:S.fus, used:S.used}));
+  if(S.undo.length > 40) S.undo.shift();
+}
+
+/* ===== 赋列表 ===== */
+function renderFus(){
+  const box = $('fus');
+  box.innerHTML = '';
+  if(!S.fus.length){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '点「开局」把初始手牌记成赋，或逐张＋赋';
+    box.appendChild(e);
+  }else{
+    S.fus.forEach(f => {
+      const el = document.createElement('button');
+      el.className = 'fu';
+      el.addEventListener('click', () => playFu(f.id));
+
+      const l1 = document.createElement('span'); l1.className = 'l1';
+      const i1 = document.createElement('i'); i1.textContent = '本';
+      const n1 = document.createElement('span'); n1.className = 'n1'; n1.textContent = f.real;
+      l1.appendChild(i1); l1.appendChild(n1);
+
+      const l2 = document.createElement('span'); l2.className = 'l2';
+      const i2 = document.createElement('i'); i2.textContent = '记';
+      const n2 = document.createElement('span'); n2.className = 'n2'; n2.textContent = f.rec;
+      l2.appendChild(i2); l2.appendChild(n2);
+
+      const pen = document.createElement('span');
+      pen.className = 'pen'; pen.textContent = '改';
+      pen.addEventListener('click', ev => { ev.stopPropagation(); openSheet(f); });
+
+      el.appendChild(l1); el.appendChild(l2); el.appendChild(pen);
+      box.appendChild(el);
+    });
+  }
+  $('fuCnt').textContent = '手牌中 ' + S.fus.length + ' 张';
+}
+
+/* ===== 记录一张 ===== */
+function record(f){
+  snap();
+  const i = S.fus.findIndex(x => x.id === f.id);
+  if(i > -1) S.fus.splice(i, 1);
+  S.used.push({real:f.real, rec:f.rec});
+  save();
+  renderFus(); renderUsed();
+}
+function playFu(id){
+  const f = S.fus.find(x => x.id === id);
+  if(f) record(f);
+}
+
+/* ===== 已用清单 ===== */
+function renderUsed(){
+  const box = $('used');
+  box.innerHTML = '';
+  const n = S.used.length;
+  $('usedCnt').textContent = n + ' 张';
+  if(!n){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '用掉的赋按顺序记在这里';
+    box.appendChild(e);
+    return;
+  }
+  for(let i = n - 1; i >= 0; i--){
+    const u = S.used[i];
+    const row = document.createElement('div');
+    row.className = 'urow';
+    const idx = document.createElement('span'); idx.className = 'idx'; idx.textContent = i + 1;
+    const rn = document.createElement('span'); rn.className = 'rn'; rn.textContent = u.real;
+    const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '记';
+    const rc = document.createElement('span'); rc.className = 'rc'; rc.textContent = u.rec;
+    row.appendChild(idx); row.appendChild(rn); row.appendChild(sep); row.appendChild(rc);
+    box.appendChild(row);
+  }
+}
+
+/* ===== 编辑面板 ===== */
+let pickTarget = 'real';
+
+function renderForm(){
+  if(!editing) return;
+  $('valReal').textContent = editing.real;
+  $('valRec').textContent = editing.rec;
+  $('sheetTitle').textContent = editingIsNew ? '新增赋' : '编辑赋';
+  $('formView').classList.remove('hide');
+  $('pickView').classList.add('hide');
+}
+
+function openPicker(target){
+  if(!editing) return;
+  pickTarget = target;
+  $('pickTitle').textContent = target === 'real' ? '本名' : '记录名 · 非装备';
+  renderPick();
+  $('formView').classList.add('hide');
+  $('pickView').classList.remove('hide');
+  $('sheet').scrollTop = 0;
+}
+
+function renderPick(){
+  const body = $('pickBody');
+  body.innerHTML = '';
+  const cur = editing[pickTarget];
+  const other = pickTarget === 'real' ? editing.rec : editing.real;
+
+  const sections = GROUPS.map(g => [g[0], g[1].slice()]);
+  if(pickTarget === 'real') EQUIP.forEach(g => sections.push([g[0], g[1].slice()]));
+  if(customNames.length) sections.push(['自定义', customNames.slice()]);
+
+  sections.forEach(sec => {
+    const wrap = document.createElement('div');
+    wrap.className = 'pick-sec';
+    const lb = document.createElement('div');
+    lb.className = 'lb';
+    lb.textContent = sec[0];
+    wrap.appendChild(lb);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    sec[1].forEach(nm => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (nm === cur ? ' on' : '') + (nm === other ? ' used' : '');
+      b.textContent = nm;
+      b.addEventListener('click', () => {
+        editing[pickTarget] = nm;
+        renderForm();
+      });
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    body.appendChild(wrap);
+  });
+}
+
+function openSheet(f){
+  editingIsNew = !f;
+  if(f){
+    editing = {id:f.id, real:f.real, rec:f.rec};
+  }else{
+    const real = pickName();
+    editing = {id:null, real:real, rec:pickRec(real)};
+  }
+  $('customName').value = '';
+  renderForm();
+  $('mask').classList.add('on');
+  $('sheet').classList.add('on');
+}
+function closeSheet(){
+  $('mask').classList.remove('on');
+  $('sheet').classList.remove('on');
+  editing = null;
+}
+
+$('valReal').addEventListener('click', () => openPicker('real'));
+$('valRec').addEventListener('click', () => openPicker('rec'));
+$('pickBack').addEventListener('click', renderForm);
+$('randReal').addEventListener('click', () => { editing.real = pickName(); renderForm(); });
+$('randRec').addEventListener('click', () => { editing.rec = pickRec(editing.real); renderForm(); });
+function useCustom(target){
+  let v = $('customName').value.trim();
+  if(!v && customNames.length) v = customNames[customNames.length - 1];
+  if(!v){ $('customName').focus(); return; }
+  $('customName').value = v;
+  if(allNames().indexOf(v) === -1){ customNames.push(v); save(); }
+  editing[target] = v;
+  renderForm();
+  $('customName').blur();
+}
+$('useReal').addEventListener('click', () => useCustom('real'));
+$('useRec').addEventListener('click', () => useCustom('rec'));
+$('customName').addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  const v = e.target.value.trim();
+  if(!v) return;
+  if(allNames().indexOf(v) === -1){ customNames.push(v); save(); }
+  editing.rec = v;
+  e.target.value = v;
+  renderForm();
+});
+$('saveFu').addEventListener('click', () => {
+  if(!editing) return;
+  snap();
+  if(editingIsNew){
+    S.fus.push({id:uid++, real:editing.real, rec:editing.rec});
+  }else{
+    const f = S.fus.find(x => x.id === editing.id);
+    if(f){ f.real = editing.real; f.rec = editing.rec; }
+  }
+  save(); renderFus(); renderUsed(); closeSheet();
+});
+$('delFu').addEventListener('click', () => {
+  if(!editing || editingIsNew){ closeSheet(); return; }
+  snap();
+  S.fus = S.fus.filter(x => x.id !== editing.id);
+  save(); renderFus(); renderUsed(); closeSheet();
+});
+$('mask').addEventListener('click', closeSheet);
+
+/* ===== 操作 ===== */
+$('addFu').addEventListener('click', () => openSheet(null));
+$('initFu').addEventListener('click', () => {
+  snap();
+  for(let i = 0; i < 4; i++){
+    const real = pickName();
+    S.fus.push({id:uid++, real:real, rec:pickRec(real)});
+  }
+  save(); renderFus(); renderUsed();
+});
+$('undo').addEventListener('click', () => {
+  const s = S.undo.pop();
+  if(!s) return;
+  const d = JSON.parse(s);
+  S.fus = d.fus; S.used = d.used;
+  save(); renderFus(); renderUsed();
+});
+$('reset').addEventListener('click', () => {
+  snap();
+  S.used = [];
+  S.fus = [];
+  save(); renderFus(); renderUsed();
+});
+
+/* ===== 启动 ===== */
+load();
+renderFus();
+renderUsed();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

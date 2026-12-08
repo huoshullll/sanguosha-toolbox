@@ -1,837 +1,369 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>陈寿辅助工具</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a13d2f'/%3E%3Ctext x='32' y='43' font-size='32' text-anchor='middle' fill='%23f6ecd9' font-family='KaiTi,serif'%3E寿%3C/text%3E%3C/svg%3E">
-  <style>
-    :root {
-      --paper: #f6ecd9;
-      --paper-2: #efe2c9;
-      --card: #fffaf1;
-      --line: #bd9870;
-      --line-soft: #d9bd95;
-      --ink: #2f2218;
-      --ink-soft: #6f5842;
-      --cinnabar: #a13d2f;
-      --cinnabar-deep: #7c2c21;
-      --gold: #b38244;
-      --yin: #3b322c;
-      --yin-text: #e3cfae;
-      --shadow: rgba(46, 28, 15, 0.28);
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11100f">
+<title>陈寿（全扩）</title>
+<style>
+  :root{
+    --bg:#11100f; --panel:#1a1917; --line:#2c2a26; --txt:#e8e3da;
+    --dim:#9a938a; --gold:#e0bd7d; --red:#c8523f; --red-dim:#7d3227;
+    --shu:#b8452f;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;}
+  body{padding:0 0 calc(24px + env(safe-area-inset-bottom));}
+  .wrap{max-width:560px;margin:0 auto;padding:0 14px;}
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+  /* 头部 */
+  header{display:flex;align-items:flex-end;gap:10px;padding:18px 2px 14px;}
+  .name{font-size:30px;font-weight:800;letter-spacing:3px;line-height:1;}
+  .name::after{content:"";display:block;height:2px;margin-top:8px;width:100%;
+    background:linear-gradient(90deg,var(--shu),transparent);}
+  .meta{font-size:12px;color:var(--dim);padding-bottom:3px;letter-spacing:1px;}
 
-    body {
-      min-height: 100vh;
-      min-height: 100svh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: clamp(12px, 2.5vw, 24px);
-      background:
-        radial-gradient(circle at 20% 0%, #4a3524 0%, transparent 55%),
-        radial-gradient(circle at 85% 100%, #543a27 0%, transparent 50%),
-        linear-gradient(160deg, #33241a 0%, #241811 100%);
-      font-family: 'Noto Serif SC', 'STKaiti', 'KaiTi', '楷体', '宋体', serif;
-      color: var(--ink);
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:12px 12px 14px;margin-bottom:12px;}
+  .ptitle{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;
+    color:var(--gold);letter-spacing:1px;margin-bottom:10px;}
+  .ptitle .bar{width:3px;height:14px;border-radius:2px;background:var(--red);}
+  .ptitle .r{margin-left:auto;font-size:12px;font-weight:400;color:var(--dim);letter-spacing:0;}
+  .undo{flex:0 0 auto;font-size:12px;font-weight:400;letter-spacing:0;line-height:1.6;
+    padding:0 8px;border-radius:6px;border:1px solid var(--red-dim);background:#221c19;color:#d9b9a2;}
+  .undo:active{background:#2a201b;}
 
-    .container {
-      width: 100%;
-      max-width: 840px;
-      background: linear-gradient(155deg, #f8efdd 0%, #efdfbf 100%);
-      border: 1px solid rgba(150, 108, 66, 0.32);
-      border-radius: clamp(20px, 3vw, 30px);
-      box-shadow: 0 24px 48px var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-      padding: clamp(18px, 3vw, 30px);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      align-items: stretch;
-    }
+  /* 已得技能格 */
+  .slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .slot{min-height:52px;border-radius:10px;border:1px dashed var(--line);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:6px 8px;color:#5f5a53;font-size:12px;transition:.16s;}
+  .slot.filled{border-style:solid;border-color:var(--red-dim);background:#221c19;
+    justify-content:flex-start;align-items:stretch;color:var(--txt);}
+  .slot .sn{font-size:15px;font-weight:700;color:var(--gold);letter-spacing:1px;}
+  .slot.filled .sn::before{content:"〖";color:var(--red);}
+  .slot.filled .sn::after{content:"〗";color:var(--red);}
+  .slot .shead{display:flex;align-items:baseline;gap:6px;}
+  .slot .yy{flex:0 0 auto;font-size:11px;font-weight:400;letter-spacing:0;line-height:1.5;
+    padding:0 4px;border-radius:5px;border:1px solid var(--red-dim);background:#2a201b;color:#e9c9a2;}
+  .slot .swap{margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:400;letter-spacing:0;
+    color:#8b8177;border:1px solid var(--line);border-radius:6px;padding:1px 5px;line-height:1.4;}
+  .slot.mark .swap{color:#e9c9a2;border-color:var(--red-dim);}
+  .slot .sd{font-size:12px;line-height:1.5;color:#b7b0a6;margin-top:4px;}
+  .slot.mark{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,82,63,.28) inset;}
+  .slot.pulse{animation:pulse 1.1s infinite;}
+  @keyframes pulse{0%,100%{border-color:var(--line);}50%{border-color:var(--red);}}
 
-    .title {
-      font-size: clamp(1.7rem, 3.2vw, 2.3rem);
-      font-weight: 700;
-      color: #46301f;
-      letter-spacing: 0.18em;
-      text-align: center;
-      padding-bottom: 10px;
-      border-bottom: 2px dashed var(--line-soft);
-      text-shadow: 1px 1px 0 rgba(238, 214, 178, 0.7);
-    }
+  /* 按钮 */
+  .row{display:flex;gap:8px;margin-top:12px;}
+  .btn{flex:1;border:0;border-radius:11px;padding:12px 0;font-size:15px;font-weight:700;
+    letter-spacing:1px;color:#fff;background:linear-gradient(180deg,#c8523f,#a53d2d);
+    box-shadow:0 4px 12px rgba(200,82,63,.22);}
+  .btn.ghost{flex:0 0 92px;background:transparent;border:1px solid var(--line);color:#8d867d;
+    box-shadow:none;font-weight:500;}
+  .btn:active{transform:translateY(1px);filter:brightness(.94);}
 
-    .subtitle {
-      text-align: center;
-      font-size: clamp(0.85rem, 1.6vw, 0.95rem);
-      color: var(--ink-soft);
-      line-height: 1.5;
-    }
+  /* 抽取结果 */
+  .cards{margin-top:10px;display:flex;flex-direction:column;gap:8px;}
+  .card{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#161514;}
+  .card.off{opacity:.34;}
+  .card .cn{font-size:16px;font-weight:800;letter-spacing:1px;color:var(--gold);}
+  .card .cn::before{content:"〖";color:var(--red);}
+  .card .cn::after{content:"〗";color:var(--red);}
+  .card .cd{font-size:13px;line-height:1.62;color:#b7b0a6;margin-top:5px;}
+  .card .tag{font-size:11px;color:var(--dim);letter-spacing:0;font-weight:400;margin-left:8px;}
+  .card:active{background:#1d1a17;}
 
-    .button-group {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-      width: 100%;
-    }
+  /* 春秋笔 */
+  .cq-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+  .xh{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);}
+  .step-btn{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:#1d1b18;color:var(--txt);font-size:17px;line-height:1;}
+  .xh .v{min-width:26px;text-align:center;font-size:17px;font-weight:700;color:var(--gold);}
+  .mini-btn{margin-left:auto;flex:0 0 auto;border:1px solid var(--line);border-radius:9px;
+    background:#1d1b18;color:#c6bfb4;font-size:13px;letter-spacing:.5px;padding:9px 14px;}
+  .mini-btn:active{background:#24201d;}
+  .ord b{color:var(--red);font-weight:700;}
+  .steps{display:flex;flex-direction:column;gap:6px;}
+  .st{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:10px;
+    background:#161514;border:1px solid var(--line);}
+  .st.first{border-color:var(--red-dim);background:#221c19;}
+  .st .k{flex:0 0 auto;font-size:17px;font-weight:800;color:var(--gold);letter-spacing:1px;}
+  .st .idx{flex:0 0 auto;font-size:11px;color:var(--dim);padding-top:5px;width:12px;}
+  .st .d{font-size:13px;line-height:1.55;color:#c6bfb4;}
+  .st .d em{font-style:normal;color:var(--gold);font-weight:700;}
 
-    .btn {
-      border: none;
-      border-radius: 999px;
-      padding: 0.72rem 1.5rem;
-      font-size: clamp(1rem, 2vw, 1.12rem);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: #fff6ea;
-      background: linear-gradient(135deg, var(--cinnabar) 0%, var(--cinnabar-deep) 100%);
-      box-shadow: 0 8px 16px rgba(84, 32, 22, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      cursor: pointer;
-      font-family: inherit;
-      min-width: clamp(104px, 18vw, 132px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-
-    .btn:hover { filter: brightness(1.06); }
-    .btn:active { transform: translateY(2px); box-shadow: 0 4px 8px rgba(84, 32, 22, 0.3); }
-
-    .btn.ghost {
-      color: var(--cinnabar-deep);
-      background: rgba(255, 250, 241, 0.55);
-      border: 1.5px solid var(--line);
-      box-shadow: none;
-    }
-    .btn.ghost:hover { background: rgba(255, 250, 241, 0.9); }
-    .btn.ghost:active { background: #ecd9b4; }
-
-    .slots-container {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 2px;
-    }
-
-    .slot-row {
-      display: flex;
-      align-items: stretch;
-      width: 100%;
-      gap: 0;
-      overflow: hidden;
-      border-radius: 16px;
-      box-shadow: 0 6px 14px rgba(58, 36, 20, 0.14);
-      background: var(--card);
-      border: 1px solid var(--line-soft);
-    }
-
-    .left-combined-cell {
-      width: 64px;
-      min-width: 64px;
-      display: flex;
-      flex-direction: column;
-      background: #ecd9b6;
-      border-right: 1px solid var(--line);
-    }
-
-    .lock-cell {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #57402a;
-      cursor: pointer;
-      user-select: none;
-      border-bottom: 1px solid var(--line);
-      transition: background 0.15s ease, color 0.15s ease;
-      min-height: 34px;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-    .lock-cell:hover { background: #f5e6c6; }
-    .lock-cell.locked-state {
-      background: #5a4128;
-      color: #f2ddb0;
-      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.28);
-    }
-    .lock-cell.locked-state:hover { background: #654a30; }
-
-    .yinyang-cell {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #57402a;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.15s ease, color 0.15s ease;
-      min-height: 34px;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-    .yinyang-cell:hover { background: #f5e6c6; }
-    .yinyang-cell.yin-state {
-      background: var(--yin);
-      color: var(--yin-text);
-    }
-    .yinyang-cell.yin-state:hover { background: #473b33; }
-
-    .skill-box {
-      flex: 1;
-      min-width: 0;
-      background: linear-gradient(180deg, #fffdf8 0%, #f8efdf 100%);
-      padding: 12px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      min-height: 76px;
-      cursor: pointer;
-      font-family: 'Noto Serif SC', 'KaiTi', '楷体', serif;
-      transition: background 0.15s ease, transform 0.12s ease;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-    }
-
-    .skill-box:hover { background: #fff6e6; }
-    .skill-box:active { background: #f4e6cc; transform: translateY(1px); }
-    .skill-box.empty { justify-content: center; align-items: center; }
-
-    .skill-name-display {
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--cinnabar-deep);
-      letter-spacing: 0.04em;
-      margin-bottom: 5px;
-      border-bottom: 1px dotted var(--line);
-      padding-bottom: 3px;
-      word-break: break-word;
-    }
-
-    .skill-desc-display {
-      font-size: 0.92rem;
-      font-weight: 400;
-      color: #403224;
-      line-height: 1.55;
-      word-break: break-word;
-    }
-
-    .empty-text {
-      font-size: 0.92rem;
-      color: #9c876f;
-      letter-spacing: 0.1em;
-    }
-
-    .slot-row.滞留区 .skill-box {
-      background: linear-gradient(180deg, #e9ded1 0%, #dcc6b0 100%);
-      box-shadow: inset 0 0 12px rgba(74, 57, 42, 0.18);
-      border-left: 1px solid #a8937d;
-    }
-    .slot-row.滞留区 .skill-name-display { color: #6d5741; border-bottom-color: #b8a188; }
-
-    /* ===== 弹窗 ===== */
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      height: 100dvh;
-      background: rgba(28, 18, 11, 0.62);
-      backdrop-filter: blur(5px);
-      align-items: center;
-      justify-content: center;
-      z-index: 1000;
-      padding: 12px;
-    }
-    .modal.active { display: flex; }
-
-    .modal-content {
-      background: linear-gradient(180deg, #faf2e2 0%, #f0dfbd 100%);
-      border: 3px solid #9b7b5c;
-      border-radius: 24px;
-      padding: 20px 16px 16px;
-      max-width: 580px;
-      width: min(100%, 580px);
-      box-shadow: 0 24px 48px rgba(30, 18, 10, 0.4);
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      text-align: center;
-      max-height: 86vh;
-      overflow-y: auto;
-    }
-
-    .modal-title {
-      font-size: clamp(1.3rem, 2.6vw, 1.6rem);
-      color: #5e4328;
-      letter-spacing: 0.12em;
-      font-weight: 700;
-    }
-
-    .modal-skills {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .skill-card {
-      background: linear-gradient(180deg, #f5e3c5 0%, #d2b88e 100%);
-      border: 2px solid #7f623f;
-      border-radius: 18px;
-      padding: 13px;
-      min-width: min(100%, 230px);
-      flex: 1 1 230px;
-      cursor: pointer;
-      color: #3b2b17;
-      box-shadow: 0 5px 0 #6a533a;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
-      word-break: break-word;
-      text-align: left;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .skill-card:hover { filter: brightness(1.05); }
-    .skill-card:active { transform: translateY(2px); box-shadow: 0 2px 0 #4e3a24; }
-
-    .skill-name {
-      font-size: 1.06rem;
-      font-weight: 800;
-      color: #2e2416;
-      border-bottom: 1px dashed #8b6f50;
-      padding-bottom: 4px;
-      letter-spacing: 0.04em;
-    }
-
-    .skill-desc {
-      font-size: 0.9rem;
-      font-weight: normal;
-      color: #3f3324;
-      line-height: 1.5;
-    }
-
-    /* 牌名 / 花色 / 类别词高亮 */
-    .tag-pai {
-      color: var(--cinnabar-deep);
-      background: rgba(161, 61, 47, 0.12);
-      border: 1px solid rgba(161, 61, 47, 0.28);
-      border-radius: 5px;
-      padding: 0 4px;
-      margin: 0 1px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .tag-kind {
-      color: var(--cinnabar-deep);
-      font-weight: 700;
-    }
-    .suit-black { color: #2f2218; font-weight: 700; }
-    .suit-red { color: var(--cinnabar-deep); font-weight: 700; }
-
-    .close-modal {
-      align-self: center;
-      background: rgba(255, 250, 241, 0.6);
-      border: 1.5px solid var(--line);
-      border-radius: 999px;
-      padding: 8px 22px;
-      font-size: 0.95rem;
-      color: #4b3820;
-      cursor: pointer;
-      font-family: inherit;
-      letter-spacing: 0.1em;
-      transition: background 0.15s ease;
-    }
-    .close-modal:hover { background: #fff6e6; }
-
-    /* ===== Toast ===== */
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translate(-50%, -12px);
-      background: rgba(46, 32, 22, 0.94);
-      color: #f6ecd9;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      padding: 10px 18px;
-      border-radius: 999px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 2000;
-      max-width: min(86vw, 520px);
-      text-align: center;
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    button:focus-visible, [tabindex]:focus-visible {
-      outline: 2px solid var(--gold);
-      outline-offset: 2px;
-    }
-
-    @media (max-width: 700px) {
-      body { padding: 10px; align-items: flex-start; }
-      .container { padding: 14px 12px 18px; gap: 12px; }
-      .button-group { flex-direction: column; align-items: stretch; }
-      .btn { width: 100%; min-width: 0; }
-      .slot-row { border-radius: 12px; }
-      .left-combined-cell { width: 50px; min-width: 50px; }
-      .skill-box { min-height: 66px; padding: 10px 11px; }
-      .skill-name-display { font-size: 0.93rem; }
-      .skill-desc-display { font-size: 0.85rem; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
-    }
-  </style>
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    background:#2a2623;border:1px solid #3b3631;color:var(--txt);font-size:13px;padding:9px 16px;
+    border-radius:20px;opacity:0;pointer-events:none;transition:.2s;max-width:88vw;text-align:center;}
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
 </head>
 <body>
-  <div class="container">
-    <div class="title">陈寿辅助工具</div>
-    <p class="subtitle">点击技能卡片可清空当前技能；左侧上下两格分别切换锁定与阴阳</p>
-    <div class="button-group">
-      <button type="button" class="btn" id="drawBtn">抽 取</button>
-      <button type="button" class="btn ghost" id="resetBtn">重 置</button>
+<div class="wrap">
+  <header>
+    <div class="name">陈寿</div>
+    <div class="meta">蜀 · 3 体力 · 全扩转化技</div>
+  </header>
+
+  <section>
+    <div class="ptitle"><span class="bar"></span>点墨<button class="undo" id="undoBtn">撤回</button><span class="r" id="dmRight"></span></div>
+    <div class="slots" id="slots"></div>
+    <div class="row">
+      <button class="btn" id="drawBtn">抽取组合</button>
+      <button class="btn ghost" id="resetBtn">重置</button>
     </div>
-    <div class="slots-container" id="slotsContainer"></div>
-  </div>
+    <div class="cards" id="cards"></div>
+  </section>
 
-  <div class="modal" id="skillModal">
-    <div class="modal-content">
-      <div class="modal-title">选择一项技能</div>
-      <div class="modal-skills" id="modalSkillOptions"></div>
-      <button class="close-modal" id="closeModalBtn">取消</button>
+  <section>
+    <div class="ptitle"><span class="bar"></span>春秋笔</div>
+    <div class="cq-top">
+      <div class="xh">
+        <span>目标已损体力</span>
+        <button class="step-btn" data-d="-1">−</button>
+        <span class="v" id="xhVal">1</span>
+        <button class="step-btn" data-d="1">＋</button>
+      </div>
+      <button class="mini-btn" id="pickBtn">随机选项</button>
     </div>
-  </div>
+    <div class="steps" id="steps"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
 
-  <script>
-(function() {
-    function showToast(msg) {
-      let t = document.getElementById('toastTip');
-      if (!t) {
-        t = document.createElement('div');
-        t.id = 'toastTip';
-        t.className = 'toast';
-        document.body.appendChild(t);
+<script>
+const DATA = {"general":{"name":"陈寿","kingdom":"蜀","hp":3,"pack":"全扩转化技"},"skills":{"丹心":"你可以将X张牌当【推心置腹】使用（X为此技能本回合发动次数），你须展示获得和给出的牌，以此法得到♥牌的角色回复1点体力并摸一张牌，此牌结算后，本回合内你计算与此牌目标的距离+1。","举盟":"一名角色回合结束时，若其手牌数或体力值为全场最高，你可以选择任意名本回合获得过牌的角色，这些角色依次可以将一张手牌当【杀】使用，因此造成伤害的【杀】置入牌堆底，使用【杀】且未造成伤害的角色摸一张牌。","乘变":"准备阶段和结束阶段，你可以与一名角色延时拼点并视为对其使用一张【决斗】，结算中双方可以将至少一半手牌当一张【杀】打出。结算后公开拼点结果，拼点赢的角色将手牌摸至体力上限。","乱击":"你可以将两张花色相同的手牌当【万箭齐发】使用；当你使用【万箭齐发】选择目标后，你可取消其中一个目标。","乱掠":"出牌阶段，你可将X张【杀】当做【顺手牵羊】对一名本阶段未成为过【顺手牵羊】目标的角色使用（X为你以此法使用过【顺手牵羊】的次数）。你使用的【顺手牵羊】不能被响应。","亢掌":"当你对其他角色造成伤害后，你可以将一张♠手牌当【杀】对该角色使用，或将一张♥手牌当【桃】对自己使用。","仁王":"每回合限一次，你可以将你的一张连接牌当【桃】使用。","介绫":"出牌阶段每种花色限一次，你可以将两张花色不同的手牌当无距离次数限制的【杀】使用。若此【杀】：造成伤害，其失去1点体力；没造成伤害，其获得一个“生妒”标记。","伺怠":"限定技，出牌阶段，你可以将所有基本牌当一张【杀】使用（无距离次数限制）。若其中有：【酒】，伤害翻倍；【桃】，受到的伤害角色减1点体力上限；【闪】，目标需弃置一张基本牌，否则不能响应。","伺机":"其他角色回合结束时，若其本回合不因使用和打出失去过牌，你可以将一张牌当无距离限制的刺【杀】对其使用。","伺盗":"每阶段限一次，当你于出牌阶段内对一名其他角色连续使用两张牌后，你可以将一张手牌当【顺手牵羊】对其使用。","佯疾":"准备阶段，或你体力或体力上限变化过的阶段结束时，你可以使用一张牌。若此牌未造成伤害，你可以将一张♠牌当【乐不思蜀】对当前回合角色使用。","侵扰":"其他角色出牌阶段开始时，你可以将一张牌当【决斗】对其使用，若其手牌中有可以打出的【杀】，其必须打出响应，否则其展示所有手牌。","俟奋":"出牌阶段限一次，你可以令一名其他角色将任意张牌当一张【决斗】使用，然后你摸两张牌，此阶段你可以将等量张红色牌当【决斗】对其使用。","倾国":"你可以将一张黑色手牌当【闪】使用或打出。","偕举":"出牌阶段限一次，你可以选择令任意名本回合成为过牌的目标的角色，这些角色依次可以将一张黑色牌当【杀】使用。","军神":"你可以将一张红色牌当【杀】使用或打出。当你因此造成伤害时，受伤角色弃置装备区所有牌，你可以选择X次（X为其以此法弃置的装备数，至少为1）：1.弃置其一张手牌；2.此伤害+1。 你使用 ♦ 【杀】无距离限制、 ♥ 【杀】可以多指定一个目标。","击虚":"每回合各限一次，你使用伤害牌时，你可以观看一个目标的手牌并可以用一张手牌交换其中一张牌，若交换牌中有能响应的牌，你摸两张牌；你使用伤害牌后，若造成了伤害，你可以将任意张牌当【决斗】对等量角色使用。","剑歌":"每回合限一次，你可以将一张非基本牌当【杀】使用或打出（无距离与次数限制且不计入次数）。若此时为你的回合外，你摸一张牌。","勘破":"当你使用【杀】对目标角色造成伤害后，你可以观看其手牌并获得其中一张与此【杀】花色相同的牌。每回合限一次，你可以将一张手牌当【杀】使用。","历勇":"转换技，出牌阶段，阳：你可以将一张本回合你未使用过的花色的牌当【决斗】使用；阴：你可以从牌堆中获得一张你本回合使用过的花色的牌，令一名角色视为对你使用一张【决斗】。","厉众":"结束阶段，你可以选择任意项：1.将任意张装备牌置入任意名角色的装备区；2.令你或任意名装备区里有牌的角色各摸一张牌，以此法摸牌的角色本轮内手牌上限+2且可以将装备区里的牌当【无懈可击】使用。","双雄":"摸牌阶段结束时，你可以弃置一张牌，本回合你可以将一张与此牌颜色不同的牌当【决斗】使用。结束阶段，你获得弃牌堆中于此回合内对你造成过伤害的牌。","叛侵":"出牌阶段结束时，或弃牌阶段结束时，你可以将本阶段你因弃置进入弃牌堆且仍在弃牌堆的牌当【南蛮入侵】使用，然后若此牌目标数不小于这些牌的数量，你执行并移除〖蛮王〗的最后一项。","君威":"每回合限一次，你可以将两张相同颜色的牌当【无懈可击】使用，此【无懈可击】生效后，你可以为目标普通锦囊牌额外指定至多两个目标。","国色":"出牌阶段限一次，你可以将一张 ♦ 牌当【乐不思蜀】使用，或移动场上一张【乐不思蜀】。","图南":"出牌阶段限一次，你可以令一名其他角色观看牌堆顶一张牌，然后该角色选择一项：1.使用此牌（无距离限制）；2.将此牌当【杀】使用。","坚垒":"你可以将装备区内的黑色/红色牌当【杀】/【闪】使用或打出。你的装备栏内每有一种花色，你的攻击范围+1，若包含四种花色，其他角色计算与你的距离+1。","垦伤":"你可以将至少两张牌当【杀】使用，然后目标可以改为等量的角色。你以此法使用的【杀】结算后，若这些牌数大于此牌造成的伤害，你摸一张牌。","壮魄":"你可以将牌面信息中有【杀】字的牌当【决斗】使用。你可以移去任意枚“擎”，弃置目标等量的牌；若此【决斗】指定了有“擎”的角色为目标，则你摸一张牌且此【决斗】伤害+1。","奇袭":"你可以将一张黑色牌当【过河拆桥】使用；你以此法用非基本牌转化的【过河拆桥】不能被响应。","奉迎":"限定技，出牌阶段，你可以选择一名角色并令其攻击范围内的所有其他角色须将一张手牌当做【无中生有】对其使用。若该角色体力上限为全场最大，此回合结束时你获得一个额外的回合。","奋武":"准备阶段，你可以摸一张牌并展示之，然后你可以将此牌当【决斗】或牌名字数相同与此牌相同的基本牌使用。","妙剑":"出牌阶段限一次，你可以将基本牌当刺【杀】（无次数限制）、非基本牌当【无中生有】使用。","威临":"每回合限一次，你可以将一张牌当任意一种【杀】或【酒】使用。此牌指定目标后，你令其所有与此牌颜色相同的手牌均视为【杀】直到回合结束。","孤厉":"每回合限一次，你可以将所有手牌当一张无视目标防具、无次数限制且不计入次数的【杀】使用。此牌结算结束后，你可将手牌摸至体力上限，然后若此牌未造成过伤害，你失去1点体力。","寇钞":"每轮每项限一次，你可以将一张牌当【杀】/【火攻】/【过河拆桥】使用，然后将此项改为最后不因使用而置入弃牌堆的基本牌或普通锦囊牌，然后若所有项均为基本牌，将所有项改为【顺手牵羊】。","巧力":"出牌阶段各限一次，你可以选择一项：1.将一张武器牌当【决斗】使用，此牌造成伤害后，你摸并分配与之攻击范围等量张牌；2.将一张非武器装备牌当【决斗】使用且不能被响应，然后可移动场上一张装备牌。","帷幕":"黑色锦囊牌对你无效；你可以将黑色非锦囊牌当【借刀杀人】使用。","帼色":"当一名角色受伤状态变化后，若其判定区里没有【乐不思蜀】，你可以将你或其一张牌当作【乐不思蜀】置入其判定区，然后你摸两张牌。每轮限一次，有【乐不思蜀】判定生效后，你可令此【乐不思蜀】改为跳过弃牌阶段。","异勇":"当你受到其他角色使用【杀】造成的伤害后，若你的装备区里有武器牌，你可以获得此【杀】，然后将此【杀】当普【杀】对其使用（若其装备区里没有武器牌，此【杀】对其造成的伤害+1）。","引弓":"出牌阶段限一次，你可以收回装备区的武器牌。本回合你使用一张攻击范围大于此牌的武器牌后，你可以将手牌中收回的这张牌当一张无次数限制的【杀】使用。","待发":"其他角色回合结束时，若其本回合获得过除其以外角色的牌，你可以将一张牌当无距离限制的刺【杀】对其使用。","忠恩":"一名角色的结束阶段，若你本回合失去或获得过手牌，你可以将一张【杀】当【无中生有】对其使用，或使用一张无距离限制的【杀】。","急救":"你的回合外，你可以将一张红色牌当【桃】使用。","恃力":"出牌阶段限一次，你可以将一张手牌中的装备牌当【决斗】使用。","恤民":"宗族技，限定技，出牌阶段，你可以将一张牌当【五谷丰登】对任意名其他角色使用。","惑众":"所有角色出牌阶段限一次，该角色可以将一张黑色非锦囊牌当【兵粮寸断】置于其判定区，然后令你摸两张牌。","慎断":"当你的黑色非锦囊牌因弃置而置入弃牌堆后，你可以将此牌当【兵粮寸断】使用（无距离限制）。","战绝":"出牌阶段，你可以将所有手牌（至少一张）当【决斗】使用，此【决斗】结算结束后，你和因此【决斗】受伤的角色各摸一张牌。若你本阶段因此至少摸过三张牌，本回合〖战绝〗失效。","才望":"当有牌被响应时，若你为使用者或响应者，且两张牌颜色相同，你可以弃置另一方一张牌。 你可以将每个区域最后一张牌按对应规则使用或打出：手牌区 – 【闪】；装备区 – 【无懈可击】；判定区 – 【杀】。","才濡":"你可将两张颜色不同的牌当作【火攻】、【铁索连环】、【无中生有】使用。（每回合每种牌名限两次）","扩谏":"出牌阶段限一次，你可以将任意张不同花色的牌当【无中生有】使用，此【无中生有】摸牌数+X（X为你以此法使用的花色数）。","扫庭":"转换技，阳：你可以将一张伤害牌当【决斗】使用；阴：你可以将一张伤害牌当【酒】使用。若你以此法使用牌指定了已受伤角色为目标，你摸一张牌。","拒关":"出牌阶段限一次，你可以将一张手牌当【杀】或【决斗】使用。若受到此牌伤害的角色未在你的下回合开始前对你造成过伤害，你的下个摸牌阶段摸牌数+2。","招图":"每轮限一次，你可以将一张红色非锦囊牌当做【乐不思蜀】使用，此回合结束后，目标执行一个手牌上限-2的回合。","择主":"若你的手牌数全场最多，你可以将所有手牌当一张无距离次数限制的【杀】对至少半数角色使用；此牌于结算中被第二次抵消时，抵消角色获得之。","挟众":"准备阶段，你可以令场上半数角色（向上取整）依次选择并执行一项：1.摸两张牌，失去1点体力；2.将两张牌当【杀】使用；然后你可以令另一名角色执行两次被选择较多的一项。","探锋":"准备阶段，你可弃置一名其他角色区域内的一张牌，然后其可选择一项：1. 受到你造成的1点火焰伤害，其令你跳过一个阶段；2. 将一张牌当【杀】对你使用。","敢决":"出牌阶段限一次，你可以将一张装备区的牌当不计入次数且无距离次数限制的【杀】使用，若目标角色没有与此【杀】花色相同的手牌，其不可响应此【杀】。","斩钉":"你可以将任意张牌当【杀】使用并令你手牌上限-1，若此【杀】：造成伤害，你将手牌数调整至手牌上限；未造成伤害，此【杀】不计入次数。","断粮":"你可以将一张黑色非锦囊牌当【兵粮寸断】使用。若你于当前回合内未造成过伤害，你使用【兵粮寸断】无距离限制。","显武":"当你受到其他角色造成的伤害后，你可以弃置一张牌，直到本轮结束，你可以将一张红色牌当【杀】对其使用，且你对其使用牌无距离限制。","晖云":"你可以将一张牌当【火攻】使用，然后你于此牌结算结束后选择一项（每项每轮限一次），令目标选择是否执行：1.使用展示牌，然后重铸所有手牌；2.使用一张手牌，然后重铸展示牌；3.摸一张牌。","智绝":"转换技，出牌阶段，阳：你可将牌堆顶的一张牌当【火攻】使用；阴：将一种颜色的手牌置入弃牌堆（每种颜色每回合限一次），然后可视为使用其中一张基本牌或普通锦囊牌。若未造成伤害，〖知天〗数值-1（至少为1）并摸两张牌。","暗杀":"其他角色回合开始时，你可以将一张牌当刺【杀】对其使用，此牌结算后，其计算与你距离视为1直到本轮结束。","暴袭":"每轮各限一次，当一次性至少两张基本牌/非基本牌进入弃牌堆后，你可以减1点体力上限并将一张手牌当【决斗】/【杀】使用。","朝凤":"你可以将【杀】当【闪】、【闪】当任意【杀】使用或打出。每回合限两次，当你以此法使用的牌结算结束后，你可以与至多三名角色共同拼点，赢的角色视为对所有没赢的角色使用一张火【杀】。","武圣":"你可以将一张红色牌当【杀】使用或打出。你使用♦【杀】无距离限制。","武威":"出牌阶段限一次，你可以将一种颜色的所有手牌当【杀】使用（无距离次数限制）并依次选择X次（X为用于转化的类别数）：1.摸一张牌；2.目标角色本回合非锁定技失效；3.此技能本回合可发动次数+1。若执行了所有项，此【杀】伤害+1。","武娘":"你可以将一张非基本牌当无距离限制且不可响应的【杀】使用。然后你获得一名目标角色的一张牌，若不为基本牌，你可以失去1点体力然后令所有角色的〖镇南〗视为未发动过。","武神":"你可以将 ♥ 牌当【杀】使用或打出，你以此法使用【杀】无距离次数限制且不能被响应。","泥首":"锁定技，当你装备区里的牌进入弃牌堆后，你选择一项：1.将此牌当【闪电】使用；2.本阶段结束时，你与一名全场手牌数最少的角色交换手牌且本阶段内你无法选择此项。","清冷":"其他角色回合结束时，若其体力值与手牌数之和大于等于X，你可将一张牌当无距离限制的冰【杀】对其使用。若你首次对其发动此技能，你摸一张牌（X为上一张被使用牌点数的个位数）。","渴血":"每回合限一次，你可以将任意张非伤害牌当一张需等量【闪】抵消的【杀】使用，若此【杀】造成伤害且目标未使用【闪】响应，你可以吸取其1点体力上限。","溃击":"出牌阶段限一次，你可以将一张黑色基本牌当【兵粮寸断】对你使用，然后摸一张牌。若如此做，你可以对体力值最大的一名其他角色造成2点伤害，若其因此进入濒死状态，你可令另一名体力值最少的角色回复1点体力。","激昂":"当你使用【决斗】时，你可以失去1点体力，额外选择一个目标。当你使用【决斗】或红色【杀】指定目标后，或成为【决斗】或红色【杀】的目标后，你摸一张牌。出牌阶段限一次，你可以将所有手牌当【决斗】使用。","火计":"你可以将一张红色牌当【火攻】使用。","灭害":"你可以将两张牌当无距离次数限制的刺【杀】使用，然后此流程中正面朝上失去过♠牌且已受伤的角色各摸两张牌并回复1点体力。","炎锋":"奋武技，出牌阶段，你可以将一张牌当火【杀】使用。若此【杀】未造成伤害且仅指定唯一目标，你令目标选择一项：1.对你造成1点伤害；2.令你摸一张牌，本回合你对其使用的下一张【杀】无效。","烈刃":"当你每回合首次使用【杀】指定唯一目标后，你可以与其拼点，赢的角色于此【杀】结算后将所有手牌当【南蛮入侵】使用。","焚险":"出牌阶段限一次，你可以令一名角色选择一项：1.其将你或其场上的一张牌当【决斗】对一名除你以外的角色使用；2.你视为对其使用一张【火攻】。","煮酒":"你可以将至少X+1张牌当【酒】使用（X为你本回合使用【酒】次数），若不均为♣，此技能本回合失效。","狩敌":"每回合限一次，你可以将一张♦牌当无距离次数限制的【杀】使用。你使用的【杀】可以额外指定至多X个目标，然后本次对所有目标均造成过伤害，你摸X张牌（X为场上体力值小于等于你的角色数，且至多为4）。","狩星":"你可以将X张牌当一张不计次数的【杀】对一名攻击范围外的角色使用（X为你计算与该角色的距离）。","狩骊":"你可以将场上的一张进攻马当【杀】（无次数限制）、防御马当【闪】使用或打出。因此失去坐骑的其他角色本回合非锁定技失效，你与其本回合受到的伤害+1且改为雷电伤害。","猘锋":"每回合限X次（X为游戏人数），你根据手牌数与体力值的差值，你可以将：正，任意张黑色牌当无次数限制的【酒】使用；零，任意张牌当【决斗】对至多两名目标使用；负，一张红色牌当无距离限制的任意【杀】使用或打出，并摸牌至体力上限。","玦碎":"每名角色限一次，当一名角色进入濒死状态时，你可以令其选择是否回复体力至1点并废除所有装备栏。若其如此做，本局游戏其可以将黑色非基本牌当无次数限制的【杀】使用或打出。","理贤":"当你受到伤害后，你可将一张牌当【无中生有】使用。当你以此法使用过三种不同牌名的锦囊牌后，此技能于你的结束阶段也可发动。","看破":"你可以将一张黑色牌当【无懈可击】使用。你使用的【无懈可击】不能被响应。","破竹":"出牌阶段，你可以将一张手牌当【出其不意】使用，若此【出其不意】未造成伤害，此技能无效直到回合结束。","破阵":"每回合各限一次，你可以将至少半数手牌（向下取整），当无次数的【杀】或【决斗】使用，然后因此受到伤害的角色本回合不能使用手牌。当你首次因此【决斗】受到伤害时，防止之，然后你失去此技能，变更势力至魏，获得〖靖谋〗。","砺锋":"你可以将一张本回合未被使用过的颜色的手牌当不计次数的【杀】或【无懈可击】使用。","离叛":"结束阶段结束时，你可以变更势力，然后摸X张牌并执行一个额外的出牌阶段（X为势力与你相同的其他角色数）。此阶段结束时，所有势力与你相同的其他角色可以将一张牌当【决斗】对你使用。","离渊":"你可以将一张对应装备栏已被废除的装备牌当【杀】使用或打出（无距离次数限制）。当你以此法使用或打出牌时，你摸一张牌。","穿心":"一名角色结束阶段，你可以将一张牌当伤害值+X的【杀】使用（X为目标角色本回合回复过的体力值）。","立牧":"出牌阶段，你可以将一张♦牌当【乐不思蜀】对自己使用，然后回复1点体力；你的判定区有牌时，你对攻击范围内的其他角色使用牌无距离次数限制。","竭勇":"你可以将手牌中最后一张红色牌当【杀】使用或打出。","策断":"出牌阶段限一次，你可以令一名角色攻击范围内所有角色议事（须包含你），然后你将议事结果颜色的所有手牌（无结果视为所有颜色）当一张无次数限制的任意【杀】对其使用。若造成伤害，你摸一张牌。","精弓":"你可以将装备牌当无距离限制的【杀】使用，此【杀】的伤害基数值改为X（X为你至第一名目标角色的距离且至多为5）。","纵掠":"出牌阶段限一次，你可以将一张牌当【杀】使用。当你使用【杀】对目标角色造成伤害后，若实体牌不为【杀】或没有实体牌，你可以获得其每个区域各一张牌。","绝武":"你可以将点数为2的牌当伤害牌或【水淹七军】使用（每回合每种牌名限一次）。当你得到其他角色的牌后，这些牌的点数视为2。","罡拳":"若你使用的上一张牌为锦囊，你可以将一张装备牌当指定相邻角色为目标的火【杀】使用；否则，你可以将一张锦囊牌当【决斗】使用。","翊赞":"你可以将两张牌当任意一张基本牌使用或打出。","肃疾":"已受伤角色的出牌阶段开始时，你可以将一张黑色牌当【杀】使用，若其受到此【杀】伤害，你获得其一张牌。","良缘":"每轮各限一次，你可以将全场所有「灵杉」当【酒】、「玉树」当【桃】使用。","花火":"出牌阶段限一次，你可以将一张红色手牌当无次数限制的【杀】使用。若目标有“硝引”牌，此【杀】可改为指定所有有“硝引”牌的角色为目标。","荡疆":"转换技，阳：你可以将一张非伤害牌当【无中生有】使用；阴：你可以将一张非伤害牌当无距离限制的任意【杀】使用。若你以此法使用牌指定了未受伤角色为目标，你摸一张牌。","蔽扞":"一名角色受到【杀】的伤害时，你可以令你或其将手牌弃至当前体力值，令此【杀】伤害-1。","蔽蒙":"出牌阶段限一次，你可以将X张手牌当任意一张基本牌或普通锦囊牌使用（X为你的体力值）。","虎侯":"你可将装备牌当【杀】使用或打出，此【杀】造成伤害+1。当你参与【决斗】时，其他角色不能打出【杀】。你因【决斗】造成伤害+X（X为你以此法打出【杀】的次数）。","蛇矛":"出牌阶段限一次，你可以将两张手牌当一张无距离限制的【杀】使用。","蛮嗣":"出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。","西向":"出牌阶段各限一次，你可以将至少X张牌当【杀】或【决斗】对一名角色使用（无距离次数限制，X为所有角色本回合使用基本牌数+1）。此牌结算后，若其体力值：大于你的手牌数，你摸一张牌；大于你的体力值，你回复1点体力，然后获得其一张牌。","观势":"出牌阶段限一次，你可以将【杀】当【火攻】对任意名角色使用，当此牌未对其中一名角色造成伤害时，此牌对剩余角色视为【决斗】结算。","解围":"你可将一张装备区里的牌当【无懈可击】使用。当你翻面后，若你的武将牌正面朝上，你可以弃置一张牌，然后移动场上一张牌。","解悬":"转换技，限定技，阳：你可以将一张红色牌当【顺手牵羊】使用；阴：你可以将一张黑色牌当【过河拆桥】使用。","解腕":"每个准备阶段，你可以减1点体力上限或移除两张“谷”，然后你可以将一张手牌当距离限制为X的【顺手牵羊】使用（X为你的“谷”数，至少为1）。每个结束阶段，若你的“谷”数与手牌数相同且你的体力上限不为全场唯一最多，你加1点体力上限。","论势":"当你需要使用【无懈可击】抵消其他角色对除其外的角色使用的普通锦囊牌时，若你手牌中的红色和黑色牌数相等，你可以将一张手牌当不可被响应的【无懈可击】使用。","诛害":"其他角色的结束阶段，若其本回合造成过伤害，你可以将一张手牌当【杀】或【过河拆桥】对其使用（无距离限制）。","谗逆":"出牌阶段限一次，你可以交给一名其他角色任意张手牌，然后该角色可以将X张手牌当一张【决斗】使用（X至多为你以此法交给其的牌数），其此使用【决斗】：造成伤害后，其摸X张牌；受到伤害后，你弃置所有手牌。","谬焰":"转换技，阳：你可以将一张黑色牌当【火攻】使用，若此牌造成伤害，你获得本阶段展示过的所有手牌；阴：你可以将一张黑色牌当【火攻】使用，若此牌未造成伤害，本轮本技能失效。","赋绘":"你可将两张手牌当作任意一张基本牌或普通锦囊牌使用（每种牌名每回合限一次），若两张手牌的花色组合为本回合首次，你摸一张牌。","轮战":"出牌阶段，你可以将任意张牌当一张【决斗】使用（至多为5，且本回合不可重复）。若你因此对唯一目标造成了伤害，你可以摸X张牌，然后你本回合不能再对其发动此技能（X为本回合你使用牌指定其为目标的次数）。","轻寇":"结束阶段，你可以摸一张牌并展示之，然后你可以将此牌当【杀】或牌名字数与你体力值相同的普通锦囊牌使用。","辘辘":"若你没有手牌，你可以将其他角色的一张牌当【决斗】使用；指定目标后所有角色同时选择是否展示并交给你一张手牌。","迁附":"转换技，出牌阶段，阳：你可以将一张黑色牌当【过河拆桥】使用；阴，你可以将一张红色牌当【火攻】使用。结算结束后，你可以将因此弃置的牌置于牌堆顶。","违忤":"出牌阶段限一次，你可以将一张红色牌当无距离限制的【顺手牵羊】使用。","连环":"出牌阶段，你可以将一张♣牌当【铁索连环】使用或重铸。你使用【铁索连环】可以额外指定一个目标。","连讨":"出牌阶段开始时，你可令一名其他角色选择一种颜色，然后你展示所有手牌，并依次将此颜色的手牌当【决斗】对其使用直到有一方进入濒死状态，然后你摸X张牌（X为你本次造成伤害数）。若其没有因此受到伤害，你摸一张牌，本回合手牌上限+1且不能使用【杀】。","逆乱":"体力值大于你的角色的结束阶段，若其此回合使用过【杀】，你可以将一张黑色牌当【杀】对其使用。","选备":"出牌阶段限一次，你可以选择一名其他角色区域内的一张牌，令其将此牌当无距离限制的【杀】对你使用，若此【杀】未对你造成伤害，你摸一张牌，否则你摸两张牌。","逐北":"出牌阶段各限一次，你可以选择一名其他角色，令其将至少X张牌当【杀】或【决斗】对你使用（X为本回合被使用基本牌数+1）。若你因此受到伤害后，你可获得伤害牌；否则，你回复1点体力，然后可与其交换手牌。","酒仙":"你使用【酒】无次数限制，你可以将多目标锦囊牌当【酒】使用。","酒池":"你可以将一张♠手牌当【酒】使用。你使用【酒】无次数限制。当你使用【酒】【杀】造成伤害后，本回合〖崩坏〗失效。","醉锋":"出牌阶段限X次（X为你的体力上限），你可以弃置一个花色的唯一手牌并选择一名角色，你观看其的手牌并展示其中一张。若弃置牌与展示牌花色相同，你对其造成1点火焰伤害。其可以将此牌当【酒】对你使用。","重身":"你可以将一张你本轮得到的红色牌当【闪】使用。","鏖斗":"当你获得牌时，你可以将一张牌当【决斗】使用。","长标":"出牌阶段限一次，你可以将任意张手牌当【杀】使用（无距离限制），若此【杀】造成过伤害，此阶段结束时，你摸等量的牌。","长醉":"你的【酒】对一回合内的【杀】均生效；你可以将装备牌当【酒】使用。","闪袭":"出牌阶段每名角色限一次，你可以将一张应机牌当【决斗】对一名角色使用。","问天":"你可以将牌堆顶的牌当【无懈可击】/【火攻】使用，若此牌不为黑色/红色，此技能于本轮内失效；每回合限一次，你的任意阶段开始时，你可以观看牌堆顶五张牌，然后将其中一张牌交给一名其他角色，其余牌以任意顺序置于牌堆顶或牌堆底。","阻进":"每回合每种牌名限一次，若你未受伤或体力值不为最低，你可以将一张基本牌当【杀】使用或打出；若你已受伤，你可以将一张基本牌当【闪】或【无懈可击】使用或打出。","雄莽":"你可以将任意张花色不同的手牌当【杀】使用，此【杀】目标数上限等于用于转化的牌数。此【杀】结算结束后，若此【杀】：未造成伤害，你减1点体力上限；造成伤害，此阶段你使用【杀】的次数上限+1。","雌黄":"当前回合角色对唯一目标使用的牌被抵消后，你可以将一张牌当一张本轮你未使用过的属性【杀】或单一目标普通锦囊牌对使用者使用且此牌不能被响应。","霸关":"连招技（单目标牌+武器牌），你可以将至多X张手牌当一张【杀】使用（X为此武器牌的牌名字数），伤害基数等于你用于转化的牌数。","飞径":"你可以将一张伤害类锦囊牌当【杀】使用或打出；每回合限两次，当你使用【杀】指定唯一目标时，你可以令你与其一条路径之间的所有角色同时展示并依次弃置一张手牌，然后你可以选择一种颜色，弃置此颜色牌的角色成为此【杀】的额外目标。","骁袭":"你可以将一张黑色牌当【杀】使用或打出。","骑射":"你可以将一张装备牌当【酒】使用；你的手牌上限与攻击范围+X（X为你装备区里的牌数）。","龙怒":"转换技，出牌阶段开始时，你可以摸一张牌，阳：失去1点体力，你此阶段可以将红色牌当无距离限制的火【杀】使用或打出；阴：减1点体力上限，你此阶段可以将锦囊牌当无次数限制的雷【杀】使用或打出。","龙胆":"你可以将一张【杀】当【闪】、【闪】当【杀】使用或打出。每阶段限一次，当你以此法使用或打出牌结算结束后，你摸两张牌。","龙魂":"你可以将至多两张你的同花色的牌按以下规则使用或打出：♥当【桃】，♦当火【杀】，♣当【闪】，♠当【无懈可击】。若你因此转换两张牌：红色，此牌回复或伤害基数+1；黑色，你弃置当前回合角色一张牌。"},"def":["亢掌","仁王","伺机","侵扰","倾国","军神","剑歌","君威","坚垒","威临","急救","才望","扫庭","朝凤","武圣","武神","渴血","煮酒","狩骊","猘锋","玦碎","看破","砺锋","离渊","竭勇","翊赞","良缘","虎侯","解围","论势","赋绘","酒仙","酒池","重身","长醉","问天","阻进","飞径","骁袭","骑射","龙胆","龙魂"],"atk":["丹心","举盟","乘变","乱击","乱掠","介绫","伺怠","伺盗","佯疾","俟奋","偕举","击虚","勘破","历勇","厉众","双雄","叛侵","国色","图南","垦伤","壮魄","奇袭","奉迎","奋武","妙剑","孤厉","寇钞","巧力","帷幕","帼色","异勇","引弓","待发","忠恩","恃力","恤民","惑众","慎断","战绝","才濡","扩谏","拒关","招图","择主","挟众","探锋","敢决","斩钉","断粮","显武","晖云","智绝","暗杀","暴袭","武威","武娘","泥首","清冷","溃击","激昂","火计","灭害","炎锋","烈刃","焚险","狩敌","狩星","理贤","破竹","破阵","离叛","穿心","立牧","策断","精弓","纵掠","绝武","罡拳","肃疾","花火","荡疆","蔽扞","蔽蒙","蛇矛","蛮嗣","西向","观势","解悬","解腕","诛害","谗逆","谬焰","轮战","轻寇","辘辘","迁附","违忤","连环","连讨","逆乱","选备","逐北","醉锋","鏖斗","长标","闪袭","雄莽","雌黄","霸关","龙怒"],"conv":["历勇","扫庭","智绝","荡疆","解悬","谬焰","迁附","龙怒"]};
+
+const S = {
+  got: [null, null, null, null],   // {skill, combo} | null
+  cards: [],                        // 当前展示的两个技能名
+  curCombo: -1,
+  replaceIdx: null,
+  xh: 1,                           // 目标已损失体力
+  pick: -1                         // 随机高亮的起始项
+};
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+
+/* ---------- 撤回 ---------- */
+const UNDO = [];
+function pushUndo(){
+  UNDO.push(JSON.stringify(S));
+  if(UNDO.length > 30) UNDO.shift();
+}
+function undo(){
+  if(!UNDO.length){ toast('没有可撤回的操作'); return; }
+  Object.assign(S, JSON.parse(UNDO.pop()));
+  renderSlots(); renderCards(); renderCq();
+  toast('已撤回上一步');
+}
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+const OWNED = () => new Set(S.got.filter(Boolean).map(g=>g.skill));
+
+/* ---------- 点墨：已得技能格 ---------- */
+function renderSlots(){
+  const box = $('slots');
+  box.innerHTML = '';
+  const owned = OWNED();
+  const order = [0,1,2,3].filter(i=>S.got[i])
+    .sort((x,y)=>{
+      const dx = (DATA.skills[S.got[x].skill] || '').length;
+      const dy = (DATA.skills[S.got[y].skill] || '').length;
+      return dx - dy || (S.got[x].skill < S.got[y].skill ? -1 : 1); // 描述字数少的在前
+    })
+    .concat([0,1,2,3].filter(i=>!S.got[i]));                        // 空格排在后面
+  order.forEach(i=>{
+    const g = S.got[i];
+    const el = document.createElement('div');
+    el.className = 'slot' + (g?' filled':'') + (S.replaceIdx===i?' mark':'')
+                 + (S.cards.length && !g ? ' pulse':'');
+    if(g){
+      const head = document.createElement('div');
+      head.className = 'shead';
+      const n = document.createElement('div');
+      n.className = 'sn'; n.textContent = g.skill;
+      head.appendChild(n);
+      if(DATA.conv.indexOf(g.skill) >= 0){
+        const yy = document.createElement('div');
+        yy.className = 'yy';
+        yy.textContent = g.yin ? '阴' : '阳';
+        head.appendChild(yy);
       }
-      t.textContent = msg;
-      t.classList.add('show');
-      clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.remove('show'), 1900);
-    }
-
-    const SKILL_LIBRARY = [
-      "〖孤厉〗出牌阶段限一次，你可以将所有手牌当做一张无视防具的【杀】使用。此牌结算结束后，若此牌造成过伤害，你可以失去1点体力然后将手牌摸至X张（X为你的体力上限）。",
-      "〖酒池〗你可以将一张♠手牌当做【酒】使用。你使用【酒】无次数限制，你使用的受【酒】影响的【杀】造成伤害后，本回合“崩坏”失效。",
-      "〖乱掠〗出牌阶段，你可以将X张【杀】当做【顺手牵羊】对一名本阶段未被指定为【顺手牵羊】目标的角色使用（X为你以此法使用过【顺手牵羊】的次数），你使用的【顺手牵羊】无法被响应。",
-      "〖妙剑〗出牌阶段限一次，你可以将一张基本牌当做刺【杀】使用，或将一张非基本牌当做【无中生有】使用。",
-      "〖滔乱〗你可将一张牌当做任意一张基本牌或普通锦囊牌使用（此牌不得是本局游戏你以此法使用过的牌），然后令一名其他角色选择一项：1.交给你一张与你以此法使用的牌类别不同的牌；2.你失去1点体力，本回合内“滔乱”无效。",
-      "〖延势〗限定技，你可以将一张【杀】当做【决斗】、【兵临城下】或智囊牌使用或打出。",
-      "〖阻进〗每回合每种牌名限一次。若你未受伤或体力值不为最低，你可将一张基本牌当做【杀】使用或打出；若你已受伤，你可将一张基本牌当做【闪】或【无懈可击】使用或打出。",
-      "〖霸关〗连招技（单目标牌+武器牌），你可以将至多X张手牌当作一张【杀】使用（X为你装备的武器牌的牌名字数）。此【杀】的基础伤害等于你以此法转化牌数。",
-      "〖暴袭〗每轮各限一次，当至少两张基本牌/非基本牌一次性进入弃牌堆后，你可以减1点体力上限，将一张手牌当【决斗】/无次数限制的【杀】使用。",
-      "〖北伐〗出牌阶段，你可以弃置任意张手牌，然后令一名角色展示等量张手牌，若如此做，你可以将其展示牌中一张与你弃置的牌牌名相同的牌当无次数限制的【杀】使用，然后你可以重复此流程。",
-      "〖笔心〗每名角色的准备阶段和结束阶段，你可以声明一种类别并摸三张牌（每种类别限一次），将所有此类别手牌当你本轮未使用过的基本牌使用。",
-      "〖蔽蒙〗出牌阶段限一次，你可以将X张手牌当一张基本牌或普通锦囊牌使用（X为你的体力值）。",
-      "〖才望〗你可以将最后一张：手牌当【闪】使用或打出；装备区里的牌当【无懈可击】使用；判定区里的牌当【杀】使用或打出。当有牌被响应后，若你为使用者或响应者，且这两张牌的颜色相同，你可以弃置对方一张牌。",
-      "〖承启〗你可以将至少两张手牌当一张你本回合未使用过且牌名字数不大于X的基本牌或普通锦囊牌使用，若转化后的牌的牌名字数为X，你令一名角色摸一张牌（X为转化前的牌的牌名字数之和）。",
-      "〖长标〗出牌阶段限一次，你可以将任意张手牌当一张无距离限制的【杀】使用，若此【杀】对目标角色造成伤害，此阶段结束时，你摸等量张牌。",
-      "〖称贤〗出牌阶段限两次，你可以将一张手牌当一张你本回合未以此法使用过的普通锦囊牌使用，以此法转化的普通锦囊牌须与原牌名的牌合法目标角色数相同。",
-      "〖穿心〗一名角色的结束阶段，你可以将一张牌当伤害+X的【杀】使用（X为目标角色本回合回复的体力值）。",
-      "〖辞应〗每回合限一次，你可以将至少X张牌当任意基本牌使用或打出（X为本回合未进入过弃牌堆的花色数且至少为1）。此牌结算流程结束后，若本回合所有花色的牌均进入过弃牌堆，你将手牌摸至体力上限。",
-      "〖丹心〗你可以将X张牌当【推心置腹】使用（X为此技能本回合发动次数），你须展示获得和给出的牌，以此法得到♥牌的角色回复1点体力并摸一张牌，此牌结算后，本回合你计算与此牌目标的距离+1。",
-      "〖地逝〗限定技，出牌阶段开始时，若你已受伤，你可以将所有手牌当无距离限制的【杀】使用，此【杀】造成的伤害为转化所用牌数。",
-      "〖断粮〗你可以将一张黑色非锦囊牌当【兵粮寸断】使用；若你本回合未造成过伤害，你使用【兵粮寸断】无距离限制。",
-      "〖焚险〗出牌阶段限一次，你可以令一名角色选择一项：1.将你或其场上的一张牌当【决斗】对一名除你外的角色使用；2.你视为对其使用一张【火攻】。",
-      "〖抚循〗出牌阶段限一次，你可以获得或交给一名其他角色一张手牌，若其手牌数与你相同且本阶段仅因此法变化过，你可以将一张牌当任意基本牌使用。",
-      "〖父魂〗你可以将两张牌当【杀】使用或打出。你使用的转化【杀】目标角色只能使用颜色相同的手牌响应；你于出牌阶段使用【杀】造成伤害后，你本回合获得“武圣”和“咆哮”。",
-      "〖赋绘〗每回合每种牌名限一次，你可以将两张手牌当一张基本牌或普通锦囊牌使用，若这两张牌的花色组合为本回合首次，你可以摸一张牌。",
-      "〖罡拳〗若你使用的上一张牌为“炁”，你可以将一张装备牌当指定相邻角色为目标的火【杀】使用；否则，你可以将一张锦囊牌当【决斗】使用。",
-      "〖敢决〗出牌阶段限一次，你可以将装备区里的一张牌当无距离次数限制的【杀】使用，若目标角色没有与此【杀】花色相同的手牌，其不能响应此【杀】，否则其展示手牌。",
-      "〖耕读〗出牌阶段开始时，你可以亮出牌堆顶四张牌，并选择一种颜色的牌获得：<黑色>当你本阶段使用黑色牌后，你摸两张牌，本回合这些牌无法使用或打出且不计入手牌上限；<红色>你可以将一张红色牌当作一张本回合未使用过的普通锦囊牌使用（每个分支至多发动X次，X为你本次未因此获得的牌数）。",
-      "〖孤厉〗出牌阶段限一次，你可以将所有手牌当做一张无视防具的【杀】使用。此牌结算结束后，若此牌造成过伤害，你可以失去1点体力然后将手牌摸至X张（X为你的体力上限）。",
-      "〖蛊惑〗每回合每种类别限一次，你可以扣置一张手牌当任意基本牌或普通锦囊牌使用，手牌数大于你的角色依次选择是否质疑，然后翻开此牌，若为：假，此牌作废且选择不质疑的角色各交给你一张手牌；真，质疑的角色依次失去1点体力并获得“恚怒”（你必须质疑“蛊惑”）。",
-      "〖国色〗出牌阶段限一次，你可以选择一项：1.将一张♦牌当【乐不思蜀】使用；2.弃置一张♦牌并弃置场上的一张【乐不思蜀】。若如此做，你摸一张牌。",
-      "〖悍捷〗其他角色的回合开始时，若其体力值不小于你，你可以将一张黑色手牌当任意伤害牌对其使用。",
-      "〖虎侯〗与你【决斗】的角色不能打出【杀】。你可以将一张装备牌当【杀】使用或打出，此【杀】或以此法响应的【决斗】伤害+X（X为此次你以此法使用或打出的装备牌数）。",
-      "〖晖云〗你可以将一张牌当【火攻】使用，结算完成后，你选择本轮未选择过的一项，令目标角色选择是否执行：1.摸一张牌：2.使用一张手牌，然后重铸其展示的牌；3.使用其展示的牌，然后重铸所有手牌。",
-      "〖画策〗出牌阶段限一次，你可以将一张手牌当任意上轮为被使用过的普通锦囊牌使用。",
-      "〖花火〗出牌阶段限一次，你可以将一张红色手牌当无次数限制的火【杀】使用。若目标有“硝引”牌，你可以将此【杀】的目标改为所有有“硝引”牌的角色。",
-      "〖火计〗你可以将一张红色牌当【火攻】使用。你的【火攻】改为令目标展示随机手牌，你弃置与其展示牌颜色相同的手牌以造成伤害。",
-      "〖惑众〗所有角色出牌阶段限一次，该角色可以将一张黑色非锦囊牌当【兵粮寸断】置于其判定区内，然后令你摸两张牌。",
-      "〖激昂〗出牌阶段限一次，你可以将所有手牌当【决斗】使用。你使用【决斗】选择目标时，你可以失去1点体力，额外指定一个目标。当【决斗】或红色【杀】被使用后，若你为使用者或目标，你摸一张牌。",
-      "〖急救〗你于回合外可以将一张红色牌当【桃】使用。",
-      "〖剑歌〗每回合限一次，你可以将一张非基本牌当无距离次数限制的【杀】使用或打出。若此时为你的回合外，你摸一张牌。",
-      "〖渐营〗出牌阶段限一次，你可以将一张牌当任意一张基本牌使用，此牌花色视为本阶段你使用的上一张牌的花色（没有则不变）。当你于出牌阶段使用牌时，若此牌与你于此阶段使用的上一张牌花色或点数相同，则你可以摸一张牌。",
-      "〖矫诏〗出牌阶段限一次，你可以展示一张手牌，然后令一名距离最近的其他角色声明一种基本牌的牌名，本回合你可以将此牌当声明的牌使用（不能指定自己为目标）。",
-      "〖解腕〗每个准备阶段，你可以减1点体力上限或移去两张「谷」，将一张手牌当距离限制为X的【顺手牵羊】使用（X为「谷」的数量且至少为1）。每个结束阶段，若「谷」与你的手牌数相同且你的体力上限不为全场唯一最大，你加1点体力上限。",
-      "〖解围〗你可以将装备区里的一张牌当【无懈可击】使用；当你翻面至正面朝上时，你可以弃置一张手牌，然后可以移动场上的一张牌。",
-      "〖解悬〗限定技，转换技，你可以将一张①红色牌当【顺手牵羊】②黑色牌当【过河拆桥】使用。",
-      "〖介绫〗出牌阶段每种花色限一次，你可以将两张花色不同的手牌当无距离与次数限制的【杀】使用。若此【杀】对目标角色造成过伤害，则其失去1点体力，否则其获得1个“生妒”标记。",
-      "〖酒池〗你可以将一张♠手牌当做【酒】使用。你使用【酒】无次数限制，你使用的受【酒】影响的【杀】造成伤害后，本回合“崩坏”失效。",
-      "〖拒关〗出牌阶段限一次，你可将一张手牌当【杀】或【决斗】使用。直到你的下回合开始前，若以此法受到伤害的角色未对你造成过伤害，你的下个摸牌阶段摸牌数+2。",
-      "〖玦碎〗每名角色限一次，当一名角色进入濒死状态时，你可以令其选择是否回复体力至1点并废除装备区。若其如此做，其本局游戏可以将黑色非基本牌当无次数限制的【杀】使用或打出。",
-      "〖看破〗你可以将一张黑色牌当【无懈可击】使用。你的【无懈可击】不能被响应。",
-      "〖绝武〗出牌阶段，你可以将一张点数为2的牌当任意伤害牌使用（每回合每种牌名限一次）。你从其他角色区域内获得的手牌点数均视为2。",
-      "〖垦伤〗你可以将至少两张牌当【杀】使用，然后可以将目标改为等量名角色。若这些牌数大于此牌造成的伤害，你摸一张牌。",
-      "〖匡谏〗你可以将一张装备牌当任意基本牌使用（目标不能为你且无次数限制），结算后目标角色使用此装备牌。",
-      "〖立牧〗出牌阶段，你可以将一张♦牌当【乐不思蜀】对你使用，然后你回复1点体力；若你的判定区里有牌，则你对攻击范围内的其他角色使用牌无次数和距离限制。",
-      "〖累卵〗你可以将X张牌当一张你本轮未使用过的基本牌使用。若你因此失去最后的手牌，你摸两张牌，从本回合弃牌堆中获得一张普通锦囊牌，然后此技能失效直到你下次受到伤害后。（X为处于连环状态的角色数且至少为1）",
-      "〖砺锋〗你可以将一张本回合未被所有角色使用过的颜色的手牌当【无懈可击】或不计入次数的【杀】使用。",
-      "〖理贤〗当你受到伤害后，你可将一张牌当【无中生有】使用。",
-      "〖连环〗你可以将一张♣牌当【铁索连环】使用或重铸，你使用【铁索连环】可以多指定一名角色为目标。",
-      "〖连讨〗出牌阶段开始时，你可以令一名其他角色选择一种颜色，然后你展示所有手牌并依次将此颜色的手牌当【决斗】对其使用，直到有一方进入濒死状态，然后你摸X张牌（X为你此法造成的伤害值）。若其未因此受到伤害，你摸一张牌、本回合手牌上限+1且不能使用【杀】。",
-      "〖谲兵〗你可以将一张非【杀】手牌当【杀】使用，目标角色仅能将一张非【闪】手牌当【闪】使用来响应；此【杀】造成伤害后无视次数；结算后你和唯一目标依次可以使用一张转化所用的牌。",
-      "〖精弓〗你可以将装备牌当无距离限制的【杀】使用，此【杀】对目标角色造成的伤害改为X（X为你与其的距离且至多为5）。",
-      "〖军神〗你可以将一张红色牌当【杀】使用或打出，你的♦【杀】无距离限制，♥【杀】最大目标+1。以此法使用的【杀】造成伤害时，你可以弃置受伤角色装备区所有牌，然后你选择一项执行X次：1.弃置其一张手牌；2.此伤害+1（X为其因此失去的装备数）。",
-      "〖龙魂〗你可以至多两张：♥牌当【桃】/♦当火【杀】/♠当【无懈可击】/♣当【闪】使用或打出；当你因此一次性转化两张牌：黑色，你弃置当前回合角色的一张牌；红色，此牌造成的伤害或回复的体力+1。",
-      "〖领戍〗若你当前回合没有造成或受到过伤害，你可以将一张非基本牌当基本牌使用或打出。你每回合首次造成或受到伤害后，可以随机获得一张本回合弃牌堆的牌。",
-      // 新增技能库
-      "〖龙裔〗你可以将所有手牌当任意一张基本牌使用或打出。若其中有：锦囊牌，你摸一张牌；装备牌，此牌不可被响应。",
-      "〖乱击〗你可以将两张花色相同的手牌当【万箭齐发】使用；你使用【万箭齐发】可令目标-1。",
-      "〖轮战〗出牌阶段，你可以将至多五张牌当【决斗】使用（不能为本回合你选择过的数量）。若此牌仅指定了一名目标角色，你可以于对其造成伤害后摸X张牌，然后你本回合不能再对其发动此技能（X为你本回合使用牌指定其为目标的次数）。",
-      "〖论势〗当你需要对其他角色使用的正在对除其外的目标角色进行结算的普通锦囊牌使用【无懈可击】时，若你两种颜色的手牌数相同，你可以展示手牌并将一张手牌当不可被响应的【无懈可击】使用。",
-      "〖蛮嗣〗出牌阶段限一次，你可以将所有手牌当【南蛮入侵】使用；当一名角色受到【南蛮入侵】的伤害后，你摸一张牌。",
-      "〖灭害〗你可以将两张牌当无次数距离限制的刺【杀】使用，然后在此过程中正面失去♠牌且已受伤的角色摸两张牌并回复1点体力。",
-      "〖谬焰〗转换技，你可以将一张黑色牌当【火攻】使用，若此牌①造成伤害，你获得本阶段展示过的所有手牌；②未造成伤害，此技能本轮失效。",
-      "〖默识〗结束阶段，你可以依次将一张手牌当你本回合出牌阶段使用过的第一、二张基本牌或普通锦囊牌使用。",
-      "〖离渊〗你可以将一张对应装备栏已被废除的装备牌当无距离次数限制的【杀】使用或打出，然后摸一张牌。",
-      "〖妙弦〗若你手牌中只有一张：黑色牌，你可以将此牌当一张本回合未因此使用过的普通锦囊牌使用；红色牌，则你使用此牌后摸一张牌。",
-      "〖泥首〗锁定技，当你装备区里的牌进入弃牌堆后，你选择一项：1.将此牌当【闪电】使用；2.本阶段结束时，你与一名全场手牌数最少的角色交换手牌且本阶段内你无法选择此项。",
-      "〖奇策〗出牌阶段限一次，你可以将所有手牌当任意一张普通锦囊牌使用。",
-      "〖奇袭〗你可以将一张黑色牌当【过河拆桥】使用；你以此法用非基本牌转化的【过河拆桥】不能被响应。",
-      "〖侵扰〗其他角色的出牌阶段开始时，你可以将一张牌当【决斗】对其使用，结算流程中若其手牌中有可以打出的【杀】，其须打出响应，否则其展示所有手牌。",
-      "〖逆乱〗体力值大于你的角色的结束阶段，若其本回合使用过【杀】，你可以将一张黑色牌当【杀】对其使用。",
-      "〖倾国〗你可以将一张黑色牌当【闪】使用或打出。",
-      "〖轻狡〗群势力技，出牌阶段各限一次，你可以将一张牌当【推心置腹】/【趁火打劫】对一名手牌数大于/小于你的角色使用。",
-      "〖仁王〗每回合限一次，你可以将你的一张连接牌当【桃】使用。",
-      "〖设座〗准备阶段，你可以选择一项，令本回合下次拼点结束后没赢的角色执行：1.依次弃置两张牌，不足则失去等量体力；2.横置并受到1点火焰伤害；3.将所有手牌当一张普通锦囊牌使用。出牌阶段限一次，你可以摸一张牌并拼点。",
-      "〖十计〗一名角色的结束阶段，若其本回合未造成伤害，你可以声明一张普通锦囊牌（每轮每种牌名限一次），然后其可以将一张牌当你声明的牌使用（其不能对自己使用）。",
-      "〖双雄〗摸牌阶段结束时，你可以弃置一张牌，然后本回合你可以将一张与之颜色不同的牌当【决斗】使用。结束阶段，你获得本回合对你造成伤害的牌。",
-      "〖神机〗每回合限一次，以你为唯一目标的黑色牌结算后，你可以将场上一张装备牌当未以此法使用过的延时锦囊牌使用（均使用过后重置）；此类锦囊牌在判定区内同时拥有被转化的装备牌的效果。",
-      "〖骑射〗你可以将一张装备牌当作【酒】使用。你的手牌上限+X（X为你装备区牌数量）。",
-      "〖神君〗当一名角色使用【杀】或普通锦囊牌时，你展示所有与此牌同名的手牌，然后本阶段结束时，你可以将「神君」牌数张牌当任意「神君」牌使用。",
-      "〖破竹〗出牌阶段，你可以将一张手牌当【出其不意】使用，若此【出其不意】未造成伤害，此技能失效直到回合结束。",
-      "〖思锐〗出牌阶段限一次，你可以将一张牌当与此牌牌名字数相等的基本牌或普通锦囊牌使用（无距离和次数限制）。",
-      "〖念恩〗你可以将一张牌当任意基本牌使用或打出，然后若你以此法转化后的牌不为红色普通【杀】，则直到此回合结束，你视为拥有“马术”且不能发动本技能。",
-      "〖誓仇〗每回合各限一次，出牌阶段，你可以将一张红色/黑色牌当无次数限制的【杀】使用（若为本回合第二次发动，需选择与上一次相同的目标角色），除非目标角色弃置一张装备牌/黑色手牌，否则其不能响应此【杀】。",
-      "〖图南〗出牌阶段限一次，你可以令一名其他角色观看牌堆顶的一张牌，然后其选择一项：1.使用此牌（无距离限制）；2.将此牌当【杀】使用。",
-      "〖狩星〗你可以将X张牌当一张不计次数的【杀】对一名攻击范围外的角色使用（X为你计算与该角色的距离）。",
-      "〖慎断〗当你的牌因弃置而置入弃牌堆时，你可以将其中一张黑色非锦囊牌当无距离限制的【兵粮寸断】使用，然后你可以重复此流程。",
-      "〖伺怠〗限定技，出牌阶段，你可以将所有基本牌当一张【杀】使用。若这些基本牌中有：【桃】，此【杀】造成伤害后受伤角色减1点体力上限；【闪】，此【杀】的目标需额外弃置一张基本牌方可响应。",
-      "〖巧力〗出牌阶段各限一次：1.你可以将一张武器牌当【决斗】使用，此牌对目标角色造成伤害后，你摸与之攻击范围等量张牌，然后可以分配其中任意张牌；2.你可以将一张非武器装备牌当【决斗】使用且此牌不能被响应，然后于结束阶段移动场上一张装备牌。",
-      "〖威临〗每回合限一次，你可以将一张牌当任意一种【杀】或【酒】使用，此牌目标角色与此牌颜色相同的手牌视为【杀】直到回合结束。",
-      "〖伺盗〗出牌阶段限一次，当你使用一张牌结算结束后，若此牌与你本回合使用的上一张牌有相同的目标角色，你可以将一张手牌当【顺手牵羊】对其中一名相同的目标角色使用（须合法）。",
-      "〖肃纲〗出牌阶段开始时，你可以进行判定并获得判定牌，然后选择至多两项：1.本回合可以将此牌当任意伤害牌使用；2.展示一张手牌，然后本回合所有角色均只能使用点数在判定牌与展示牌之间的手牌；3.本回合获得“行殇”",
-      "〖叛侵〗出牌阶段结束时或弃牌阶段结束时，你可以将弃牌堆中你本阶段弃置的牌当【南蛮入侵】使用。当此牌指定目标后，若目标数不小于转化此牌的牌数，你执行并移除“蛮王”的最后一项，然后加1点体力上限并回复1点体力。",
-      "〖先着〗魏势力技，你可以将一张普通锦囊牌当无次数限制的【杀】使用，此【杀】对唯一目标造成伤害后，你视为使用一张仅指定其为目标的原锦囊牌。",
-      "〖武威〗出牌阶段限一次，你可将一种颜色的所有手牌当无次数和距离限制的【杀】使用，其中的牌每有一种类型你可选择一项并执行一次：1.摸一张牌；2.目标角色本回合非锁定技失效；3.此技能本回合可多发动一次。若此【杀】执行了所有选项，则此【杀】伤害+1。",
-      "〖武圣〗你可以将一张红色牌当【杀】使用或打出。你使用的♦【杀】无距离限制。",
-      "〖西向〗出牌阶段各限一次，你可以将至少X张牌当一张无距离次数限制的【杀】/【决斗】使用（X为所有角色本回合已使用过基本牌的次数+1）。若目标角色的体力值大于你的：手牌数，你摸一张牌；体力值，你回复1点体力，然后获得其一张牌。",
-      "〖违忤〗出牌阶段限一次，你可以将一张红色牌当无距离限制的【顺手牵羊】使用。",
-      "〖凶侠〗出牌阶段，你可以将两张牌当【决斗】对两名其他角色使用，然后此牌结算结束后，若此牌对所有目标角色均造成过伤害，此技能本回合失效。",
-      "〖恤民〗宗族技，限定技，你可以将一张牌当【五谷丰登】对任意名其他角色使用。",
-      "〖帷幕〗黑色锦囊牌对你无效；你可以将黑色非锦囊牌当【借刀杀人】使用。",
-      "〖问天〗每回合限一次，你的任意阶段开始时，你可以观看牌堆顶五张牌，然后将其中一张牌交给一名其他角色，其余牌以任意顺序置于牌堆顶或牌堆底；你可以将牌堆顶的牌当【无懈可击】/【火攻】使用，若此牌不为黑色/红色，本技能于本轮内失效；。",
-      "〖武娘〗你可以将一张非基本牌当无距离限制且不能被响应的【杀】使用，然后获得一名目标角色的一张牌，若此牌为非基本牌，你可以失去1点体力，然后令所有角色的“镇南”视为未发动过。",
-      "〖轻狡〗群势力技，出牌阶段各限一次，你可以将一张牌当【推心置腹】/【趁火打劫】对一名手牌数大于/小于你的角色使用。",
-      "〖偕举〗出牌阶段限一次，你可以选择任意名本回合成为过牌目标的角色，令其各可以将一张黑色牌当【杀】使用。",
-      "〖引杀〗你可以将所有手牌当【借刀杀人】使用，目标角色须使用【杀】（没有则将所有手牌当【杀】使用）。",
-      "〖宴杀〗准备阶段，你可以视为使用一张以任意名角色为目标的【五谷丰登】，结算后所有非目标角色依次可以将一张装备牌当【杀】对其中一名目标角色使用（无距离限制）。",
-      "〖圆融〗回合结束时，你可以依次将本回合进入弃牌堆的一张黑色牌、红色牌当作任意普通锦囊牌、任意基本牌使用。",
-      "〖战绝〗出牌阶段，你可以将所有手牌当【决斗】使用，然后你和因此受伤的角色各摸一张牌。若你本阶段因此技能而摸过至少三张牌，此技能本阶段失效。",
-      "〖武神〗你可以将一张♥牌当无距离和次数限制且不能被响应的【杀】使用或打出。",
-      "〖智绝〗转换技，出牌阶段，你可以①将牌堆顶的一张牌当【火攻】使用；②将一种颜色的手牌置入弃牌堆（每回合每种颜色限一次），视为使用其中一张基本牌或普通锦囊牌。",
-      "〖斩钉〗你可以将任意张牌当【杀】使用并令你手牌上限-1，若此【杀】：造成伤害，你将手牌数调整至手牌上限；未造成伤害，此【杀】不计入次数。",
-      "〖昭文〗出牌阶段开始时，你可以展示所有手牌。若如此做，你本回合：可以将其中的黑色牌当任意一张普通锦囊牌使用（每种牌名每回合限一次）；使用其中的红色牌时摸一张牌。",
-      "〖制图〗你可以将至少两张点数之和等于13的牌当任意普通锦囊牌使用。",
-      "〖诏图〗每轮限一次，你可以将一张红色非锦囊牌当【乐不思蜀】使用，此回合结束后，目标执行一个手牌上限-2的额外回合。",
-      "〖佯疾〗准备阶段，或你的体力值变化过的阶段结束时，你可以使用一张牌。若此牌未造成伤害，你可以将一张♠️牌当做【乐不思蜀】对当前回合角色使用。",
-      "〖壮魄〗你可将牌面信息中有【杀】字的牌当【决斗】使用，若你拥有“擎”，则此【决斗】指定目标后，你可以移去任意枚“擎”，然后令其弃置等量的牌；若此【决斗】指定了有“擎”的角色为目标，则此伤害+1。",
-      "〖义烈〗你可以将两张颜色相同的手牌当任意基本牌使用（与本轮以此法使用过的牌牌名相同的基本牌除外）。",
-      "〖煮酒〗你可以将至少X张牌当【酒】使用（X为你本回合使用过的【酒】的数量+1）。若这些牌的花色不均为♣，此技能本回合失效。",
-      "〖雌黄〗当前回合角色对唯一目标使用的牌被抵消后，你可以将一张牌当一张本轮你未使用过的属性【杀】或单一目标普通锦囊牌对使用者使用且此牌不能被响应。",
-      "〖纵势〗出牌阶段，你可以展示一张基本牌或普通锦囊牌，选择至多X名角色（X为与此牌花色相同的其他手牌数），将此花色的其他手牌当展示的牌对选择的角色使用。",
-      "〖辟奇〗出牌阶段限两次，你可以视为对一名本阶段未以此法选择过的角色使用一张无距离限制的【顺手牵羊】，与目标距离1以内的角色本回合可以将一张【闪】当【无懈可击】使用。",
-      "〖冲坚〗吴势力技，你可以将一张装备牌当【酒】或无距离限制且无视防具的任意属性的【杀】使用，此【杀】造成伤害后，你获得受伤角色装备区里的X张牌（X为此次伤害的伤害值）。",
-      "〖君威〗每回合限一次，你可以将两张同颜色牌当【无懈可击】使用，生效后你可以为目标普通锦囊牌选择另外至多两名额外目标角色。",
-      "〖狩骊〗你可以将场上一张进攻/防御坐骑当【杀】（无次数限制）/【闪】使用或打出，以此法失去坐骑牌的其他角色本回合非锁定技失效，你与其受到的伤害+1且视为雷电伤害。",
-      "〖雄莽〗你可以将任意张花色各不同的手牌当【杀】使用，此【杀】可选择的目标数等于转化所用的花色数。若此【杀】未造成伤害，你减1点体力上限（至多减至1）。",
-      "〖猘锋〗每回合限X次（X为游戏人数），若你的手牌数：大于体力值，你可将至少一张黑色牌当无次数限制的【酒】使用；小于体力值，你可将一张红色牌当无距离限制的【杀】使用或打出，然后将手牌摸至体力上限；等于体力值，你可将至少一张牌当【决斗】对至多两名角色使用。",
-      "〖诛害〗其他角色的结束阶段，若其本回合造成过伤害，你可以将一张手牌当【杀】或【过河拆桥】对其使用。",
-      "〖历勇〗转换技，出牌阶段，你可以①将一张你本回合未使用过的花色的牌当【决斗】使用；②摸一张牌，令一名角色视为对你使用一张【决斗】。",
-      "〖博洽〗每回合限一次，你可以将三张牌当一张基本牌或非伤害普通锦囊牌使用，若这三张牌的花色或类型均不同，你令一名角色将手牌调整至其体力上限，然后此技能视为未发动过。",
-      "〖纵掠〗出牌阶段限一次，你可以将一张牌当【杀】使用。当你使用【杀】造成伤害后，若对应的实体牌不为【杀】或为虚拟【杀】，你可以获得受伤角色每个区域里各一张牌。"
-    ];
-
-    const TOTAL_SLOTS = 5;
-    let slotsState = Array(TOTAL_SLOTS).fill(null).map(() => ({
-      skillText: null,
-      locked: false,
-      yinYang: '阳'
-    }));
-
-    let currentModalSkills = [];
-    const slotsContainer = document.getElementById('slotsContainer');
-    const drawBtn = document.getElementById('drawBtn');
-    const resetBtn = document.getElementById('resetBtn');
-    const modal = document.getElementById('skillModal');
-    const modalSkillOptions = document.getElementById('modalSkillOptions');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-
-    function getSelectedSkillTexts() {
-      return slotsState.filter(slot => slot.skillText !== null).map(slot => slot.skillText);
-    }
-
-    function drawTwoRandomSkills() {
-      const selectedTexts = getSelectedSkillTexts();
-      const availablePool = SKILL_LIBRARY.filter(skill => !selectedTexts.includes(skill));
-      if (availablePool.length === 0) {
-        showToast('所有技能均已被选择，无法继续抽取。');
-        return [];
+      if(S.cards.length){                       // 只有抽出新卡时才提示可交换
+        const tag = document.createElement('div');
+        tag.className = 'swap';
+        tag.textContent = S.replaceIdx===i ? '再点取消' : '点击可交换';
+        head.appendChild(tag);
       }
-      if (availablePool.length === 1) {
-        return [availablePool[0]];
-      }
-      const shuffled = [...availablePool].sort(() => Math.random() - 0.5);
-      return [shuffled[0], shuffled[1]];
-    }
-
-    function findFirstEmptySlotIndex() {
-      return slotsState.findIndex(slot => slot.skillText === null);
-    }
-
-    function fillSkillToEmptySlot(skillText) {
-      const emptyIndex = findFirstEmptySlotIndex();
-      if (emptyIndex === -1) {
-        showToast('没有空位，请先清除某个技能框或重置。');
-        return false;
-      }
-      slotsState[emptyIndex].skillText = skillText;
-      renderAllSlots();
-      return true;
-    }
-
-    function clearSlotAndShift(index) {
-      if (slotsState[index].locked) return;
-      slotsState[index].skillText = null;
-      const remainingSkills = [];
-      for (let i = index + 1; i < TOTAL_SLOTS; i++) {
-        if (slotsState[i].skillText !== null) {
-          remainingSkills.push(slotsState[i].skillText);
+      const d = document.createElement('div');
+      d.className = 'sd'; d.textContent = DATA.skills[g.skill] || '';
+      el.appendChild(head); el.appendChild(d);
+      el.addEventListener('click', ()=>{
+        if(!S.cards.length && DATA.conv.indexOf(g.skill) >= 0){
+          g.yin = !g.yin;                          // 阳 ⇄ 阴
+          renderSlots();
+          toast('〖' + g.skill + '〗已转为「' + (g.yin ? '阴' : '阳') + '」');
+          return;
         }
-      }
-      for (let i = index + 1; i < TOTAL_SLOTS; i++) {
-        slotsState[i].skillText = null;
-      }
-      let currentIdx = index;
-      for (let skill of remainingSkills) {
-        if (currentIdx < TOTAL_SLOTS) {
-          slotsState[currentIdx].skillText = skill;
-          currentIdx++;
+        if(S.cards.length){
+          S.replaceIdx = S.replaceIdx === i ? null : i;
+          renderSlots();
+          if(S.replaceIdx !== null) toast('已选中〖'+g.skill+'〗，再点一张新技能完成替换');
+        }else{
+          S.replaceIdx = S.replaceIdx === i ? null : i;
+          renderSlots();
         }
-      }
-      for (let i = currentIdx; i < TOTAL_SLOTS; i++) {
-        slotsState[i].skillText = null;
-      }
-      renderAllSlots();
-    }
-
-    function toggleLock(index) {
-      slotsState[index].locked = !slotsState[index].locked;
-      renderAllSlots();
-    }
-
-    function toggleYinYang(index) {
-      const current = slotsState[index].yinYang;
-      slotsState[index].yinYang = (current === '阳' ? '阴' : '阳');
-      renderAllSlots();
-    }
-
-    function resetAll() {
-      slotsState = Array(TOTAL_SLOTS).fill(null).map(() => ({
-        skillText: null,
-        locked: false,
-        yinYang: '阳'
-      }));
-      renderAllSlots();
-      closeModal();
-    }
-
-    function closeModal() {
-      modal.classList.remove('active');
-      currentModalSkills = [];
-    }
-
-    function parseSkill(fullText) {
-      const match = fullText.match(/^〖([^〗]+)〗(.*)$/);
-      if (match) {
-        return { name: match[1], desc: match[2].trim() };
-      }
-      return { name: '未知', desc: fullText };
-    }
-
-    function escapeHtml(s) {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function highlightSkill(text) {
-      let out = escapeHtml(text);
-      // 【】内牌名
-      out = out.replace(/【[^】]*】/g, m => `<span class="tag-pai">${m}</span>`);
-      // 花色符号
-      out = out.replace(/[♠♣]️?/g, '<span class="suit-black">$&</span>');
-      out = out.replace(/[♥♦]️?/g, '<span class="suit-red">$&</span>');
-      // 牌类别词，长词优先避免被短词截断
-      const kinds = ['黑色非锦囊牌', '普通锦囊牌', '非基本牌', '非锦囊牌', '基本牌',
-        '锦囊牌', '装备牌', '判定牌', '展示牌', '连接牌', '武器牌', '坐骑牌',
-        '任意张手牌', '任意张牌', '黑色牌', '红色牌'];
-      const kindRe = new RegExp(kinds.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
-      out = out.replace(kindRe, m => `<span class="tag-kind">${m}</span>`);
-      return out;
-    }
-
-    function openModalWithSkills(skills) {
-      if (!skills || skills.length === 0) return;
-      currentModalSkills = skills;
-      modalSkillOptions.innerHTML = '';
-      skills.forEach(skillText => {
-        const { name, desc } = parseSkill(skillText);
-        const card = document.createElement('div');
-        card.className = 'skill-card';
-        card.innerHTML = `<div class="skill-name">${escapeHtml(name)}</div><div class="skill-desc">${highlightSkill(desc)}</div>`;
-        card.addEventListener('click', (e) => {
-          e.stopPropagation();
-          handleSkillSelect(skillText);
-        });
-        modalSkillOptions.appendChild(card);
       });
-      modal.classList.add('active');
+    }else{
+      el.textContent = '空';
     }
+    box.appendChild(el);
+  });
+  const nOwn = owned.size;
+  $('dmRight').textContent = '已得 ' + nOwn + ' / 4 · 可抽 ' + countCombos() + ' 组';
+  document.querySelectorAll('.slot').forEach(s=>{
+    if(S.replaceIdx!==null){ s.classList.remove('pulse'); }
+  });
+}
 
-    function handleSkillSelect(skillText) {
-      if (getSelectedSkillTexts().includes(skillText)) {
-        showToast('该技能已被选择，请重新抽取。');
-        closeModal();
-        return;
-      }
-      const success = fillSkillToEmptySlot(skillText);
-      if (success) {
-        closeModal();
-      } else {
-        closeModal();
-      }
+/* ---------- 可抽组合 ---------- */
+const pairKey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+const isDef = n => DATA.def.indexOf(n) >= 0;
+
+function candidates(){
+  const owned = OWNED();
+  const rec = new Set(S.got.filter(Boolean).map(g=>g.combo));
+  const okPair = (a, b) => a !== b && !rec.has(pairKey(a, b))
+                          && !owned.has(a) && !owned.has(b);   // 已拥有的技能不再出现
+  const out = [];                        // 有序对：第一个来自防／攻，第二个必为攻
+  DATA.def.forEach(a=>{ DATA.atk.forEach(b=>{ if(okPair(a, b)) out.push([a, b]); }); });
+  DATA.atk.forEach(a=>{ DATA.atk.forEach(b=>{ if(okPair(a, b)) out.push([a, b]); }); });
+  return out;
+}
+
+function countCombos(){
+  const seen = new Set();
+  candidates().forEach(p=>seen.add(pairKey(p[0], p[1])));
+  return seen.size;
+}
+
+function draw(){
+  const pairs = candidates();
+  if(!pairs.length){ toast('没有可抽的组合了，先重置'); return; }
+  const fromDef = pairs.filter(p=>isDef(p[0]));
+  const fromAtk = pairs.filter(p=>!isDef(p[0]));
+  const pool = fromDef.length ? fromDef : (fromAtk.length ? fromAtk : fromDef);  // 第一张必为防
+  const p = pool[Math.floor(Math.random()*pool.length)];
+  pushUndo();
+  S.curCombo = pairKey(p[0], p[1]);
+  S.cards = [p[0], p[1]];
+  S.replaceIdx = null;
+  renderSlots(); renderCards();
+}
+
+function renderCards(){
+  const box = $('cards');
+  box.innerHTML = '';
+  if(!S.cards.length) return;
+  const owned = OWNED();
+  const full = S.got.filter(Boolean).length >= 4;
+  S.cards.forEach(name=>{
+    const has = owned.has(name);
+    const c = document.createElement('div');
+    c.className = 'card' + (has?' off':'');
+    const n = document.createElement('div');
+    n.className = 'cn';
+    n.textContent = name;
+    if(has){
+      const t = document.createElement('span');
+      t.className = 'tag'; t.textContent = '已拥有';
+      n.appendChild(t);
     }
-
-    function renderSkillBoxContent(skillBox, skillText, isEmpty, isFifth) {
-      skillBox.innerHTML = '';
-      if (skillText) {
-        const { name, desc } = parseSkill(skillText);
-        const nameDiv = document.createElement('div');
-        nameDiv.className = 'skill-name-display';
-        nameDiv.textContent = name;
-        const descDiv = document.createElement('div');
-        descDiv.className = 'skill-desc-display';
-        descDiv.innerHTML = highlightSkill(desc);
-        skillBox.appendChild(nameDiv);
-        skillBox.appendChild(descDiv);
-        skillBox.classList.remove('empty');
-      } else {
-        skillBox.classList.add('empty');
-        const emptyDiv = document.createElement('div');
-        emptyDiv.className = 'empty-text';
-        emptyDiv.textContent = isFifth ? '滞留区' : '—— 空 ——';
-        skillBox.appendChild(emptyDiv);
-      }
+    const d = document.createElement('div');
+    d.className = 'cd'; d.textContent = DATA.skills[name] || '';
+    c.appendChild(n); c.appendChild(d);
+    if(!has){
+      c.addEventListener('click', ()=>take(name, full));
     }
+    box.appendChild(c);
+  });
+}
 
-    function renderAllSlots() {
-      if (!slotsContainer) return;
-      slotsContainer.innerHTML = '';
-      for (let i = 0; i < TOTAL_SLOTS; i++) {
-        const slot = slotsState[i];
-        const row = document.createElement('div');
-        row.className = 'slot-row';
-        if (i === 4) {
-          row.classList.add('滞留区');
-        }
+function take(name, full){
+  if(full && S.replaceIdx === null){
+    toast('已满 4 个：先点上方一个已有技能，再选新技能替换');
+    return;
+  }
+  if(S.replaceIdx !== null){
+    S.got[S.replaceIdx] = {skill:name, combo:S.curCombo, yin:false};
+  }else{
+    const i = S.got.findIndex(g=>!g);
+    if(i < 0){ toast('已满 4 个'); return; }
+    S.got[i] = {skill:name, combo:S.curCombo, yin:false};
+  }
+  pushUndo();
+  S.cards = []; S.curCombo = -1; S.replaceIdx = null;
+  renderSlots(); renderCards();
+  const n = 4 - S.got.filter(Boolean).length;
+  toast('获得〖' + name + '〗 · 空置 ' + n + ' 格 → 摸 ' + n + ' 张');
+}
 
-        const leftCombined = document.createElement('div');
-        leftCombined.className = 'left-combined-cell';
+$('drawBtn').addEventListener('click', draw);
+$('undoBtn').addEventListener('click', undo);
+$('resetBtn').addEventListener('click', ()=>{
+  pushUndo();
+  S.got = [null,null,null,null]; S.cards = []; S.curCombo = -1; S.replaceIdx = null;
+  renderSlots(); renderCards();
+  toast('已重置');
+});
 
-        const lockCell = document.createElement('div');
-        lockCell.className = 'lock-cell';
-        if (slot.locked) lockCell.classList.add('locked-state');
-        lockCell.textContent = slot.locked ? '锁' : '解';
-        lockCell.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleLock(i);
-        });
+/* ---------- 春秋笔 ---------- */
+const STEPS = [
+  {k:'起', d:'失去 <em>1</em> 点体力'},
+  {k:'承', d:'摸 <em>{x}</em> 张牌（已损失体力值）'},
+  {k:'转', d:'回复 <em>1</em> 点体力'},
+  {k:'合', d:'弃置 <em>{x}</em> 张手牌（不足则全弃）'}
+];
 
-        const yinyangCell = document.createElement('div');
-        yinyangCell.className = 'yinyang-cell';
-        if (slot.yinYang === '阴') yinyangCell.classList.add('yin-state');
-        yinyangCell.textContent = slot.yinYang;
-        yinyangCell.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleYinYang(i);
-        });
+function renderCq(){
+  const box = $('steps');
+  box.innerHTML = '';
+  $('xhVal').textContent = S.xh;
+  STEPS.forEach((st, i)=>{
+    const row = document.createElement('div');
+    row.className = 'st' + (i===S.pick ? ' first' : '');
+    const n = document.createElement('span'); n.className='idx'; n.textContent = i+1;
+    const k = document.createElement('span'); k.className='k'; k.textContent = st.k;
+    const d = document.createElement('span'); d.className='d';
+    d.innerHTML = st.d.replace('{x}', S.xh);
+    row.appendChild(n); row.appendChild(k); row.appendChild(d);
+    box.appendChild(row);
+  });
+}
 
-        leftCombined.appendChild(lockCell);
-        leftCombined.appendChild(yinyangCell);
+$('pickBtn').addEventListener('click', ()=>{
+  S.pick = Math.floor(Math.random()*4);
+  renderCq();
+  toast('随机选项：' + STEPS[S.pick].k);
+});
+document.querySelectorAll('.step-btn').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    S.xh = Math.max(0, Math.min(6, S.xh + (+b.dataset.d)));
+    renderCq();
+  });
+});
 
-        const skillBox = document.createElement('div');
-        skillBox.className = 'skill-box';
-        renderSkillBoxContent(skillBox, slot.skillText, !slot.skillText, i === 4);
-        
-        skillBox.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (slot.skillText && !slot.locked) {
-            clearSlotAndShift(i);
-          }
-        });
-
-        row.appendChild(leftCombined);
-        row.appendChild(skillBox);
-        slotsContainer.appendChild(row);
-      }
-    }
-
-    drawBtn.addEventListener('click', () => {
-      if (findFirstEmptySlotIndex() === -1) {
-        showToast('五个技能框已满，请先清除或重置。');
-        return;
-      }
-      const newSkills = drawTwoRandomSkills();
-      if (newSkills.length === 0) return;
-      openModalWithSkills(newSkills);
-    });
-
-    resetBtn.addEventListener('click', resetAll);
-    closeModalBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
-
-    renderAllSlots();
-  })();
-  </script>
+/* ---------- 启动 ---------- */
+renderSlots(); renderCards(); renderCq();
+</script>
 <a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
 </body>
 </html>

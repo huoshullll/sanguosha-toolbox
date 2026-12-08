@@ -1,650 +1,387 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>神姜维</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            touch-action: pan-y;
-        }
-        
-        body {
-            font-family: 'Microsoft YaHei', sans-serif;
-            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
-            color: #fff;
-            overflow-x: hidden;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding: 10px;
-        }
-        
-        .container {
-            width: 100%;
-            max-width: 800px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            min-height: 100vh;
-        }
-        
-        .left-panel {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            border-radius: 10px;
-            padding: 15px;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-        }
-        
-        .tianren {
-            font-size: 24px;
-            font-weight: bold;
-            text-align: center;
-            color: #ffcc00;
-            text-shadow: 0 0 10px rgba(255, 204, 0, 0.7);
-        }
-        
-        .counter {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        
-        .counter-value {
-            font-size: 36px;
-            font-weight: bold;
-            margin: 10px 0;
-            color: #4cd964;
-        }
-        
-        .counter-controls {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-        
-        .counter-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: none;
-            background: #4a5568;
-            color: white;
-            font-size: 24px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .counter-btn:active {
-            transform: scale(0.95);
-            background: #2d3748;
-        }
-        
-        .clear-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 14px;
-            transition: all 0.2s;
-        }
-        
-        .clear-btn:active {
-            transform: scale(0.95);
-            background: #c0392b;
-        }
-        
-        .right-panel {
-            width: 100%;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            background: rgba(0, 0, 0, 0.6);
-            border-radius: 10px;
-            padding: 15px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-            min-height: 500px;
-        }
-        
-        .mode-selection {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        
-        .mode-btn {
-            background: #3498db;
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
-            font-size: 18px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .mode-btn:active {
-            transform: scale(0.95);
-            background: #2980b9;
-        }
-        
-        .card-categories {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            gap: 10px;
-            overflow-y: auto;
-            margin-bottom: 10px;
-        }
-        
-        .category {
-            display: flex;
-            flex-direction: column;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-            padding: 10px;
-            overflow: hidden;
-        }
-        
-        .category-title {
-            text-align: center;
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            color: #ffcc00;
-            padding-bottom: 5px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        .card-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 5px;
-            justify-content: center;
-        }
-        
-        .card-item {
-            background: rgba(255, 255, 255, 0.15);
-            padding: 10px 8px;
-            border-radius: 5px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s;
-            user-select: none;
-            flex: 1;
-            min-width: 70px;
-            max-width: 120px;
-        }
-        
-        .card-item.selected {
-            background: #3498db;
-            box-shadow: 0 0 8px rgba(52, 152, 219, 0.7);
-        }
-        
-        .card-item:active {
-            transform: scale(0.98);
-        }
-        
-        .add-card {
-            background: rgba(46, 204, 113, 0.3);
-            color: #2ecc71;
-            font-weight: bold;
-        }
-        
-        .card-controls {
-            display: flex;
-            justify-content: space-between;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        
-        .control-btn {
-            flex: 1;
-            background: #9b59b6;
-            color: white;
-            border: none;
-            padding: 10px;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        
-        .control-btn:active {
-            transform: scale(0.95);
-            background: #8e44ad;
-        }
-        
-        .control-btn.clear-selected {
-            background: #e74c3c;
-        }
-        
-        .control-btn.clear-selected:active {
-            background: #c0392b;
-        }
-        
-        .selected-count {
-            text-align: center;
-            font-size: 18px;
-            padding: 10px;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            background: rgba(0, 0, 0, 0.5);
-            border-radius: 5px;
-            margin-top: 10px;
-        }
-        
-        .nine-warning {
-            color: #ff6b6b;
-            font-weight: bold;
-            animation: pulse 1.5s infinite;
-            margin-top: 5px;
-        }
-        
-        @keyframes pulse {
-            0% { opacity: 0.7; }
-            50% { opacity: 1; }
-            100% { opacity: 0.7; }
-        }
-        
-        /* 横屏优化 */
-        @media (orientation: landscape) {
-            .container {
-                flex-direction: row;
-                height: 100vh;
-            }
-            
-            .left-panel {
-                width: 20%;
-                flex-direction: column;
-                justify-content: flex-start;
-                height: 100%;
-            }
-            
-            .tianren {
-                margin-top: 20px;
-                margin-bottom: 30px;
-            }
-            
-            .counter {
-                margin: 20px 0;
-            }
-            
-            .right-panel {
-                width: 80%;
-                height: 100%;
-            }
-            
-            .card-categories {
-                flex-direction: row;
-                margin-bottom: 70px;
-            }
-            
-            .category {
-                flex: 1;
-            }
-            
-            .card-list {
-                flex-direction: column;
-                flex-wrap: nowrap;
-                overflow-y: auto;
-                max-height: 300px;
-            }
-            
-            .card-controls {
-                position: absolute;
-                bottom: 70px;
-                left: 15px;
-                right: 15px;
-            }
-            
-            .selected-count {
-                position: absolute;
-                bottom: 10px;
-                left: 15px;
-                right: 15px;
-            }
-        }
-        
-        /* 大屏幕优化 */
-        @media (min-width: 768px) {
-            .container {
-                height: 100vh;
-            }
-            
-            .left-panel {
-                width: 20%;
-                flex-direction: column;
-                justify-content: flex-start;
-            }
-            
-            .tianren {
-                margin-top: 20px;
-                margin-bottom: 30px;
-            }
-            
-            .counter {
-                margin: 20px 0;
-            }
-            
-            .right-panel {
-                width: 80%;
-            }
-            
-            .card-categories {
-                flex-direction: row;
-                margin-bottom: 70px;
-            }
-            
-            .category {
-                flex: 1;
-            }
-            
-            .card-list {
-                flex-direction: column;
-                flex-wrap: nowrap;
-                overflow-y: auto;
-                max-height: 300px;
-            }
-            
-            .card-controls {
-                position: absolute;
-                bottom: 70px;
-                left: 15px;
-                right: 15px;
-            }
-            
-            .selected-count {
-                position: absolute;
-                bottom: 10px;
-                left: 15px;
-                right: 15px;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14111a">
+<title>神姜维</title>
+<style>
+:root{
+  --bg:#131017;
+  --card:#1d1925;
+  --card2:#241f2e;
+  --line:#332c40;
+  --txt:#ece7f2;
+  --dim:#9b92ad;
+  --gold:#e6bd76;
+  --gold-d:#8a6a34;
+  --red:#e06a5c;
+  --green:#5fbf8a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(120% 60% at 50% 0%, #241a2e 0%, rgba(36,26,46,0) 60%),
+    var(--bg);
+  color:var(--txt);
+  font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust:100%;
+}
+header{
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:baseline;gap:10px;
+  padding:calc(14px + env(safe-area-inset-top)) 18px 12px;
+  background:linear-gradient(180deg, rgba(19,16,23,.96) 62%, rgba(19,16,23,0));
+  backdrop-filter:blur(8px);
+}
+header .nm{font-size:22px;font-weight:700;letter-spacing:2px;}
+header .tt{font-size:12px;color:var(--gold);letter-spacing:1px;opacity:.85;}
+header .rst{
+  margin-left:auto;font-size:12px;color:var(--dim);
+  border:1px solid var(--line);border-radius:20px;padding:5px 12px;background:none;
+}
+main{padding:4px 14px 0;display:flex;flex-direction:column;gap:12px;}
+
+.card{
+  background:linear-gradient(180deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:16px;
+  padding:14px 14px 12px;
+  box-shadow:0 6px 18px rgba(0,0,0,.35);
+}
+.card.dead{opacity:.42;filter:grayscale(.3);}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.tag{font-size:15px;font-weight:700;letter-spacing:1px;color:var(--gold);}
+.note{margin-left:auto;font-size:12px;color:var(--dim);}
+
+/* 天任 */
+.stats{display:flex;gap:10px;}
+.stat{flex:1;background:#171320;border:1px solid var(--line);border-radius:12px;padding:10px 12px;}
+.stat .lb{font-size:11px;color:var(--dim);letter-spacing:1px;}
+.stat .vl{font-size:30px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums;}
+.stat .vl small{font-size:12px;font-weight:400;color:var(--dim);margin-left:4px;}
+.stat.hot .vl{color:var(--gold);}
+.bar{height:6px;border-radius:6px;background:#171320;margin:12px 0 2px;overflow:hidden;}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-d),var(--gold));transition:width .25s;}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:nowrap;}
+.b{
+  flex:1;border:1px solid var(--line);background:#221c2c;color:var(--txt);
+  border-radius:12px;font-size:15px;font-weight:600;padding:13px 0;
+  font-family:inherit;letter-spacing:1px;
+}
+.b:active{transform:scale(.985);}
+.b.lit{background:linear-gradient(180deg,#e6bd76,#c99a4e);border-color:#f0cd8c;color:#241b0c;box-shadow:0 0 18px rgba(230,189,118,.35);}
+.b.off{color:#5b5468;background:#1a1622;border-color:#241f2e;}
+
+/* 九伐 */
+.dots{display:flex;gap:6px;margin-bottom:12px;}
+.dot{flex:1;height:8px;border-radius:4px;background:#171320;border:1px solid var(--line);}
+.dot.on{background:linear-gradient(180deg,#8f7bff,#6a55e0);border-color:#9d8bff;box-shadow:0 0 10px rgba(122,92,255,.5);}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.chip{
+  border:1px solid var(--line);background:#1a1622;color:var(--dim);
+  border-radius:10px;padding:10px 2px;font-size:13px;font-family:inherit;
+  letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.chip.on{background:#2b2350;border-color:#6a55e0;color:#dcd5ff;font-weight:600;}
+.chip:disabled{opacity:.3;}
+.chip.ph{border-style:dashed;color:#6b6478;font-weight:400;font-size:12px;letter-spacing:0;}
+.chip.ph.on{border-style:solid;}
+.grp{
+  grid-column:1/-1;display:flex;align-items:center;gap:8px;
+  margin:6px 0 0;font-size:11px;color:var(--dim);letter-spacing:1px;
+}
+.grp::after{content:'';flex:1;height:1px;background:var(--line);}
+.addrow{display:flex;gap:8px;margin-top:10px;}
+.addrow input{
+  flex:1;min-width:0;background:#171320;border:1px solid var(--line);border-radius:10px;
+  color:var(--txt);font-size:14px;padding:11px 12px;font-family:inherit;outline:none;
+}
+.addrow input::placeholder{color:#5b5468;}
+.addrow .b{flex:0 0 76px;padding:11px 0;}
+
+/* 平襄 */
+.px{padding:2px 2px 4px;}
+.px .b{width:100%;font-size:16px;padding:15px 0;}
+.hint{font-size:12px;color:var(--dim);margin-top:10px;line-height:1.5;}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));
+  transform:translate(-50%,14px);opacity:0;pointer-events:none;
+  background:#2c2440;border:1px solid #4b3f6b;color:#efe9ff;
+  padding:10px 18px;border-radius:999px;font-size:13px;
+  transition:all .22s;z-index:20;max-width:86vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+</style>
 </head>
 <body>
-    <div class="container">
-        <div class="left-panel">
-            <div class="tianren">天任</div>
-            <div class="counter">
-                <div>计数器</div>
-                <div class="counter-value" id="counter">0</div>
-                <div class="counter-controls">
-                    <button class="counter-btn" id="decrease">-</button>
-                    <button class="counter-btn" id="increase">+</button>
-                </div>
-                <button class="clear-btn" id="clear">清空</button>
-            </div>
-        </div>
-        
-        <div class="right-panel" id="rightPanel">
-            <div class="mode-selection" id="modeSelection">
-                <button class="mode-btn" id="normalMode">普通</button>
-                <button class="mode-btn" id="adaptiveMode">应变</button>
-            </div>
-            
-            <div class="card-categories" id="cardCategories" style="display: none;">
-                <div class="category">
-                    <div class="category-title">基本</div>
-                    <div class="card-list" id="basicCards">
-                        <!-- 基本牌将通过JS动态生成 -->
-                    </div>
-                </div>
-                
-                <div class="category">
-                    <div class="category-title">锦囊</div>
-                    <div class="card-list" id="trickCards">
-                        <!-- 锦囊牌将通过JS动态生成 -->
-                    </div>
-                </div>
-                
-                <div class="category">
-                    <div class="category-title">装备</div>
-                    <div class="card-list" id="equipmentCards">
-                        <!-- 装备牌将通过JS动态生成 -->
-                    </div>
-                </div>
-                
-                <div class="card-controls">
-                    <button class="control-btn clear-selected" id="clearSelected">清空选择</button>
-                    <button class="control-btn" id="backToMode">返回</button>
-                </div>
-                
-                <div class="selected-count" id="selectedCount">
-                    已选择: <span id="count">0</span> 张牌
-                    <div id="nineWarning" class="nine-warning" style="display: none;">可以发动九伐！</div>
-                </div>
-            </div>
-        </div>
+
+<header>
+  <span class="nm">神姜维</span>
+  <span class="tt">怒麟布武</span>
+  <button class="rst" id="reset">重置</button>
+</header>
+
+<main>
+
+  <section class="card" id="secTianren">
+    <div class="top">
+      <span class="tag">〖天任〗</span>
+      <span class="note" id="trNote">标记满上限即结算</span>
     </div>
+    <div class="stats">
+      <div class="stat" id="stMarks">
+        <div class="lb">天任标记</div>
+        <div class="vl"><span id="marks">0</span><small id="need">/4</small></div>
+      </div>
+      <div class="stat" id="stCap">
+        <div class="lb">体力上限</div>
+        <div class="vl"><span id="cap">4</span></div>
+      </div>
+    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="btns">
+      <button class="b" id="mMinus">标记 −1</button>
+      <button class="b" id="mPlus">标记 +1</button>
+      <button class="b off" id="settle">结算</button>
+    </div>
+  </section>
 
-    <script>
-        // 卡牌数据
-        const cardData = {
-            normal: {
-                basic: ['杀', '闪', '桃', '酒', '+'],
-                trick: ['决斗', '火攻', '桃园结义', '万箭齐发', '南蛮入侵', '五谷丰登', '借刀杀人', '顺手牵羊', '过河拆桥', '无懈可击', '铁索连环', '无中生有', '闪电', '乐不思蜀', '兵粮寸断', '+'],
-                equipment: ['诸葛连弩', '雌雄双股剑', '青钢剑', '古锭刀', '寒冰剑', '贯石斧', '青龙偃月刀', '丈八蛇矛', '方天画戟', '朱雀羽扇', '麒麟弓', '八卦阵', '仁王盾', '藤甲', '白银狮子', '紫骍', '大宛', '赤兔', '爪黄飞电', '的卢', '骅骝', '绝影', '木牛流马', '+']
-            },
-            adaptive: {
-                basic: ['杀', '闪', '桃', '酒', '+'],
-                trick: ['决斗', '出其不意', '桃园结义', '万箭齐发', '南蛮入侵', '五谷丰登', '水淹七军', '逐近弃远', '顺手牵羊', '过河拆桥', '无懈可击', '铁索连环', '洞烛先机', '随机应变', '闪电', '乐不思蜀', '兵粮寸断', '+'],
-                equipment: ['诸葛连弩', '雌雄双股剑', '青钢剑', '古锭刀', '贯石斧', '青龙偃月刀', '丈八蛇矛', '乌铁锁链', '五行鹤翎扇', '麒麟弓', '八卦阵', '仁王盾', '藤甲', '护心镜', '黑光铠', '紫骍', '大宛', '赤兔', '爪黄飞电', '的卢', '骅骝', '绝影', '铜雀', '天机图', '太公阴符', '木牛流马', '+']
-            }
-        };
+  <section class="card" id="secJiufa">
+    <div class="top">
+      <span class="tag">〖九伐〗</span>
+      <span class="note"><span id="jfCount">0</span> / 9 个牌名</span>
+    </div>
+    <div class="dots" id="dots"></div>
+    <div class="grid" id="grid"></div>
+    <div class="addrow">
+      <input id="other" type="text" placeholder="其他牌名（装备等）" maxlength="12">
+      <button class="b" id="addOther">加入</button>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button class="b off" id="jfGo">发动九伐</button>
+      <button class="b" id="jfClear">清空</button>
+    </div>
+  </section>
 
-        // 全局变量
-        let currentMode = null;
-        let selectedCards = [];
-        let counterValue = 0;
+  <section class="card px" id="secPingxiang">
+    <div class="top" style="margin-bottom:8px">
+      <span class="tag">〖平襄〗</span>
+      <span class="note" id="pxNote">上限 ≥ 10 可发动</span>
+    </div>
+    <button class="b off" id="pxBtn">减 9 点上限</button>
+    <div class="hint" id="pxHint">发动后失去〖九伐〗，手牌上限等于体力上限。</div>
+  </section>
 
-        // DOM元素
-        const counterDisplay = document.getElementById('counter');
-        const increaseBtn = document.getElementById('increase');
-        const decreaseBtn = document.getElementById('decrease');
-        const clearBtn = document.getElementById('clear');
-        const normalModeBtn = document.getElementById('normalMode');
-        const adaptiveModeBtn = document.getElementById('adaptiveMode');
-        const cardCategories = document.getElementById('cardCategories');
-        const modeSelection = document.getElementById('modeSelection');
-        const basicCardsContainer = document.getElementById('basicCards');
-        const trickCardsContainer = document.getElementById('trickCards');
-        const equipmentCardsContainer = document.getElementById('equipmentCards');
-        const selectedCountDisplay = document.getElementById('count');
-        const nineWarning = document.getElementById('nineWarning');
-        const clearSelectedBtn = document.getElementById('clearSelected');
-        const backToModeBtn = document.getElementById('backToMode');
+</main>
 
-        // 初始化计数器
-        function initCounter() {
-            increaseBtn.addEventListener('click', () => {
-                counterValue++;
-                updateCounter();
-            });
-            
-            decreaseBtn.addEventListener('click', () => {
-                if (counterValue > 0) {
-                    counterValue--;
-                    updateCounter();
-                }
-            });
-            
-            clearBtn.addEventListener('click', () => {
-                counterValue = 0;
-                updateCounter();
-            });
-            
-            updateCounter();
-        }
+<div class="toast" id="toast"></div>
 
-        function updateCounter() {
-            counterDisplay.textContent = counterValue;
-        }
+<script>
+const KEY = 'sjw-tool-v1';
 
-        // 初始化模式选择
-        function initModeSelection() {
-            normalModeBtn.addEventListener('click', () => {
-                selectMode('normal');
-            });
-            
-            adaptiveModeBtn.addEventListener('click', () => {
-                selectMode('adaptive');
-            });
-        }
+const S = {
+  cap: 4,          // 体力上限
+  marks: 0,        // 天任标记
+  used: [],        // 九伐：已使用/打出的不同牌名
+  jfDone: 0,       // 九伐已发动次数（仅用于展示）
+  jfLost: false,   // 平襄后失去九伐
+  pxDone: false,   // 平襄是否已发动
+  slot1: '占位符1', // 锦囊组末尾的自定义位
+  slot2: '占位符2', // 装备组末尾的自定义位
+};
 
-        // 选择模式
-        function selectMode(mode) {
-            currentMode = mode;
-            
-            // 隐藏模式选择，显示卡牌区域
-            modeSelection.style.display = 'none';
-            cardCategories.style.display = 'flex';
-            
-            // 生成卡牌
-            generateCards();
-        }
+const BASE_CHIPS = [
+  '杀','闪','桃','酒',
+  '决斗','过河拆桥','顺手牵羊','无中生有','无懈可击','火攻',
+  '南蛮入侵','万箭齐发','桃园结义','五谷丰登','借刀杀人','铁索连环',
+  '兵粮寸断','乐不思蜀','闪电'
+];
+const EQUIP_CHIPS = [
+  '诸葛连弩','青釭剑','雌雄双股剑','青龙偃月刀','丈八蛇矛',
+  '贯石斧','古锭刀','寒冰剑','朱雀羽扇','方天画戟','麒麟弓',
+  '八卦阵','仁王盾','藤甲','白银狮子',
+  '的卢','绝影','爪黄飞电','赤兔','大宛','紫骍','骅骝','木牛流马'
+];
+let extra = [];
 
-        // 返回模式选择
-        function backToModeSelection() {
-            currentMode = null;
-            
-            // 显示模式选择，隐藏卡牌区域
-            modeSelection.style.display = 'flex';
-            cardCategories.style.display = 'none';
-            
-            // 重置选择状态
-            selectedCards = [];
-            updateSelectedCount();
-        }
+const $ = id => document.getElementById(id);
+let toastT = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=>t.classList.remove('show'), 1700);
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if(!d) return;
+    S.cap = Math.max(0, +d.cap || 0);
+    S.marks = Math.max(0, +d.marks || 0);
+    S.used = Array.isArray(d.used) ? d.used : [];
+    S.jfDone = +d.jfDone || 0;
+    S.jfLost = !!d.jfLost;
+    S.pxDone = !!d.pxDone;
+    S.slot1 = d.slot1 || '占位符1';
+    S.slot2 = d.slot2 || '占位符2';
+    extra = Array.isArray(d.extra) ? d.extra : [];
+  }catch(e){}
+}
 
-        // 清空所有选择
-        function clearAllSelections() {
-            // 移除所有选中状态
-            const selectedElements = document.querySelectorAll('.card-item.selected');
-            selectedElements.forEach(element => {
-                element.classList.remove('selected');
-            });
-            
-            // 重置选择数组
-            selectedCards = [];
-            updateSelectedCount();
-        }
+/* ---------- 天任 ---------- */
+function canSettle(){ return S.marks >= S.cap && S.cap > 0; }
+function renderTianren(){
+  $('marks').textContent = S.marks;
+  $('cap').textContent = S.cap;
+  $('need').textContent = '/' + S.cap;
+  $('bar').style.width = (S.cap ? Math.min(100, S.marks / S.cap * 100) : 0) + '%';
+  $('stMarks').classList.toggle('hot', canSettle());
+  const b = $('settle');
+  b.classList.toggle('lit', canSettle());
+  b.classList.toggle('off', !canSettle());
+  $('trNote').textContent = canSettle()
+    ? '可结算：移去 ' + S.cap + ' 个标记，上限 +1，摸两张'
+    : '标记满上限即结算';
+}
+function settle(){
+  if(!canSettle()){ toast('标记不足 ' + S.cap + ' 个'); return; }
+  const x = S.cap;
+  S.marks -= x;
+  S.cap += 1;
+  renderAll(); save();
+  toast('移去 ' + x + ' 标记，上限 ' + S.cap + '，摸两张');
+}
 
-        // 生成卡牌
-        function generateCards() {
-            // 清空现有卡牌
-            basicCardsContainer.innerHTML = '';
-            trickCardsContainer.innerHTML = '';
-            equipmentCardsContainer.innerHTML = '';
-            
-            // 生成基本牌
-            cardData[currentMode].basic.forEach(card => {
-                const cardElement = createCardElement(card, 'basic');
-                basicCardsContainer.appendChild(cardElement);
-            });
-            
-            // 生成锦囊牌
-            cardData[currentMode].trick.forEach(card => {
-                const cardElement = createCardElement(card, 'trick');
-                trickCardsContainer.appendChild(cardElement);
-            });
-            
-            // 生成装备牌
-            cardData[currentMode].equipment.forEach(card => {
-                const cardElement = createCardElement(card, 'equipment');
-                equipmentCardsContainer.appendChild(cardElement);
-            });
-            
-            // 重置选择状态
-            selectedCards = [];
-            updateSelectedCount();
-        }
+/* ---------- 九伐 ---------- */
+function usedOn(n){ return S.used.indexOf(n) !== -1; }
+function renderJiufa(){
+  const dots = $('dots');
+  if(!dots.children.length){
+    for(let i=0;i<9;i++) dots.appendChild(document.createElement('i'));
+  }
+  [...dots.children].forEach((d,i)=>{
+    d.className = 'dot' + (i < S.used.length ? ' on' : '');
+  });
+  $('jfCount').textContent = S.used.length;
 
-        // 创建卡牌元素
-        function createCardElement(cardName, category) {
-            const cardElement = document.createElement('div');
-            cardElement.className = 'card-item';
-            if (cardName === '+') {
-                cardElement.classList.add('add-card');
-            }
-            cardElement.textContent = cardName;
-            
-            cardElement.addEventListener('click', () => {
-                if (cardName === '+') {
-                    // 处理添加新卡牌逻辑
-                    const newCardName = prompt('请输入新卡牌名称:');
-                    if (newCardName && newCardName.trim() !== '') {
-                        // 在实际应用中，这里应该将新卡牌保存到数据中
-                        const newCardElement = createCardElement(newCardName, category);
-                        cardElement.parentNode.insertBefore(newCardElement, cardElement);
-                    }
-                } else {
-                    // 切换选择状态
-                    const cardId = `${category}-${cardName}`;
-                    const index = selectedCards.indexOf(cardId);
-                    
-                    if (index === -1) {
-                        // 选中
-                        selectedCards.push(cardId);
-                        cardElement.classList.add('selected');
-                    } else {
-                        // 取消选中
-                        selectedCards.splice(index, 1);
-                        cardElement.classList.remove('selected');
-                    }
-                    
-                    updateSelectedCount();
-                }
-            });
-            
-            return cardElement;
-        }
+  const grid = $('grid');
+  grid.innerHTML = '';
+  const mk = n=>{
+    const b = document.createElement('button');
+    b.className = 'chip' + (n.indexOf('占位符') === 0 ? ' ph' : '') + (usedOn(n) ? ' on' : '');
+    b.textContent = n;
+    b.disabled = S.jfLost;
+    b.addEventListener('click', ()=>toggleCard(n));
+    grid.appendChild(b);
+  };
+  BASE_CHIPS.forEach(mk);
+  mk(S.slot1);
+  const grp = document.createElement('div');
+  grp.className = 'grp'; grp.textContent = '常规装备';
+  grid.appendChild(grp);
+  EQUIP_CHIPS.forEach(mk);
+  mk(S.slot2);
+  extra.forEach(mk);
 
-        // 更新已选择卡牌计数
-        function updateSelectedCount() {
-            selectedCountDisplay.textContent = selectedCards.length;
-            
-            if (selectedCards.length >= 9) {
-                nineWarning.style.display = 'block';
-            } else {
-                nineWarning.style.display = 'none';
-            }
-        }
+  const go = $('jfGo');
+  const ready = S.used.length >= 9 && !S.jfLost;
+  go.classList.toggle('lit', ready);
+  go.classList.toggle('off', !ready);
+  go.textContent = S.jfDone ? '发动九伐（第 ' + (S.jfDone+1) + ' 次）' : '发动九伐';
 
-        // 初始化控制按钮
-        function initControlButtons() {
-            clearSelectedBtn.addEventListener('click', clearAllSelections);
-            backToModeBtn.addEventListener('click', backToModeSelection);
-        }
+  // 平襄后失去九伐
+  $('secJiufa').classList.toggle('dead', S.jfLost);
+  $('jfClear').disabled = S.jfLost;
+  $('addOther').disabled = S.jfLost;
+  $('other').disabled = S.jfLost;
+  if(S.jfLost){
+    $('jfCount').textContent = '—';
+  }
+}
+function toggleCard(n){
+  if(S.jfLost) return;
+  const i = S.used.indexOf(n);
+  if(i === -1) S.used.push(n); else S.used.splice(i,1);
+  renderJiufa(); save();
+}
+function goJiufa(){
+  if(S.jfLost){ toast('〖九伐〗已失去'); return; }
+  if(S.used.length < 9){ toast('还差 ' + (9 - S.used.length) + ' 个牌名'); return; }
+  S.used = []; S.jfDone += 1;
+  S.slot1 = '占位符1'; S.slot2 = '占位符2';
+  renderAll(); save();
+  toast('亮出牌堆顶 9 张：取每个重复点数各一张');
+}
+function clearJiufa(){
+  S.used = [];
+  S.slot1 = '占位符1'; S.slot2 = '占位符2';
+  renderAll(); save();
+}
 
-        // 初始化
-        function init() {
-            initCounter();
-            initModeSelection();
-            initControlButtons();
-        }
+/* ---------- 平襄 ---------- */
+function renderPingxiang(){
+  const ok = S.cap >= 10 && !S.pxDone;
+  const b = $('pxBtn');
+  b.disabled = !ok;
+  b.classList.toggle('lit', ok);
+  b.classList.toggle('off', !ok);
+  b.textContent = S.pxDone ? '已发动' : '减 9 点上限';
+  $('pxNote').textContent = S.pxDone ? '手牌上限 = ' + S.cap : '上限 ≥ 10 可发动';
+  $('pxHint').textContent = S.pxDone
+    ? '本局手牌上限 = 体力上限（' + S.cap + '），可视为使用至多九张火【杀】。'
+    : '发动后失去〖九伐〗，手牌上限等于体力上限。';
+  $('secPingxiang').classList.toggle('dead', S.pxDone);
+}
+function pingxiang(){
+  if(S.pxDone || S.cap < 10) return;
+  S.cap -= 9;
+  S.pxDone = true;
+  S.jfLost = true;
+  renderAll(); save();
+  toast('上限 −9 → ' + S.cap + '，失去〖九伐〗');
+}
 
-        // 页面加载完成后初始化
-        document.addEventListener('DOMContentLoaded', init);
-    </script>
+/* ---------- 事件 ---------- */
+$('mPlus').addEventListener('click', ()=>{ S.marks += 1; renderTianren(); save(); });
+$('mMinus').addEventListener('click', ()=>{ S.marks = Math.max(0, S.marks - 1); renderTianren(); save(); });
+$('settle').addEventListener('click', settle);
+$('jfGo').addEventListener('click', goJiufa);
+$('jfClear').addEventListener('click', clearJiufa);
+$('addOther').addEventListener('click', ()=>{
+  if(S.jfLost) return;
+  const v = $('other').value.trim();
+  if(!v) return;
+  const all = BASE_CHIPS.concat(EQUIP_CHIPS, [S.slot1, S.slot2], extra);
+  if(all.indexOf(v) !== -1){ toggleCard(v); $('other').value=''; return; }
+  // 自定义牌名优先占用空着的占位符，都占满了才在末尾单开一格
+  if(S.slot1.indexOf('占位符') === 0) S.slot1 = v;
+  else if(S.slot2.indexOf('占位符') === 0) S.slot2 = v;
+  else extra.push(v);
+  if(S.used.indexOf(v) === -1) S.used.push(v);
+  $('other').value = '';
+  renderJiufa(); save();
+});
+$('other').addEventListener('keydown', e=>{ if(e.key === 'Enter') $('addOther').click(); });
+$('pxBtn').addEventListener('click', pingxiang);
+$('reset').addEventListener('click', ()=>{
+  S.cap = 4; S.marks = 0; S.used = []; S.jfDone = 0; S.jfLost = false; S.pxDone = false;
+  S.slot1 = '占位符1'; S.slot2 = '占位符2';
+  extra = [];
+  renderAll(); save(); toast('已重置');
+});
+
+/* ---------- 启动 ---------- */
+function renderAll(){ renderTianren(); renderJiufa(); renderPingxiang(); }
+load();
+renderAll();
+</script>
 <a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
 </body>
 </html>

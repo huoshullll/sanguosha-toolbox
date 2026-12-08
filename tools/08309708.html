@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0908">
+<title>手牌记录器</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0b0908; --panel:#17130f; --panel2:#1e1913; --line:#2c241b;
+  --gold:#c9a35c; --gold-2:#e5c98a; --txt:#e9e0d0; --mut:#8d8172;
+  --warn:#c1634f; --red:#cf6b53;
+}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(120% 70% at 50% -10%, #1d1710 0%, #0b0908 60%) fixed,
+    var(--bg);
+  color:var(--txt);
+  font-family:"PingFang SC","Noto Serif SC","Songti SC",-apple-system,"Microsoft YaHei",serif;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px calc(18px + env(safe-area-inset-bottom))}
+
+/* ===== 头部 ===== */
+.hd{
+  position:sticky;top:0;z-index:5;
+  margin:0 -14px;padding:12px 16px 10px;
+  background:linear-gradient(180deg,rgba(11,9,8,.97),rgba(11,9,8,.86));
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.hd .top{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.hd .nm{font-size:24px;letter-spacing:.14em;color:var(--gold-2);line-height:1;
+  text-shadow:0 0 18px rgba(201,163,92,.28);font-weight:700}
+.hd .sub{font-size:12px;color:var(--mut);letter-spacing:.14em;padding-bottom:2px}
+.bar{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11.5px;color:var(--mut)}
+.bar .lb{letter-spacing:.12em}
+.bar .st{display:flex;align-items:center;gap:2px;border:1px solid var(--line);
+  background:var(--panel);border-radius:8px;padding:2px}
+.bar .st button{
+  appearance:none;border:0;background:transparent;color:#8d8172;
+  width:24px;height:24px;font-size:15px;line-height:1;font-family:inherit;cursor:pointer;
+}
+.bar .st button:active{color:var(--gold-2)}
+.bar .st b{min-width:18px;text-align:center;font-size:13.5px;color:var(--gold-2);font-weight:600}
+
+/* ===== 分区 ===== */
+.sec{margin-top:16px}
+.sec-hd{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.tag{font-size:13px;color:var(--gold);letter-spacing:.08em;
+  border-left:3px solid var(--gold);padding-left:8px;font-weight:600}
+.tag::before{content:"〖"}
+.tag::after{content:"〗"}
+.sec-hd .sp{flex:1}
+.sec-hd .cnt{font-size:12px;color:var(--mut);letter-spacing:.06em}
+
+/* ===== 按钮 ===== */
+.btn{
+  appearance:none;border:1px solid var(--line);background:var(--panel2);
+  color:var(--txt);font-size:14px;padding:9px 14px;border-radius:9px;
+  font-family:inherit;letter-spacing:.06em;cursor:pointer;transition:.15s;
+}
+.btn:active{transform:translateY(1px);background:#241d16}
+.btn.gold{border-color:#5c4a2c;color:var(--gold-2);background:linear-gradient(180deg,#251d13,#1a150f)}
+.btn.gold:active{background:#2f2417}
+.btn.ghost{background:transparent;color:var(--mut)}
+.btn.sm{font-size:12px;padding:6px 10px;border-radius:7px}
+
+/* ===== 手牌（单张牌） ===== */
+.hand{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hand .empty{
+  grid-column:1/-1;color:var(--mut);font-size:12.5px;line-height:1.7;
+  border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;
+}
+.card2{
+  position:relative;appearance:none;font-family:inherit;text-align:left;
+  border:1px solid var(--line);border-radius:12px;
+  background:linear-gradient(180deg,#1d1813,#14100c);
+  padding:13px 12px 11px;min-height:88px;cursor:pointer;transition:.14s;
+  display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.card2:active{background:#2a2117;border-color:#4c3d24}
+.card2 .nm2{
+  font-size:19px;color:var(--gold-2);letter-spacing:.04em;line-height:1.1;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.card2 .bt{display:flex;align-items:center;gap:6px}
+.card2 .sn{font-size:13px;color:#cfc0a5;letter-spacing:.05em}
+.card2 .sn.red{color:var(--red)}
+.card2 .pen{margin-left:auto;font-size:11px;color:#5f5647}
+
+
+/* ===== 已出 ===== */
+.outs{display:flex;flex-direction:column;gap:6px}
+.outs .empty{
+  color:var(--mut);font-size:12.5px;line-height:1.7;
+  border:1px dashed var(--line);border-radius:10px;padding:12px;text-align:center;
+}
+.orow{display:flex;align-items:center;gap:9px;
+  border:1px solid var(--line);border-radius:9px;background:var(--panel);padding:8px 11px}
+.orow .idx{font-size:10.5px;color:#6b6152;width:18px;flex:none}
+.orow .sn{font-size:11.5px;color:#8d8172;letter-spacing:.04em;min-width:30px}
+.orow .sn.red{color:var(--red)}
+.orow .on2{font-size:14px;color:#cfc0a5;letter-spacing:.03em}
+
+/* ===== 面板 ===== */
+.hide{display:none}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:20;
+  opacity:0;pointer-events:none;transition:.18s}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:21;
+  background:#15110d;border-top:1px solid #3a2f20;
+  border-radius:16px 16px 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:.24s cubic-bezier(.2,.8,.2,1);
+  max-height:88vh;overflow:auto;max-width:520px;margin:0 auto;
+}
+.sheet.on{transform:translateY(0)}
+.ph{display:flex;align-items:center;gap:9px;position:sticky;top:0;z-index:3;
+  background:#15110d;padding:2px 0 10px;margin-top:-2px}
+.ph .sp{flex:1}
+.ph .got{font-size:11.5px;color:var(--mut);letter-spacing:.08em}
+.ph .tt{font-size:13px;color:var(--gold);letter-spacing:.12em}
+.done{appearance:none;border:1px solid #5c4a2c;border-radius:8px;
+  background:linear-gradient(180deg,#251d13,#1a150f);color:var(--gold-2);
+  font-size:12.5px;padding:6px 12px;font-family:inherit;cursor:pointer}
+
+.phave{border:1px solid var(--line);border-radius:9px;background:var(--panel);
+  padding:7px 9px;font-size:11.5px;color:var(--mut);line-height:1.95;margin-bottom:10px}
+.phave b{color:#7d7361;font-weight:400;letter-spacing:.1em;margin-right:6px}
+.phave .hc{display:inline-block;color:#cbbfa8;margin-right:7px;white-space:nowrap}
+.phave .hc i{font-style:normal;color:#8a7f6c;font-size:10px;margin-left:1px}
+.phave .noh{color:#5f5647;letter-spacing:.04em}
+
+.ctl{margin-bottom:10px}
+.ctl .cl{font-size:11px;color:var(--mut);letter-spacing:.14em;margin-bottom:6px}
+.suit4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.num13{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.pk{
+  appearance:none;border:1px solid var(--line);background:#1b1611;color:#bfb3a0;
+  border-radius:8px;padding:9px 0;font-size:13.5px;font-family:inherit;
+  cursor:pointer;line-height:1;text-align:center;
+}
+.num13 .pk{padding:8px 0;font-size:12.5px}
+.pk.red{color:var(--red)}
+.pk:active{background:#2a2117}
+.pk.on{border-color:#7a5f33;background:linear-gradient(180deg,#2d2415,#1e1811);
+  color:var(--gold-2);box-shadow:inset 0 0 0 1px rgba(201,163,92,.22)}
+.pk.on.red{color:var(--red)}
+
+.grp{margin-bottom:11px}
+.grp .lb{font-size:11px;color:var(--mut);letter-spacing:.14em;margin-bottom:7px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.chip{position:relative;appearance:none;border:1px solid var(--line);background:#1b1611;
+  color:#cfc4b0;border-radius:8px;padding:10px 2px;font-size:13.5px;font-family:inherit;
+  letter-spacing:.02em;cursor:pointer;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;line-height:1.2}
+.chip:active{background:#2a2117}
+.chip .c{position:absolute;top:2px;right:4px;font-size:10px;color:var(--gold);opacity:.9}
+.chip.have{background:#221b12;border-color:#3d3121;color:#dccfb7}
+.cus{margin-top:2px}
+input[type=text]{
+  appearance:none;width:100%;background:#1d1812;color:var(--txt);
+  border:1px solid var(--line);border-radius:9px;padding:10px 11px;
+  font-size:15px;font-family:inherit;
+}
+input::placeholder{color:#5c5346}
+.row{display:flex;gap:8px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="top">
+      <div class="nm">手牌</div>
+      <div class="sub" id="headSub">0 张</div>
+    </div>
+    <div class="bar">
+      <span class="lb">体力</span>
+      <span class="st">
+        <button id="hpMinus">−</button><b id="hpVal">3</b><button id="hpPlus">＋</button>
+      </span>
+    </div>
+  </header>
+
+  <section class="sec">
+    <div class="sec-hd">
+      <span class="tag">手牌</span>
+      <span class="sp"></span>
+      <span class="cnt" id="handCnt">0 张</span>
+      <button class="btn sm gold" id="addCard">＋ 牌</button>
+      <button class="btn sm ghost" id="undo">撤销</button>
+    </div>
+    <div class="hand" id="hand"></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-hd">
+      <span class="tag">已出</span>
+      <span class="sp"></span>
+      <span class="cnt" id="outCnt">0 张</span>
+      <button class="btn sm ghost" id="reset">重置</button>
+    </div>
+    <div class="outs" id="outs"></div>
+  </section>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <!-- 选牌 -->
+  <div id="viewPick">
+    <div class="ph">
+      <span class="sp"></span>
+      <span class="got" id="gotCnt"></span>
+      <button class="done" id="donePick">完成</button>
+    </div>
+    <div class="phave" id="have"></div>
+    <div class="ctl">
+      <div class="cl">花色</div>
+      <div class="suit4" id="suitRow"></div>
+    </div>
+    <div class="ctl">
+      <div class="cl">点数</div>
+      <div class="num13" id="numRow"></div>
+    </div>
+    <div id="pickBody"></div>
+    <div class="cus">
+      <input type="text" id="customName" placeholder="自定义牌名，回车添加" maxlength="8">
+    </div>
+  </div>
+
+  <!-- 改牌 -->
+  <div id="viewEdit" class="hide">
+    <div class="ph">
+      <span class="tt">改花色点数</span>
+      <span class="sp"></span>
+      <button class="done" id="editDone">完成</button>
+    </div>
+    <div class="ctl">
+      <div class="cl">花色</div>
+      <div class="suit4" id="eSuit"></div>
+    </div>
+    <div class="ctl">
+      <div class="cl">点数</div>
+      <div class="num13" id="eNum"></div>
+    </div>
+    <div class="row">
+      <button class="btn ghost" id="eDel" style="flex:1">删除这张</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 牌名 ===== */
+const GROUPS = [
+  ['基本', ['杀','闪','桃','酒']],
+  ['普通锦囊', ['决斗','过河拆桥','顺手牵羊','无中生有','借刀杀人','无懈可击','南蛮入侵','万箭齐发','桃园结义','五谷丰登','铁索连环','火攻']],
+  ['延时锦囊', ['乐不思蜀','兵粮寸断','闪电']],
+  ['武器', ['诸葛连弩','青釭剑','雌雄双股剑','青龙偃月刀','丈八蛇矛','贯石斧','方天画戟','麒麟弓','寒冰剑','古锭刀','朱雀羽扇']],
+  ['防具', ['八卦阵','仁王盾','藤甲','白银狮子']],
+  ['坐骑', ['赤兔','大宛','紫骍','的卢','绝影','爪黄飞电','骅骝']],
+  ['宝物', ['木牛流马']]
+];
+const SUITS = ['♠','♥','♣','♦'];
+const NUMS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+let customNames = [];
+
+function deckNames(){
+  const out = [];
+  GROUPS.forEach(g => g[1].forEach(n => out.push(n)));
+  customNames.forEach(n => { if(out.indexOf(n) === -1) out.push(n); });
+  return out;
+}
+function isRed(s){ return s === '♥' || s === '♦'; }
+
+/* ===== 状态 ===== */
+const S = { hand: [], out: [], hp: 3, undo: [] };
+let uid = 1;
+let baseLen = 0;
+let curSuit = '♠', curNum = 'A';   // 选牌时使用的花色点数
+let editing = null;                 // 正在改花色点数的牌
+
+const KEY = 'hand-rec-v2';
+
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      hand:S.hand, out:S.out, hp:S.hp, custom:customNames
+    }));
+  }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return;
+    const d = JSON.parse(raw);
+    if(Array.isArray(d.hand)) S.hand = d.hand.map(c => ({
+      id:c.id || uid++, name:c.name, suit:c.suit || '', num:c.num || ''
+    }));
+    if(Array.isArray(d.out)) S.out = d.out;
+    if(typeof d.hp === 'number') S.hp = d.hp;
+    if(Array.isArray(d.custom)) customNames = d.custom;
+  }catch(e){}
+}
+
+const $ = id => document.getElementById(id);
+function snap(){
+  S.undo.push(JSON.stringify({hand:S.hand, out:S.out, hp:S.hp}));
+  if(S.undo.length > 40) S.undo.shift();
+}
+function handCounts(){
+  const m = {};
+  S.hand.forEach(c => { m[c.name] = (m[c.name] || 0) + 1; });
+  return m;
+}
+function snText(c){ return (c.suit || '') + (c.num || ''); }
+
+/* ===== 手牌 ===== */
+function renderHand(){
+  const box = $('hand');
+  box.innerHTML = '';
+  const n = S.hand.length;
+  $('handCnt').textContent = n + ' 张';
+
+  if(!n){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '点「± 牌」把摸到的牌记进来';
+    box.appendChild(e);
+  }else{
+    S.hand.forEach(c => {
+      const el = document.createElement('button');
+      el.className = 'card2';
+      el.addEventListener('click', () => takeOut(c.id));
+
+      const nm = document.createElement('div');
+      nm.className = 'nm2'; nm.textContent = c.name;
+
+      const bt = document.createElement('div');
+      bt.className = 'bt';
+
+      const sn = document.createElement('span');
+      sn.className = 'sn' + (isRed(c.suit) ? ' red' : '');
+      sn.textContent = snText(c) || '—';
+      bt.appendChild(sn);
+
+      const pen = document.createElement('span');
+      pen.className = 'pen'; pen.textContent = '改';
+      pen.addEventListener('click', ev => { ev.stopPropagation(); openEdit(c); });
+      bt.appendChild(pen);
+
+      el.appendChild(nm); el.appendChild(bt);
+      box.appendChild(el);
+    });
+  }
+
+  $('headSub').textContent = n + ' 张';
+}
+
+function netText(){
+  const net = S.hand.length - baseLen;
+  if(net >= 2) return '已加 ' + net + ' 张';
+  if(net <= -2) return '已减 ' + (-net) + ' 张';
+  return '';
+}
+
+function addCard(name){
+  S.hand.push({id:uid++, name:name, suit:curSuit, num:curNum});
+  $('gotCnt').textContent = netText();
+  updateChipBadges(); renderHave();
+  save(); renderHand();
+}
+
+function takeOut(id){
+  snap();
+  const k = S.hand.findIndex(c => c.id === id);
+  if(k < 0) return;
+  const c = S.hand[k];
+  S.hand.splice(k, 1);
+  S.out.push({name:c.name, suit:c.suit, num:c.num});
+  save(); renderHand(); renderOut();
+}
+
+/* ===== 已出 ===== */
+function renderOut(){
+  const box = $('outs');
+  box.innerHTML = '';
+  const n = S.out.length;
+  $('outCnt').textContent = n + ' 张';
+  if(!n){
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = '打出去或弃掉的牌会记在这里';
+    box.appendChild(e);
+    return;
+  }
+  for(let i = n - 1; i >= 0; i--){
+    const u = S.out[i];
+    const row = document.createElement('div');
+    row.className = 'orow';
+    const idx = document.createElement('span'); idx.className = 'idx'; idx.textContent = i + 1;
+    const sn = document.createElement('span');
+    sn.className = 'sn' + (isRed(u.suit) ? ' red' : '');
+    sn.textContent = (u.suit || '') + (u.num || '');
+    const nm = document.createElement('span'); nm.className = 'on2'; nm.textContent = u.name;
+    row.appendChild(idx); row.appendChild(sn); row.appendChild(nm);
+    box.appendChild(row);
+  }
+}
+
+/* ===== 花色 / 点数 选择器 ===== */
+function buildSuit(el, cur, onPick){
+  el.innerHTML = '';
+  SUITS.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'pk' + (s === cur ? ' on' : '') + (isRed(s) ? ' red' : '');
+    b.textContent = s;
+    b.addEventListener('click', () => onPick(s));
+    el.appendChild(b);
+  });
+}
+function buildNum(el, cur, onPick){
+  el.innerHTML = '';
+  NUMS.forEach(v => {
+    const b = document.createElement('button');
+    b.className = 'pk' + (v === cur ? ' on' : '');
+    b.textContent = v;
+    b.addEventListener('click', () => onPick(v));
+    el.appendChild(b);
+  });
+}
+function renderCtl(){
+  buildSuit($('suitRow'), curSuit, s => { curSuit = s; renderCtl(); });
+  buildNum($('numRow'), curNum, v => { curNum = v; renderCtl(); });
+}
+function renderEditCtl(){
+  if(!editing) return;
+  buildSuit($('eSuit'), editing.suit, s => {
+    editing.suit = s; save(); renderEditCtl(); renderHand();
+  });
+  buildNum($('eNum'), editing.num, v => {
+    editing.num = v; save(); renderEditCtl(); renderHand();
+  });
+}
+
+/* ===== 选牌面板 ===== */
+function renderHave(){
+  const box = $('have');
+  box.innerHTML = '';
+  const lb = document.createElement('b');
+  lb.textContent = '现有';
+  box.appendChild(lb);
+  if(!S.hand.length){
+    const e = document.createElement('span');
+    e.className = 'noh';
+    e.textContent = '手牌为空';
+    box.appendChild(e);
+    return;
+  }
+  const m = handCounts(), order = [];
+  S.hand.forEach(c => { if(order.indexOf(c.name) === -1) order.push(c.name); });
+  order.forEach(name => {
+    const t = document.createElement('span');
+    t.className = 'hc';
+    t.textContent = name;
+    if(m[name] > 1){
+      const i = document.createElement('i');
+      i.textContent = '×' + m[name];
+      t.appendChild(i);
+    }
+    box.appendChild(t);
+  });
+}
+
+function updateChipBadges(){
+  const hc = handCounts();
+  const chips = document.querySelectorAll('.chip');
+  for(let i = 0; i < chips.length; i++){
+    const b = chips[i];
+    const n = hc[b.dataset.name] || 0;
+    let c = b.querySelector('.c');
+    if(n >= 2){
+      if(!c){ c = document.createElement('span'); c.className = 'c'; b.appendChild(c); }
+      c.textContent = '×' + n;
+    }else if(c){
+      c.remove();
+    }
+    b.classList.toggle('have', n >= 1);
+  }
+}
+
+function renderPick(){
+  const body = $('pickBody');
+  body.innerHTML = '';
+  const secs = GROUPS.map(g => [g[0], g[1].slice()]);
+  if(customNames.length) secs.push(['自定义', customNames.slice()]);
+
+  secs.forEach(sec => {
+    const wrap = document.createElement('div');
+    wrap.className = 'grp';
+    const lb = document.createElement('div');
+    lb.className = 'lb'; lb.textContent = sec[0];
+    wrap.appendChild(lb);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+    sec[1].forEach(nm => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.dataset.name = nm;
+      b.textContent = nm;
+      b.addEventListener('click', () => addCard(nm));
+      grid.appendChild(b);
+    });
+    wrap.appendChild(grid);
+    body.appendChild(wrap);
+  });
+}
+
+function openSheet(){
+  baseLen = S.hand.length;
+  $('gotCnt').textContent = '';
+  $('customName').value = '';
+  $('viewPick').classList.remove('hide');
+  $('viewEdit').classList.add('hide');
+  renderCtl();
+  renderPick();
+  updateChipBadges();
+  renderHave();
+  $('mask').classList.add('on');
+  $('sheet').classList.add('on');
+  $('sheet').scrollTop = 0;
+}
+
+function openEdit(c){
+  editing = c;
+  $('viewPick').classList.add('hide');
+  $('viewEdit').classList.remove('hide');
+  renderEditCtl();
+  $('mask').classList.add('on');
+  $('sheet').classList.add('on');
+  $('sheet').scrollTop = 0;
+}
+
+function closeSheet(){
+  $('mask').classList.remove('on');
+  $('sheet').classList.remove('on');
+  editing = null;
+}
+
+$('addCard').addEventListener('click', openSheet);
+$('donePick').addEventListener('click', closeSheet);
+$('editDone').addEventListener('click', closeSheet);
+$('mask').addEventListener('click', closeSheet);
+
+$('eDel').addEventListener('click', () => {
+  if(!editing) return;
+  snap();
+  const k = S.hand.findIndex(c => c.id === editing.id);
+  if(k > -1) S.hand.splice(k, 1);
+  save(); renderHand(); renderOut();
+  closeSheet();
+});
+
+$('customName').addEventListener('keydown', e => {
+  if(e.key !== 'Enter') return;
+  const v = e.target.value.trim();
+  if(!v) return;
+  if(deckNames().indexOf(v) === -1) customNames.push(v);
+  e.target.value = '';
+  addCard(v);
+  renderPick();
+  updateChipBadges();
+});
+
+/* ===== 体力 ===== */
+function setHp(v){
+  S.hp = Math.max(0, Math.min(12, v));
+  save(); renderHp();
+}
+function renderHp(){
+  $('hpVal').textContent = S.hp;
+}
+$('hpMinus').addEventListener('click', () => setHp(S.hp - 1));
+$('hpPlus').addEventListener('click', () => setHp(S.hp + 1));
+
+/* ===== 其他操作 ===== */
+$('undo').addEventListener('click', () => {
+  const s = S.undo.pop();
+  if(!s) return;
+  const d = JSON.parse(s);
+  S.hand = d.hand; S.out = d.out; S.hp = d.hp;
+  save(); renderHand(); renderOut(); renderHp();
+});
+$('reset').addEventListener('click', () => {
+  snap();
+  S.hand = []; S.out = [];
+  save(); renderHand(); renderOut();
+});
+
+/* ===== 启动 ===== */
+load();
+renderHp();
+renderHand();
+renderOut();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>
