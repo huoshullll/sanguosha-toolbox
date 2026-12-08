@@ -1,9 +1,9 @@
 name: 同步妙搭 → GitHub Pages
 
 on:
-  # 每 30 分钟自动拉一次
+  # 每 6 小时拉一次（UTC 00:17 / 06:17 / 12:17 / 18:17，避开整点高峰）
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "17 */6 * * *"
   # 手动触发
   workflow_dispatch:
   # 预留：妙搭侧变更后调用 repository_dispatch 可立即同步
