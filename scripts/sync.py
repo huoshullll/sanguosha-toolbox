@@ -22,7 +22,13 @@ from http.cookiejar import CookieJar
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from build_site import DEFAULT_ICON, PAGE, fmt_time, inject_backbar  # noqa: E402
+from build_site import (  # noqa: E402
+    DEFAULT_ICON,
+    LOGO_HTML,
+    PAGE,
+    fmt_time,
+    inject_backbar,
+)
 
 BASE = os.environ.get(
     "MIAODA_BASE",
@@ -175,7 +181,7 @@ def main():
 
     # 4) 首页
     html = PAGE.format(
-        logo_icon=DEFAULT_ICON,
+        logo_icon=LOGO_HTML,
         count=len(rows),
         tools_json=json.dumps(rows, ensure_ascii=False, indent=0).replace("</", "<\\/"),
         icon_json=json.dumps(DEFAULT_ICON).replace("</", "<\\/"),

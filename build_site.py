@@ -16,6 +16,8 @@ from datetime import datetime, timezone, timedelta
 
 TZ = timezone(timedelta(hours=8))
 
+LOGO_HTML = '<img src="logo.webp" alt="三国杀">'
+
 DEFAULT_ICON = (
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
     'stroke-linecap="round" stroke-linejoin="round">'
@@ -117,12 +119,11 @@ body{{
   background:linear-gradient(#2e1f14 70%,rgba(46,31,20,0));
 }}
 .logo{{
-  width:40px;height:40px;flex:0 0 40px;border-radius:10px;
-  background:linear-gradient(145deg,#e8bf62,#c1922f);
-  display:flex;align-items:center;justify-content:center;
-  color:#3a2712;box-shadow:0 2px 10px rgba(0,0,0,.35);
+  width:40px;height:40px;flex:0 0 40px;border-radius:10px;overflow:hidden;
+  border:1px solid rgba(214,178,96,.45);
+  box-shadow:0 2px 10px rgba(0,0,0,.35);
 }}
-.logo svg{{width:22px;height:22px}}
+.logo img{{width:100%;height:100%;object-fit:cover;display:block}}
 .titles{{flex:1;min-width:0}}
 h1{{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}}
 .sub{{font-size:11px;color:#b48b63;margin-top:3px;letter-spacing:.3px}}
@@ -413,7 +414,7 @@ def main():
         })
 
     html = PAGE.format(
-        logo_icon=DEFAULT_ICON,
+        logo_icon=LOGO_HTML,
         count=len(rows),
         tools_json=json.dumps(rows, ensure_ascii=False, indent=0).replace("</", "<\\/"),
         icon_json=json.dumps(DEFAULT_ICON).replace("</", "<\\/"),
