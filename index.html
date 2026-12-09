@@ -112,13 +112,16 @@ h1{font-size:22px;font-weight:700;letter-spacing:.5px;line-height:1.2;color:#e8c
 
 /* 桌面：双列，卡片不再被拉得过宽 */
 @media (min-width:760px){
-  .wrap{max-width:880px}
+  .wrap{max-width:1520px;padding-left:24px;padding-right:24px}
   .list{
     display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:14px;
-    align-items:start;
+    grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+    gap:16px;
   }
+  .tlabel{display:none}
+  .acts{gap:6px}
+  .act{padding:5px}
+  .act svg{width:15px;height:15px}
 }
 </style>
 </head>
@@ -584,7 +587,7 @@ function card(t) {
 
   const time = document.createElement('span');
   time.className = 'time';
-  time.innerHTML = clock + '<span>最后更新 ' + t.updated + '</span>';
+  time.innerHTML = clock + '<span class="tlabel">最后更新 </span><span class="tval">' + t.updated + '</span>';
 
   const acts = document.createElement('span');
   acts.className = 'acts';
