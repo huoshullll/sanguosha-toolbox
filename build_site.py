@@ -246,7 +246,11 @@ const emptyBox = document.getElementById('empty');
 
 const collator = new Intl.Collator('zh-Hans-CN', {{ numeric: true, sensitivity: 'base' }});
 
-const sorted = TOOLS.slice().sort(function (a, b) {{ return collator.compare(a.name, b.name); }});
+const sorted = TOOLS.slice().sort(function (a, b) {{
+  const byName = collator.compare(a.name || '', b.name || '');
+  if (byName !== 0) return byName;
+  return collator.compare(a.description || '', b.description || '');
+}});
 
 const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/></svg>';

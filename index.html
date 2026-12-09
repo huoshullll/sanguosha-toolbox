@@ -128,7 +128,7 @@ h1{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}
     <div class="logo"><img src="logo.webp" alt="三国杀"></div>
     <div class="titles">
       <h1>三国杀武将工具库</h1>
-      <div class="sub">共 52 个工具 · 点击即开</div>
+      <div class="sub">共 57 个工具 · 点击即开</div>
     </div>
   </header>
 
@@ -498,7 +498,7 @@ const TOOLS = [
 "slug": "f8f0be97",
 "name": "技能板合集",
 "description": "用于部分衍生技能比较多的武将",
-"updated": "2026-12-08 19:44",
+"updated": "2026-12-09 13:08",
 "icon": "icons/f8f0be97.webp"
 },
 {
@@ -507,6 +507,41 @@ const TOOLS = [
 "description": "手杀",
 "updated": "2026-12-08 19:43",
 "icon": "icons/e2f253fd.webp"
+},
+{
+"slug": "a94f63b9",
+"name": "神张飞",
+"description": "十周年",
+"updated": "2026-12-09 13:15",
+"icon": "icons/a94f63b9.webp"
+},
+{
+"slug": "6b065f59",
+"name": "幻诸葛亮",
+"description": "国际服",
+"updated": "2026-12-09 13:12",
+"icon": "icons/6b065f59.webp"
+},
+{
+"slug": "8ed67d9b",
+"name": "神貂蝉",
+"description": "十周年",
+"updated": "2026-12-09 13:14",
+"icon": "icons/8ed67d9b.webp"
+},
+{
+"slug": "485b5399",
+"name": "幻曹昂",
+"description": "国际服",
+"updated": "2026-12-09 13:12",
+"icon": "icons/485b5399.webp"
+},
+{
+"slug": "938f1bac",
+"name": "刘渊",
+"description": "线下，伪全扩",
+"updated": "2026-12-09 15:17",
+"icon": "icons/938f1bac.webp"
 }
 ];
 const ICON = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z\"/><path d=\"M14 2v5h5\"/><path d=\"m10 12-2 2 2 2\"/><path d=\"m14 12 2 2-2 2\"/><\/svg>";
@@ -518,7 +553,11 @@ const emptyBox = document.getElementById('empty');
 
 const collator = new Intl.Collator('zh-Hans-CN', { numeric: true, sensitivity: 'base' });
 
-const sorted = TOOLS.slice().sort(function (a, b) { return collator.compare(a.name, b.name); });
+const sorted = TOOLS.slice().sort(function (a, b) {
+  const byName = collator.compare(a.name || '', b.name || '');
+  if (byName !== 0) return byName;
+  return collator.compare(a.description || '', b.description || '');
+});
 
 const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/></svg>';

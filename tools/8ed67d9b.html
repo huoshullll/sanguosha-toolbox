@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#141014">
+<title>神貂蝉 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#141014;
+    --panel:#231a20;
+    --panel-2:#2d2229;
+    --line:#4a3540;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --red:#9e2f38;
+    --red-soft:#c6515a;
+    --text:#efe4d8;
+    --muted:#a2938a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #2a1c24 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:16px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+
+  header{text-align:center;margin-bottom:16px;}
+  .title{
+    font-size:1.85rem;letter-spacing:.32em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.32em;
+  }
+
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);
+    border-radius:16px;padding:13px 13px 14px;margin-bottom:12px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:11px;}
+  .sec-title{font-size:.92rem;letter-spacing:.1em;color:var(--gold);font-weight:600;}
+
+  .btn{
+    border:1px solid var(--line);background:#241a21;color:var(--text);
+    border-radius:10px;padding:8px 12px;font-size:.74rem;letter-spacing:.04em;
+    cursor:pointer;transition:.15s;font-family:inherit;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+  .btn.ghost{color:var(--muted);}
+
+  /* 区块头右侧小按钮 */
+  .sec-head{justify-content:space-between;}
+  .hbtns{display:flex;gap:6px;}
+  .hbtn{
+    border:1px solid var(--line);background:#241a21;color:var(--muted);
+    border-radius:8px;padding:5px 11px;font-size:.68rem;letter-spacing:.05em;
+    cursor:pointer;font-family:inherit;line-height:1.2;
+  }
+  .hbtn:active{transform:translateY(1px);background:#33262f;}
+
+  /* 迷朦计数 */
+  .board{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .pcard{
+    background:#1b1319;border:1px solid var(--line);border-radius:12px;
+    padding:8px 9px 9px;transition:.2s;
+  }
+  .pcard.has{border-color:#5c434f;}
+  .pcard.dead{border-color:var(--red);background:#251418;box-shadow:inset 0 0 0 1px rgba(158,47,56,.45);}
+  .pname{
+    color:var(--text);font-size:.8rem;text-align:center;
+    letter-spacing:.02em;padding:2px 0 2px;font-weight:500;
+  }
+  .pnum{
+    font-size:1.75rem;font-weight:700;text-align:center;color:var(--gold);
+    line-height:1.15;font-variant-numeric:tabular-nums;
+  }
+  .pcard.dead .pnum{color:var(--red-soft);text-shadow:0 0 12px rgba(198,81,90,.45);}
+  .pctl{display:flex;gap:6px;justify-content:center;margin-top:5px;}
+  .mini{
+    flex:1 1 0;height:34px;border-radius:9px;border:1px solid var(--line);
+    background:#241a21;color:var(--text);font-size:1rem;cursor:pointer;line-height:1;
+    font-family:inherit;
+  }
+  .mini:active{background:#33262f;}
+  .pflag{
+    visibility:hidden;text-align:center;font-size:.62rem;color:var(--red-soft);
+    letter-spacing:.03em;margin-top:5px;line-height:1.2;
+  }
+
+  /* 神魅 */
+  .chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:9px;}
+  .tchip{
+    border:1px solid var(--line);background:#241a21;color:var(--muted);
+    border-radius:9px;padding:8px 0;font-size:.72rem;text-align:center;
+    cursor:pointer;font-family:inherit;letter-spacing:.02em;line-height:1;
+  }
+  .tchip.on{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+  .conds{display:flex;gap:6px;margin-bottom:10px;}
+  .cond{
+    flex:1 1 0;border:1px solid var(--line);background:#241a21;color:var(--muted);
+    border-radius:10px;padding:9px 4px;font-size:.68rem;cursor:pointer;line-height:1.35;
+    font-family:inherit;
+  }
+  .cond.on{border-color:var(--gold);color:var(--gold);background:#2a2028;}
+  .apply{width:100%;padding:11px;font-size:.82rem;letter-spacing:.08em;}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b1f26;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  @media (max-width:360px){
+    .title{font-size:1.5rem;}
+    .pnum{font-size:1.5rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="title">神貂蝉</div>
+  </header>
+
+  <!-- 神魅 -->
+  <section>
+    <div class="sec-head"><div class="sec-title">〖神魅〗结算</div></div>
+    <div class="chips" id="targets"></div>
+    <div class="conds" id="conds">
+      <button class="cond" data-k="0">其弃 ≤ 我</button>
+      <button class="cond" data-k="1">我弃 ♥ 或 ♠</button>
+      <button class="cond" data-k="2">异性</button>
+    </div>
+    <button class="btn gold apply" id="applyBtn">结算 +0</button>
+  </section>
+
+  <!-- 迷朦 -->
+  <section>
+    <div class="sec-head">
+      <div class="sec-title">〖迷朦〗剩余次数</div>
+      <div class="hbtns">
+        <button class="hbtn" id="clearAll">清空</button>
+        <button class="hbtn" id="undoBtn">撤回</button>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const KEY = 'shendiaochan-tool-v2';
+const SEATS = 10;
+const $ = id => document.getElementById(id);
+const seatLabel = i => (i + 1) + '号位';
+
+const S = {
+  seats: [],
+  target: 0,
+  conds: [false, false, false],
+};
+
+function defaultSeats(){
+  return Array.from({length: SEATS}, () => ({n: 0}));
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+function save(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      seats: S.seats, target: S.target, conds: S.conds
+    }));
+  }catch(e){}
+}
+
+/* ---------- 撤回栈 ---------- */
+const UNDO = [];
+function pushUndo(){
+  UNDO.push({seats: S.seats.map(s => s.n), target: S.target, conds: S.conds.slice()});
+  if (UNDO.length > 60) UNDO.shift();
+}
+function undo(){
+  const last = UNDO.pop();
+  if (!last){ toast('没有可撤回的操作'); return; }
+  S.seats = last.seats.map(n => ({n}));
+  S.target = last.target;
+  S.conds = last.conds.slice();
+  save(); refresh(); renderTargets(); syncConds();
+  toast('已撤回');
+}
+
+/* ---------- 迷朦计数 ---------- */
+function buildBoard(){
+  const b = $('board');
+  b.innerHTML = '';
+  S.seats.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    card.dataset.i = i;
+
+    const label = document.createElement('div');
+    label.className = 'pname';
+    label.textContent = seatLabel(i);
+
+    const num = document.createElement('div');
+    num.className = 'pnum';
+
+    const ctl = document.createElement('div');
+    ctl.className = 'pctl';
+    const minus = document.createElement('button');
+    minus.className = 'mini'; minus.textContent = '−';
+    minus.addEventListener('click', () => bump(i, -1));
+    const plus = document.createElement('button');
+    plus.className = 'mini'; plus.textContent = '＋';
+    plus.addEventListener('click', () => bump(i, 1));
+    ctl.appendChild(minus); ctl.appendChild(plus);
+
+    const flag = document.createElement('div');
+    flag.className = 'pflag';
+    flag.textContent = '非锁定技失效';
+
+    card.appendChild(label);
+    card.appendChild(num);
+    card.appendChild(ctl);
+    card.appendChild(flag);
+    b.appendChild(card);
+  });
+  refresh();
+}
+
+function refresh(){
+  const cards = $('board').children;
+  for (let i = 0; i < cards.length; i++){
+    const s = S.seats[i];
+    const card = cards[i];
+    card.querySelector('.pnum').textContent = s.n;
+    card.classList.toggle('has', s.n > 0);
+    card.classList.toggle('dead', s.n > 2);
+    card.querySelector('.pflag').style.visibility = s.n > 2 ? 'visible' : 'hidden';
+  }
+}
+
+function bump(i, d){
+  const next = Math.max(0, Math.min(99, S.seats[i].n + d));
+  if (next === S.seats[i].n) return;
+  pushUndo();
+  S.seats[i].n = next;
+  save(); refresh();
+}
+
+/* ---------- 神魅 ---------- */
+function renderTargets(){
+  const box = $('targets');
+  box.innerHTML = '';
+  S.seats.forEach((s, i) => {
+    const c = document.createElement('button');
+    c.className = 'tchip' + (i === S.target ? ' on' : '');
+    c.textContent = seatLabel(i);
+    c.addEventListener('click', () => {
+      S.target = i; save(); renderTargets();
+    });
+    box.appendChild(c);
+  });
+  renderApply();
+}
+
+function condCount(){
+  return S.conds.filter(Boolean).length;
+}
+
+function renderApply(){
+  $('applyBtn').textContent = '给 ' + seatLabel(S.target) + ' +' + condCount();
+}
+
+$('applyBtn').addEventListener('click', () => {
+  const n = condCount();
+  if (!n){ toast('三项都不满足，不加次数'); return; }
+  pushUndo();
+  S.seats[S.target].n = Math.min(99, S.seats[S.target].n + n);
+  save(); refresh();
+  toast('〖神魅〗' + seatLabel(S.target) + ' 迷朦 +' + n);
+});
+
+/* ---------- 清空 / 撤回 ---------- */
+$('clearAll').addEventListener('click', () => {
+  if (!S.seats.some(s => s.n > 0)){ toast('已经是空的'); return; }
+  pushUndo();
+  S.seats = defaultSeats();
+  S.target = 0;
+  S.conds = [false, false, false];
+  save(); refresh(); renderTargets(); syncConds();
+  toast('已清空');
+});
+
+$('undoBtn').addEventListener('click', undo);
+
+/* ---------- 条件 ---------- */
+const condBtns = Array.from($('conds').children);
+condBtns.forEach(b => {
+  b.addEventListener('click', () => {
+    const k = +b.dataset.k;
+    S.conds[k] = !S.conds[k];
+    b.classList.toggle('on', S.conds[k]);
+    save(); renderApply();
+  });
+});
+function syncConds(){
+  condBtns.forEach((b, i) => b.classList.toggle('on', !!S.conds[i]));
+}
+
+/* ---------- 启动 ---------- */
+(function boot(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if (raw){
+      const d = JSON.parse(raw);
+      if (Array.isArray(d.seats) && d.seats.length === SEATS){
+        S.seats = d.seats.map(o => {
+          const v = (o && typeof o === 'object') ? o.n : o;
+          return {n: Math.max(0, Math.min(99, Math.round(+v || 0)))};
+        });
+      }
+      S.target = Math.max(0, Math.min(+d.target || 0, SEATS - 1));
+      if (Array.isArray(d.conds) && d.conds.length === 3) S.conds = d.conds.map(Boolean);
+    }
+  }catch(e){}
+  if (!S.seats.length) S.seats = defaultSeats();
+  S.target = Math.max(0, Math.min(+S.target || 0, S.seats.length - 1));
+  buildBoard(); renderTargets(); syncConds();
+})();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>神张飞 · 辅助工具</title>
+<style>
+  :root{
+    --bg:#131116;
+    --panel:#1e1c22;
+    --panel-2:#26232b;
+    --line:#3c3742;
+    --gold:#d8b071;
+    --gold-dim:#9c7c4d;
+    --text:#ece5da;
+    --muted:#9b9188;
+    --m-chi:#e6b45f;
+    --m-zhang:#c9d0d8;
+    --m-tu:#c69ac6;
+    --m-liu:#8fc0c9;
+    --m-si:#b2454f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:radial-gradient(1100px 560px at 50% -12%, #2a2129 0%, transparent 62%), var(--bg);
+    color:var(--text);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    padding:18px 12px 40px;
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:940px;margin:0 auto;}
+  header{text-align:center;margin-bottom:16px;}
+  .title{
+    font-size:1.9rem;letter-spacing:.34em;font-weight:600;color:var(--gold);
+    text-shadow:0 2px 12px rgba(216,176,113,.25);text-indent:.34em;
+  }
+  section{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;
+    box-shadow:0 10px 26px rgba(0,0,0,.35);
+  }
+  .sec-head{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;}
+  .sec-title{font-size:.95rem;letter-spacing:.12em;color:var(--gold);font-weight:600;}
+
+  /* 标记说明 */
+  .exp{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.07);}
+  .exp:last-of-type{border-bottom:none;}
+  .tag{
+    flex:0 0 auto;width:34px;height:34px;border-radius:9px;color:#151117;
+    display:flex;align-items:center;justify-content:center;font-size:1rem;font-weight:700;
+  }
+  .tag[data-m="笞"]{background:var(--m-chi);}
+  .tag[data-m="杖"]{background:var(--m-zhang);}
+  .tag[data-m="徒"]{background:var(--m-tu);}
+  .tag[data-m="流"]{background:var(--m-liu);}
+  .tag[data-m="死"]{background:var(--m-si);color:#f6e9e9;}
+  .exp-body{flex:1;min-width:0;padding-top:2px;}
+  .exp-name{font-size:.82rem;font-weight:600;color:#d8cec2;letter-spacing:.04em;}
+  .exp-text{font-size:.76rem;line-height:1.6;color:#a99e93;margin-top:2px;}
+  .exp-tip{font-size:.7rem;line-height:1.6;color:#7d7369;margin-top:8px;}
+
+  /* 存活人数 */
+  .alive-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;white-space:nowrap;}
+  .lab{font-size:.74rem;color:var(--muted);letter-spacing:.06em;}
+  .stepper{display:flex;align-items:center;gap:6px;}
+  .num{
+    min-width:38px;text-align:center;font-size:1.15rem;font-weight:700;color:var(--gold);
+    font-variant-numeric:tabular-nums;
+  }
+  .mini{
+    width:34px;height:30px;border-radius:8px;border:1px solid var(--line);
+    background:#241f28;color:var(--text);font-size:1rem;cursor:pointer;line-height:1;
+  }
+  .mini:active{background:#332c39;}
+
+  /* 目标卡 */
+  .tgt{
+    border:1px solid var(--line);border-radius:14px;background:#191519;
+    padding:11px 11px 12px;margin-bottom:10px;
+  }
+  .tgt-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  .tgt-name{
+    display:flex;align-items:center;gap:6px;max-width:100%;
+    border:1px solid var(--line);background:#201b23;border-radius:9px;
+    padding:5px 10px;font-size:.78rem;letter-spacing:.08em;color:#cdc2b6;
+    font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .tgt-name.set{color:var(--gold);border-color:var(--gold-dim);}
+  .tgt-name .caret{font-size:.6rem;color:#8d8177;letter-spacing:0;}
+  .tgt-del{
+    margin-left:auto;border:none;background:transparent;color:#6f665d;
+    font-size:1rem;line-height:1;cursor:pointer;padding:2px 6px;
+  }
+  .seatpick{
+    display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 10px;
+    padding:9px;border:1px dashed var(--line);border-radius:10px;background:#161318;
+  }
+  .seatpick .sb{
+    height:34px;border-radius:8px;border:1px solid var(--line);background:#221d26;
+    color:#a99e93;font-size:.78rem;cursor:pointer;font-variant-numeric:tabular-nums;
+    font-family:inherit;
+  }
+  .seatpick .sb.on{background:var(--gold);border-color:var(--gold);color:#151117;font-weight:700;}
+  .seatpick .sb.taken{
+    background:#1a161c;border-style:dashed;border-color:#2f2a35;color:#4e4740;
+    cursor:not-allowed;text-decoration:line-through;
+  }
+
+  .marks{display:flex;gap:6px;}
+  .mk{
+    flex:1 1 0;min-width:0;height:46px;border-radius:10px;border:1px solid var(--line);
+    background:#211d25;color:#8b8178;font-size:1.05rem;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .mk.on{color:#151117;}
+  .mk[data-m="笞"].on{background:var(--m-chi);border-color:var(--m-chi);}
+  .mk[data-m="杖"].on{background:var(--m-zhang);border-color:var(--m-zhang);}
+  .mk[data-m="徒"].on{background:var(--m-tu);border-color:var(--m-tu);}
+  .mk[data-m="流"].on{background:var(--m-liu);border-color:var(--m-liu);}
+
+  .si-row{display:flex;align-items:center;gap:8px;margin-top:11px;flex-wrap:wrap;}
+  .si-cap{font-size:.72rem;color:var(--muted);}
+  .danger{font-size:.72rem;color:#f08a8a;margin-top:8px;display:none;}
+  .tgt.dead .tgt-name{color:#f08a8a;}
+  .tgt.dead .tgt-name.set{color:#f08a8a;}
+  .tgt.dead{border-color:#7d2329;}
+  .cap-note{margin-left:auto;font-size:.72rem;color:#8d8177;}
+
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .btn{
+    border:1px solid var(--line);background:#241f28;color:var(--text);
+    border-radius:10px;padding:8px 14px;font-size:.76rem;letter-spacing:.06em;cursor:pointer;
+    font-family:inherit;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn.gold{border-color:var(--gold);color:var(--gold);background:#2b2329;}
+  .btn.ghost{color:var(--muted);}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#2b2128;border:1px solid var(--gold-dim);color:var(--gold);
+    padding:9px 16px;border-radius:10px;font-size:.76rem;opacity:0;pointer-events:none;
+    transition:.25s;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+  @media (max-width:520px){
+    .title{font-size:1.5rem;}
+    .mk{height:44px;font-size:1rem;}
+    .exp-text{font-size:.74rem;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header><div class="title">神张飞</div></header>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">标记说明</div></div>
+
+    <div class="exp">
+      <div class="tag" data-m="笞">笞</div>
+      <div class="exp-body">
+        <div class="exp-name">笞 · 判定牌含“体力”</div>
+        <div class="exp-text">每次受到伤害后，失去等量体力。</div>
+      </div>
+    </div>
+
+    <div class="exp">
+      <div class="tag" data-m="杖">杖</div>
+      <div class="exp-body">
+        <div class="exp-name">杖 · 判定牌含“武器”</div>
+        <div class="exp-text">无法响应【杀】。</div>
+      </div>
+    </div>
+
+    <div class="exp">
+      <div class="tag" data-m="徒">徒</div>
+      <div class="exp-body">
+        <div class="exp-name">徒 · 判定牌含“打出”</div>
+        <div class="exp-text">不因〖神裁〗失去手牌后，随机弃置一张手牌。</div>
+      </div>
+    </div>
+
+    <div class="exp">
+      <div class="tag" data-m="流">流</div>
+      <div class="exp-body">
+        <div class="exp-name">流 · 判定牌含“距离”</div>
+        <div class="exp-text">结束阶段，将武将牌翻面。</div>
+      </div>
+    </div>
+
+    <div class="exp">
+      <div class="tag" data-m="死">死</div>
+      <div class="exp-body">
+        <div class="exp-name">死 · 判定牌不含以上四项</div>
+        <div class="exp-text">手牌上限 −X（X 为其“死”标记数）；标记数大于场上存活角色数，其回合结束时死亡。你获得其区域内一张牌。</div>
+      </div>
+    </div>
+
+    <div class="exp-tip">笞 / 杖 / 徒 / 流 互斥，新结果覆盖旧标记；死标记叠加不清空。点击目标左上角的号位可改号位，已被占用的号位会置灰不可选，改完自动按号位排序。</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><div class="sec-title">标记分配</div></div>
+    <div class="alive-row">
+      <span class="lab">存活人数</span>
+      <div class="stepper">
+        <button class="mini" id="aliveDown">−</button>
+        <span class="num" id="aliveNum">8</span>
+        <button class="mini" id="aliveUp">＋</button>
+      </div>
+    </div>
+    <div id="tgts"></div>
+    <div class="btn-row">
+      <button class="btn gold" id="addTgt">+ 添加目标</button>
+      <button class="btn ghost" id="clearAll">全部清空</button>
+    </div>
+  </section>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MARKS = ['笞', '杖', '徒', '流'];
+const MAX_SEAT = 12;
+const S = {
+  alive: 8,
+  nextId: 2,
+  openId: null,
+  tgts: [{ id: 1, seat: 1, m: '', si: 0 }]
+};
+
+const $ = id => document.getElementById(id);
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+function save(){
+  try{ localStorage.setItem('szf-marks', JSON.stringify(S)); }catch(e){}
+}
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem('szf-marks') || 'null');
+    if(!d) return;
+    if(typeof d.alive === 'number') S.alive = d.alive;
+    if(Array.isArray(d.tgts) && d.tgts.length){
+      let maxId = 0, used = [];
+      S.tgts = d.tgts.slice(0, 8).map(t=>{
+        const id = typeof t.id === 'number' ? t.id : (++maxId);
+        maxId = Math.max(maxId, id);
+        return { id: id, seat: typeof t.seat === 'number' ? t.seat : 0, m: t.m || '', si: t.si || 0 };
+      });
+      // 旧数据没有号位：按顺序补 1、2、3……
+      used = S.tgts.map(t=>t.seat).filter(n=>n > 0);
+      S.tgts.forEach(t=>{
+        if(!t.seat){
+          let n = 1;
+          while(used.indexOf(n) >= 0) n++;
+          t.seat = n; used.push(n);
+        }
+      });
+      S.nextId = maxId + 1;
+    }
+  }catch(e){}
+}
+function sortedTgts(){
+  return S.tgts.slice().sort((a, b)=>{
+    const sa = a.seat || 999, sb = b.seat || 999;
+    return sa - sb || a.id - b.id;
+  });
+}
+
+/* ---------- 标记分配 ---------- */
+function renderTgts(){
+  const box = $('tgts');
+  box.innerHTML = '';
+  sortedTgts().forEach(t=>{
+    const card = document.createElement('div');
+    card.className = 'tgt' + (t.si > S.alive ? ' dead' : '');
+
+    const head = document.createElement('div'); head.className = 'tgt-head';
+    const nm = document.createElement('button');
+    nm.className = 'tgt-name' + (t.seat ? ' set' : '');
+    const nmTxt = document.createElement('span');
+    nmTxt.textContent = t.seat ? t.seat + ' 号位' : '未分配';
+    nm.appendChild(nmTxt);
+    const caret = document.createElement('span'); caret.className = 'caret'; caret.textContent = '▾';
+    nm.appendChild(caret);
+    nm.addEventListener('click', ()=>{
+      S.openId = S.openId === t.id ? null : t.id;
+      renderTgts();
+    });
+    head.appendChild(nm);
+    if(S.tgts.length > 1){
+      const del = document.createElement('button'); del.className = 'tgt-del'; del.textContent = '✕';
+      del.addEventListener('click', ()=>{
+        const idx = S.tgts.indexOf(t);
+        if(idx >= 0) S.tgts.splice(idx, 1);
+        if(S.openId === t.id) S.openId = null;
+        renderTgts(); save();
+      });
+      head.appendChild(del);
+    }
+    card.appendChild(head);
+
+    if(S.openId === t.id){
+      const taken = S.tgts.filter(x=>x !== t).map(x=>x.seat);
+      const pick = document.createElement('div'); pick.className = 'seatpick';
+      for(let n = 1; n <= MAX_SEAT; n++){
+        const isOwn = t.seat === n;
+        const isTaken = !isOwn && taken.indexOf(n) >= 0;
+        const sb = document.createElement('button');
+        sb.className = 'sb' + (isOwn ? ' on' : '') + (isTaken ? ' taken' : '');
+        sb.dataset.n = String(n);
+        sb.textContent = n;
+        if(isTaken){
+          sb.disabled = true;              // 号位已被占：置灰且不可点
+        }else{
+          sb.addEventListener('click', ()=>{
+            t.seat = n;
+            S.openId = null;
+            renderTgts(); save();
+          });
+        }
+        pick.appendChild(sb);
+      }
+      card.appendChild(pick);
+    }
+
+    const marks = document.createElement('div'); marks.className = 'marks';
+    MARKS.forEach(m=>{
+      const b = document.createElement('button');
+      b.className = 'mk' + (t.m === m ? ' on' : '');
+      b.dataset.m = m; b.textContent = m;
+      b.addEventListener('click', ()=>{
+        // 笞/杖/徒/流 互斥：点已选中的那个则清除
+        t.m = t.m === m ? '' : m;
+        renderTgts(); save();
+      });
+      marks.appendChild(b);
+    });
+    card.appendChild(marks);
+
+    const si = document.createElement('div'); si.className = 'si-row';
+    const lab = document.createElement('span'); lab.className = 'si-cap'; lab.textContent = '死标记';
+    si.appendChild(lab);
+    const st = document.createElement('div'); st.className = 'stepper';
+    const minus = document.createElement('button'); minus.className = 'mini'; minus.textContent = '−';
+    minus.addEventListener('click', ()=>{
+      t.si = Math.max(0, t.si - 1); renderTgts(); save();
+    });
+    const val = document.createElement('span'); val.className = 'num'; val.textContent = t.si;
+    const plus = document.createElement('button'); plus.className = 'mini'; plus.textContent = '＋';
+    plus.addEventListener('click', ()=>{
+      t.si = Math.min(20, t.si + 1); renderTgts(); save();
+    });
+    st.appendChild(minus); st.appendChild(val); st.appendChild(plus);
+    si.appendChild(st);
+
+    const cap = document.createElement('span'); cap.className = 'cap-note';
+    cap.textContent = t.si > 0 ? '手牌上限 −' + t.si : '';
+    si.appendChild(cap);
+    card.appendChild(si);
+
+    const warn = document.createElement('div'); warn.className = 'danger';
+    warn.style.display = t.si > S.alive ? 'block' : 'none';
+    warn.textContent = '死标记超过存活人数，其回合结束时死亡';
+    card.appendChild(warn);
+
+    box.appendChild(card);
+  });
+}
+$('addTgt').addEventListener('click', ()=>{
+  if(S.tgts.length >= 8){ toast('最多 8 个目标'); return; }
+  let n = 1;
+  while(S.tgts.some(t=>t.seat === n)) n++;
+  S.tgts.push({ id: S.nextId++, seat: n, m: '', si: 0 });
+  S.openId = null;
+  renderTgts(); save();
+});
+$('clearAll').addEventListener('click', ()=>{
+  S.tgts.forEach(t=>{ t.m = ''; t.si = 0; });
+  S.openId = null;
+  renderTgts(); save(); toast('标记已清空');
+});
+$('aliveDown').addEventListener('click', ()=>{ S.alive = Math.max(2, S.alive - 1); renderAlive(); save(); });
+$('aliveUp').addEventListener('click', ()=>{ S.alive = Math.min(12, S.alive + 1); renderAlive(); save(); });
+function renderAlive(){ $('aliveNum').textContent = S.alive; renderTgts(); }
+
+load();
+renderAlive();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>
