@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://huoshullll.github.io/sanguosha-toolbox/sitemap.xml

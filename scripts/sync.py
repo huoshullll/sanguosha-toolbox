@@ -26,8 +26,6 @@ from build_site import (  # noqa: E402
     DEFAULT_ICON,
     LOGO_HTML,
     PAGE,
-    SITE_URL,
-    TZ,
     fmt_time,
     inject_backbar,
 )
@@ -111,36 +109,6 @@ def write_if_changed(path, data, changed):
     return True
 
 
-def write_sitemap(rows, changed):
-    """每次同步重建 sitemap：首页 + 全部工具页。"""
-    base = SITE_URL + "/"
-    today = datetime.now(TZ).strftime("%Y-%m-%d")
-    lines = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        f"  <url><loc>{base}</loc><lastmod>{today}</lastmod>"
-        f"<changefreq>weekly</changefreq><priority>1.0</priority></url>",
-    ]
-    for r in sorted(rows, key=lambda x: x["slug"]):
-        lastmod = (r.get("updated") or "")[:10] or today
-        lines.append(
-            f'  <url><loc>{base}tools/{r["slug"]}.html</loc><lastmod>{lastmod}</lastmod>'
-            f"<changefreq>monthly</changefreq><priority>0.8</priority></url>"
-        )
-    lines.append("</urlset>")
-    write_if_changed(os.path.join(ROOT, "sitemap.xml"), "\n".join(lines) + "\n", changed)
-
-
-def write_robots(changed):
-    txt = (
-        "User-agent: *\n"
-        "Allow: /\n"
-        "\n"
-        f"Sitemap: {SITE_URL}/sitemap.xml\n"
-    )
-    write_if_changed(os.path.join(ROOT, "robots.txt"), txt, changed)
-
-
 def main():
     s = Session()
     s.bootstrap()
@@ -219,8 +187,6 @@ def main():
         icon_json=json.dumps(DEFAULT_ICON).replace("</", "<\\/"),
     )
     write_if_changed(os.path.join(ROOT, "index.html"), html, changed)
-    write_sitemap(rows, changed)
-    write_robots(changed)
 
     print(f"收录 {len(rows)} 个工具")
     if failed:
