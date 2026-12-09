@@ -119,14 +119,14 @@ body{{
   background:linear-gradient(#2e1f14 70%,rgba(46,31,20,0));
 }}
 .logo{{
-  width:40px;height:40px;flex:0 0 40px;border-radius:10px;overflow:hidden;
+  width:48px;height:48px;flex:0 0 48px;border-radius:12px;overflow:hidden;
   border:1px solid rgba(214,178,96,.45);
   box-shadow:0 2px 10px rgba(0,0,0,.35);
 }}
 .logo img{{width:100%;height:100%;object-fit:cover;display:block}}
 .titles{{flex:1;min-width:0}}
-h1{{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}}
-.sub{{font-size:11px;color:#b48b63;margin-top:3px;letter-spacing:.3px}}
+h1{{font-size:22px;font-weight:700;letter-spacing:.5px;line-height:1.2;color:#e8c88a}}
+.sub{{font-size:12px;color:#b48b63;margin-top:3px;letter-spacing:.3px}}
 
 /* 搜索 */
 .search{{
@@ -153,10 +153,10 @@ h1{{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}}
 .clear.on{{display:flex}}
 
 /* 卡片 */
-.list{{display:flex;flex-direction:column;gap:12px}}
+.list{{display:flex;flex-direction:column;gap:18px}}
 .card{{
   display:flex;gap:12px;
-  background:#f7efe3;border-radius:14px;
+  background:#f7efe3;border-radius:18px;
   padding:14px;
   text-decoration:none;color:inherit;
   box-shadow:0 4px 14px rgba(0,0,0,.18);
@@ -165,7 +165,7 @@ h1{{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}}
 }}
 .card:active{{transform:scale(.985);box-shadow:0 2px 8px rgba(0,0,0,.22)}}
 .ico{{
-  width:40px;height:40px;flex:0 0 40px;border-radius:9px;
+  width:40px;height:40px;flex:0 0 40px;border-radius:8px;
   background:linear-gradient(145deg,#e8bf62,#c1922f);
   display:flex;align-items:center;justify-content:center;
   color:#3a2712;
@@ -173,7 +173,7 @@ h1{{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}}
 .ico svg{{width:20px;height:20px}}
 .ico img{{width:100%;height:100%;object-fit:cover;border-radius:9px;display:block}}
 .body{{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}}
-.name{{font-size:16px;font-weight:700;color:#3f2e21;line-height:1.3}}
+.name{{font-size:16px;font-weight:600;color:#3f2e21;line-height:1.3}}
 .desc{{font-size:13px;color:#8a6f52;line-height:1.35;word-break:break-word}}
 .meta{{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -181,13 +181,13 @@ h1{{font-size:19px;font-weight:700;letter-spacing:.5px;line-height:1.2}}
 }}
 .time{{font-size:10px;color:#a8917a;display:flex;align-items:center;gap:4px;white-space:nowrap;overflow:hidden}}
 .time svg{{width:10px;height:10px;flex:0 0 10px;opacity:.8}}
-.acts{{display:flex;align-items:center;gap:6px;flex:0 0 auto}}
+.acts{{display:flex;align-items:center;gap:8px;flex:0 0 auto}}
 .act{{
-  border:0;background:transparent;padding:5px;border-radius:7px;
+  border:0;background:transparent;padding:7px;border-radius:8px;
   color:#b48b63;cursor:pointer;display:flex;align-items:center;justify-content:center;
 }}
 .act:hover{{background:rgba(180,139,99,.14);color:#9a6f34}}
-.act svg{{width:15px;height:15px}}
+.act svg{{width:17px;height:17px}}
 
 /* 空态 / 页脚 */
 .empty{{display:none;text-align:center;padding:56px 16px;color:#b48b63;font-size:14px}}
@@ -254,6 +254,7 @@ const sorted = TOOLS.slice().sort(function (a, b) {{
 
 const clock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m6 11 6 6 6-6"/><path d="M5 20h14"/></svg>';
+const play = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6.2v11.6L19 12z"/></svg>';
 
 function card(t) {{
   const a = document.createElement('a');
@@ -280,6 +281,19 @@ function card(t) {{
 
   const acts = document.createElement('span');
   acts.className = 'acts';
+
+  const useBtn = document.createElement('button');
+  useBtn.className = 'act';
+  useBtn.type = 'button';
+  useBtn.title = '使用';
+  useBtn.setAttribute('aria-label', '使用');
+  useBtn.innerHTML = play;
+  useBtn.addEventListener('click', function (e) {{
+    e.preventDefault();
+    e.stopPropagation();
+    location.href = a.href;
+  }});
+  acts.appendChild(useBtn);
 
   const dl = document.createElement('button');
   dl.className = 'act';
