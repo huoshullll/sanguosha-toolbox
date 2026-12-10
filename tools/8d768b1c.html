@@ -1,183 +1,228 @@
 <!DOCTYPE html>
-<html lang="zh">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>神魔孙权辅助工具</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      font-family: system-ui, 'Segoe UI', 'Noto Sans', 'Helvetica Neue', sans-serif;
-    }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      background: #f5f3f0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-    }
-    .tool-container {
-      max-width: 760px;
-      width: 100%;
-      background: #fffcf9;
-      border-radius: 24px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
-      padding: 28px 24px 32px;
-      border: 1px solid #e4dbd2;
-    }
-    h2 {
-      margin: 0 0 20px 0;
-      font-weight: 450;
-      font-size: 26px;
-      letter-spacing: 2px;
-      color: #3e2e23;
-      text-align: center;
-      border-bottom: 1px solid #d9cdc0;
-      padding-bottom: 16px;
-    }
-    .button-group {
-      display: flex;
-      gap: 16px;
-      justify-content: center;
-      margin-bottom: 30px;
-      flex-wrap: wrap;
-    }
-    .btn {
-      border: none;
-      background: #e8ddd2;
-      padding: 12px 28px;
-      border-radius: 60px;
-      font-size: 18px;
-      font-weight: 520;
-      color: #2b1f17;
-      cursor: pointer;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-      transition: all 0.15s;
-      border: 1px solid #cdbcab;
-      letter-spacing: 1px;
-    }
-    .btn-shen {
-      background: #d9c7b1;
-      border-color: #b7a088;
-      color: #231b14;
-    }
-    .btn-mo {
-      background: #cbb9aa;
-      border-color: #a28b7a;
-      color: #1e1611;
-    }
-    .btn-reset {
-      background: #cfc3b7;
-      border-color: #b2a392;
-      color: #2c241d;
-    }
-    .btn:hover {
-      filter: brightness(0.96);
-      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
-      transform: translateY(-1px);
-    }
-    .btn:active {
-      transform: translateY(1px);
-      box-shadow: none;
-    }
-    .slots-wrapper {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .slot-row {
-      display: flex;
-      align-items: stretch;
-      width: 100%;
-    }
-    .lock-cell {
-      width: 52px;
-      min-width: 52px;
-      background: #ece3da;
-      border: 1px solid #cdbcab;
-      border-right: none;
-      border-radius: 12px 0 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 600;
-      color: #4e3f33;
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.1s;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.02);
-    }
-    .lock-cell.locked {
-      background: #b9a898;
-      color: #f9f3ec;
-      border-color: #9b8877;
-      font-weight: 600;
-    }
-    .skill-box {
-      flex: 1;
-      min-height: 62px;
-      background: #fefcf9;
-      border: 1px solid #cdbcab;
-      border-left: none;
-      border-radius: 0 12px 12px 0;
-      padding: 8px 14px;
-      font-size: 15px;
-      line-height: 1.45;
-      color: #2b1f17;
-      display: flex;
-      align-items: center;
-      word-break: break-word;
-      cursor: pointer;
-      transition: background 0.15s;
-      box-shadow: inset 0 1px 4px rgba(0,0,0,0.02);
-      white-space: pre-wrap;
-      overflow: hidden;
-    }
-    .skill-box.empty {
-      color: #8f7e6e;
-      font-style: italic;
-      justify-content: center;
-      font-size: 15px;
-    }
-    .skill-box:hover {
-      background: #f5ede5;
-    }
-    /* 让描述文字紧凑一点 */
-    .skill-content {
-      max-height: 100%;
-      overflow-y: auto;
-      scrollbar-width: none; /* firefox */
-    }
-    .skill-content::-webkit-scrollbar {
-      display: none;
-    }
-    /* 重置按钮等 */
-    .footnote {
-      margin-top: 18px;
-      text-align: right;
-      color: #8b7a6b;
-      font-size: 13px;
-    }
-  </style>
+<html data-page-node-id="o94x2TecnBRiSrt8jrPXOj" lang="zh-CN"><head data-page-node-id="a4pbw2L6FvcjAEumsbnDyM">
+<meta data-page-node-id="kXFumCNd21yqeM8u0zQ2sQ" charset="UTF-8">
+<meta data-page-node-id="LLOmdmaBv25gY28SOt7yFa" name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title data-page-node-id="Fu14O5JViG2jJvVlEFmkWi" data-pnid-children="G1FPFqmu2haoNdlGaJDt0W">神魔孙权 · 技能演练台</title>
+<style data-page-node-id="DbbMx4NRuUUf7Wv1CR3BF0" data-pnid-children="BTEXStMptmgKZaDesDM2kS">
+:root{
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Helvetica Neue", Arial, sans-serif;
+  /* 底色 · 深墨 */
+  --bg:        #12100f;
+  --bg-2:      #1b1714;
+  --panel:     #211c18;
+  --panel-2:   #2a231d;
+  --line:      #3d3329;
+  --line-soft: #322a22;
+  /* 文字 */
+  --text:      #ece2d2;
+  --text-2:    #bdae96;
+  --text-3:    #8c7c68;
+  /* 神 · 金 */
+  --gold:      #d8b24b;
+  --gold-2:    #f4dd97;
+  --gold-deep: #8a6a1f;
+  /* 魔 · 赤 */
+  --red:       #c34b42;
+  --red-2:     #f09386;
+  --red-deep:  #6f211e;
+  --radius:    14px;
+  --shadow:    0 18px 46px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;
+  font-family:var(--font-sans);
+  color:var(--text);
+  background:
+    radial-gradient(1100px 560px at 10% -12%, rgba(216,178,75,.11), transparent 62%),
+    radial-gradient(1000px 540px at 92% -6%,  rgba(195,75,66,.11), transparent 62%),
+    linear-gradient(180deg, var(--bg-2), var(--bg));
+  background-attachment:fixed;
+  display:flex; justify-content:center; align-items:flex-start;
+  padding:30px 16px 44px;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ===== 容器 ===== */
+.tool-container{
+  max-width:800px; width:100%;
+  background:linear-gradient(180deg, rgba(42,35,29,.96), rgba(28,23,19,.98));
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.04);
+  padding:30px 28px 26px;
+  position:relative; overflow:hidden;
+}
+.tool-container::before{
+  content:""; position:absolute; inset:0 0 auto 0; height:3px;
+  background:linear-gradient(90deg, var(--gold-deep), var(--gold) 28%, var(--red) 72%, var(--red-deep));
+  opacity:.85;
+}
+
+/* ===== 标题区 ===== */
+.hero{text-align:center; margin:4px 0 22px;}
+.hero h1{
+  margin:0; font-size:clamp(30px,6vw,42px); font-weight:700;
+  letter-spacing:.22em; line-height:1.25; color:var(--text);
+  text-shadow:0 2px 18px rgba(0,0,0,.4);
+}
+.hero h1 .c-gold{color:var(--gold-2);}
+.hero h1 .c-red{color:var(--red-2);}
+.hero-rule{display:flex; align-items:center; justify-content:center; gap:12px; margin:12px 0 10px;}
+.hero-rule i{display:block; width:min(28%,150px); height:1px;}
+.hero-rule i.g{background:linear-gradient(90deg, transparent, var(--gold));}
+.hero-rule i.r{background:linear-gradient(90deg, var(--red), transparent);}
+.hero-rule b{color:var(--text-3); font-size:11px;}
+.hero p{margin:0; color:var(--text-3); font-size:12px; letter-spacing:.42em; text-indent:.42em;}
+
+/* ===== 按钮区 ===== */
+.button-group{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:26px;}
+.btn{
+  position:relative; border:1px solid transparent; cursor:pointer;
+  padding:12px 30px; border-radius:999px;
+  font-family:inherit; font-size:17px; font-weight:700; letter-spacing:.14em;
+  display:inline-flex; align-items:center; gap:8px;
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn .sig{font-size:15px; opacity:.85;}
+.btn-shen{
+  color:#241a06;
+  background:linear-gradient(135deg, var(--gold-2), var(--gold) 55%, #b8912f);
+  border-color:var(--gold-2);
+  box-shadow:0 6px 20px rgba(216,178,75,.22), inset 0 1px 0 rgba(255,255,255,.5);
+}
+.btn-mo{
+  color:#fff3f0;
+  background:linear-gradient(135deg, #d4594f, var(--red) 55%, var(--red-deep));
+  border-color:var(--red-2);
+  box-shadow:0 6px 20px rgba(195,75,66,.24), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.btn-reset{
+  color:var(--text-2);
+  background:linear-gradient(180deg, var(--panel-2), var(--panel));
+  border-color:var(--line);
+  box-shadow:0 4px 12px rgba(0,0,0,.25);
+}
+.btn:hover{transform:translateY(-2px); filter:brightness(1.06);}
+.btn-shen:hover{box-shadow:0 10px 26px rgba(216,178,75,.34), inset 0 1px 0 rgba(255,255,255,.5);}
+.btn-mo:hover{box-shadow:0 10px 26px rgba(195,75,66,.36), inset 0 1px 0 rgba(255,255,255,.18);}
+.btn:active{transform:translateY(1px) scale(.98); box-shadow:none;}
+
+/* ===== 槽位 ===== */
+.slots-wrapper{display:flex; flex-direction:column; gap:7px;}
+.slot-row{display:flex; align-items:stretch; width:100%;}
+/* 神 / 魔 分界线：魔区起始行 */
+.slot-row.split-top{position:relative; margin-top:13px;}
+.slot-row.split-top::before{
+  content:""; position:absolute; left:0; right:0; top:-8px; height:1px;
+  background:linear-gradient(90deg, var(--gold-deep), var(--gold-2) 38%, var(--red) 84%, transparent);
+  opacity:.65;
+}
+
+.lock-cell{
+  width:50px; min-width:50px;
+  background:linear-gradient(180deg, var(--panel-2), var(--panel));
+  border:1px solid var(--line); border-right:none;
+  border-radius:12px 0 0 12px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  color:var(--text-3); cursor:pointer; user-select:none;
+  transition:background .15s, color .15s, box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.lock-cell .lock-ico{width:17px; height:17px; display:block;}
+.lock-cell .lock-txt{font-size:11px; font-weight:700; letter-spacing:.1em;}
+.lock-cell:hover{background:var(--panel-2); color:var(--gold-2);}
+.lock-cell.locked{
+  background:linear-gradient(180deg, #4a3a17, #382c12);
+  color:var(--gold-2); border-color:var(--gold-deep);
+  box-shadow:inset 0 0 14px rgba(216,178,75,.14);
+}
+.lock-cell.locked:hover{background:linear-gradient(180deg, #57441b, #3f3215);}
+
+.skill-box{
+  position:relative; flex:1; min-height:58px;
+  background:linear-gradient(180deg, rgba(24,20,17,.9), rgba(20,17,14,.9));
+  border:1px solid var(--line); border-left:none;
+  border-radius:0 12px 12px 0;
+  padding:9px 40px 9px 15px;
+  font-size:15px; line-height:1.7; color:var(--text);
+  display:flex; align-items:center;
+  overflow:hidden; cursor:pointer;
+  transition:background .15s, box-shadow .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.skill-box:hover{background:linear-gradient(180deg, #2a231d, #241e19);}
+.skill-box.empty{cursor:default;}
+.slot-index{
+  position:absolute; right:12px; top:50%; transform:translateY(-50%);
+  font-family:Georgia, "Times New Roman", serif;
+  font-size:32px; font-weight:700; letter-spacing:-.04em;
+  color:rgba(236,226,210,.055); pointer-events:none; user-select:none;
+}
+.skill-content{max-height:110px; overflow-y:auto; scrollbar-width:none; width:100%;}
+.skill-content::-webkit-scrollbar{display:none;}
+.skill-name{font-weight:700; margin-right:9px; white-space:nowrap;}
+.skill-name.shen{color:var(--gold-2);}
+.skill-name.mo{color:var(--red-2);}
+.skill-desc{color:var(--text-2); font-size:13.5px;}
+.empty-txt{color:var(--text-3); font-style:italic; letter-spacing:.08em;}
+
+/* 抽中反馈 */
+@keyframes fillFlash{
+  0%{box-shadow:inset 0 0 0 0 rgba(216,178,75,0); background:rgba(216,178,75,.14);}
+  40%{box-shadow:inset 3px 0 0 0 var(--gold);}
+  100%{box-shadow:inset 0 0 0 0 rgba(216,178,75,0); background:transparent;}
+}
+.skill-box.just-filled{animation:fillFlash .7s ease-out;}
+
+/* ===== 页脚 ===== */
+.footnote{
+  margin-top:18px; text-align:center;
+  color:var(--text-3); font-size:12px; line-height:1.8; letter-spacing:.03em;
+}
+.footnote .dot{color:var(--gold-deep); margin:0 8px;}
+
+@media (max-width:560px){
+  body{padding:16px 10px 30px;}
+  .tool-container{padding:24px 14px 20px; border-radius:18px;}
+  .hero{margin:2px 0 18px;}
+  .hero h1{letter-spacing:.14em;}
+  .hero p{font-size:11px; letter-spacing:.3em;}
+  .button-group{gap:9px; margin-bottom:20px;}
+  .btn{padding:10px 18px; font-size:15px; letter-spacing:.08em;}
+  .btn .sig{font-size:13px;}
+  .lock-cell{width:42px; min-width:42px;}
+  .lock-cell .lock-ico{width:15px; height:15px;}
+  .skill-box{padding:8px 30px 8px 11px; font-size:14px; min-height:56px;}
+  .slot-index{right:8px; font-size:26px;}
+  .skill-desc{font-size:12.5px; line-height:1.6;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none !important; transition:none !important;}
+}
+</style>
 </head>
-<body>
-<div class="tool-container">
-  <h2> 神魔孙权</h2>
-  
-  <div class="button-group">
-    <button class="btn btn-shen" id="shenBtn">神·释锋</button>
-    <button class="btn btn-mo" id="moBtn">魔·破御</button>
-    <button class="btn btn-reset" id="resetBtn">重置</button>
+<body data-page-node-id="bqBlYbAMGUfYVkmdCZTCXg">
+<div data-page-node-id="6yvlf8o17c0M6jWlTn36kZ" class="tool-container">
+  <div data-page-node-id="38CertbiQAEPS01zs8JlRP" class="hero">
+    <h1 data-page-node-id="5Fj82gwWzpzKf8hDX7u3VZ"><span data-page-node-id="joHemMtrWI2mlev7MOvvkF" class="c-gold">神</span><span data-page-node-id="2lRPexEDU8vCKUcZdcMLEB" class="c-red">魔</span>孙权</h1>
+    <div data-page-node-id="RbijWkD0FddmuYVWqMGIDo" class="hero-rule"><i data-page-node-id="FrZMFPH4wAONU7oijjph0F" class="g"></i><b data-page-node-id="8TKDbKrKPb7t8TjTPqsCH9">◆</b><i data-page-node-id="YFXn53PuVfPwKaDIOwAtZ4" class="r"></i></div>
+    
   </div>
 
-  <div id="slotsContainer" class="slots-wrapper"></div>
-  <div class="footnote">点击锁格切换「解/锁」· 点击技能框清空 (锁定后不可清空)</div>
+  <div data-page-node-id="Gx3xgfKJ1PLPoEV2IhIAzd" class="button-group">
+    <button data-page-node-id="baxpNY3MP4Y40snGh7XQOb" class="btn btn-shen" id="shenBtn"><span data-page-node-id="VDU3RduGGBeWN4piuJnVQP" class="sig">✦</span>神·释锋</button>
+    <button data-page-node-id="lfznfOUv1gNe6PkgritUFI" class="btn btn-mo" id="moBtn"><span data-page-node-id="0ubGhOEfDicgCcYxqfaoLS" class="sig">✧</span>魔·破御</button>
+    <button data-page-node-id="zGpNNfZoyC7AFZ0Dmnx8N1" class="btn btn-reset" id="resetBtn"><span data-page-node-id="f3t1BseNAZNKCdBcAMmGPl" class="sig">↺</span>重置</button>
+  </div>
+
+  <div data-page-node-id="fET582IcNl1jpmzeRuLu1C" id="slotsContainer" class="slots-wrapper"></div>
+  <div data-page-node-id="wDLd3JbuBWEHzCVzAtAGey" class="footnote">点击锁格切换「解 / 锁」<span data-page-node-id="RHoMxavo7Gdspe3a9QySmu" class="dot">·</span>点击技能框清空（锁定后不可清空）<span data-page-node-id="RHoMxavo7Gdspe3a9QySmu2" class="dot">·</span>神技恒排于魔技之上</div>
 </div>
 
-<script>
+<script data-page-node-id="hkiDcwNcmxhsLEijYAbVDT" data-pnid-children="mQCFZatXDWPDNzdDsWOywa">
   (function(){
     "use strict";
 
@@ -217,7 +262,7 @@
 〖涉猎〗
 摸牌阶段，你可以改为亮出牌堆顶的五张牌，然后获得其中每种花色的牌各一张。
 〖决堰〗
-出牌阶段限一次，你可以废除你装备区里的一种装备栏，然后执行对应的一项：武器栏，你于此回合内可以多使用三张【杀】；防具栏，摸三张牌，本回合手牌上限+3；坐骑栏，本回合你使用牌无距离限制；宝物栏，本回合获得“<b>集智</b>”。
+出牌阶段限一次，你可以废除你装备区里的一种装备栏，然后执行对应的一项：武器栏，你于此回合内可以多使用三张【杀】；防具栏，摸三张牌，本回合手牌上限+3；坐骑栏，本回合你使用牌无距离限制；宝物栏，本回合获得“集智”。
 〖结姻〗
 出牌阶段限一次，你可以选择一名男性角色并弃置一张手牌或将一张装备牌置入其装备区。然后你与其体力值较高的角色摸一张牌，体力值较低的角色回复1点体力。
 〖问卦〗
@@ -238,23 +283,17 @@
 〖流星〗
 无次数限制`;
 
-    // ---------- 解析函数：将原始文本按〖...〗切割成技能对象数组 ----------
+    // ---------- 解析函数 ----------
     function parseSkillLibrary(rawText) {
       const skills = [];
-      // 匹配 〖...〗 以及紧随其后的描述（直到下一个〖或结尾）
       const regex = /〖([^〗]+)〗\s*([\s\S]*?)(?=〖|$)/g;
       let match;
       while ((match = regex.exec(rawText)) !== null) {
         const name = match[1].trim();
         let desc = match[2].trim();
-        // 去除多余换行但保留基本格式
         desc = desc.replace(/\n+/g, ' ').replace(/\s+/g, ' ').trim();
         const fullText = `〖${name}〗 ${desc}`;
-        skills.push({
-          name: name,
-          description: desc,
-          fullText: fullText
-        });
+        skills.push({ name: name, description: desc, fullText: fullText });
       }
       return skills;
     }
@@ -264,23 +303,21 @@
 
     // ---------- 全局状态 ----------
     const SLOT_COUNT = 12;
-    // 每个槽位: { skill: null 或 skill对象, locked: boolean }
     let slots = [];
-    let slotElements = [];     // 存放每行的DOM引用 { lockCell, skillBox }
+    let slotElements = [];
     const container = document.getElementById('slotsContainer');
 
-    // ---------- 辅助函数: 检查技能是否已在槽位中(基于技能名全等比较) ----------
+    // 锁图标（解锁 / 锁定）
+    const ICON_OPEN = '<svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 7.5-2"/></svg>';
+    const ICON_LOCK = '<svg class="lock-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2" fill="currentColor" fill-opacity=".18"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+
     function isSkillAlreadyInSlots(skill) {
       return slots.some(slot => slot.skill !== null && slot.skill.name === skill.name);
     }
-
-    // ---------- 获取当前所有已存在的技能名列表 ----------
     function getExistingSkillNames() {
       return slots.filter(s => s.skill !== null).map(s => s.skill.name);
     }
-
-    // ---------- 从库中随机抽取一个尚未在槽位中的技能 ----------
-    function drawRandomSkill(library) {
+    function drawRandomSkill(library, source) {
       const existingNames = getExistingSkillNames();
       const available = library.filter(skill => !existingNames.includes(skill.name));
       if (available.length === 0) {
@@ -288,10 +325,32 @@
         return null;
       }
       const randomIndex = Math.floor(Math.random() * available.length);
-      return available[randomIndex];
+      const picked = available[randomIndex];
+      picked.source = source;
+      return picked;
     }
-
-    // ---------- 将技能填入第一个空框 (从上往下) ----------
+    // ---------- 阵营排序：神恒在魔之上 ----------
+    function skillGroup(skill) {
+      return skill && skill.source === 'mo' ? 'mo' : 'shen';
+    }
+    // 每次槽位内容变化后重排：神区全部在上，魔区全部在下，空格收尾
+    function normalizeSlotOrder() {
+      const filled = [];
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        if (slots[i].skill !== null) filled.push({ skill: slots[i].skill, locked: slots[i].locked });
+      }
+      const lockedEmptyCount = slots.filter(s => s.skill === null && s.locked).length;
+      const ordered = [];
+      ['shen', 'mo'].forEach(group => {
+        filled.forEach(entry => {
+          if (skillGroup(entry.skill) === group) ordered.push(entry);
+        });
+      });
+      for (let i = ordered.length; i < SLOT_COUNT; i++) ordered.push({ skill: null, locked: false });
+      // 原本锁着的空格保留锁定状态（放在末尾）
+      for (let i = SLOT_COUNT - lockedEmptyCount; i < SLOT_COUNT; i++) ordered[i].locked = true;
+      slots = ordered;
+    }
     function fillFirstEmptySlot(skill) {
       if (!skill) return false;
       const emptyIndex = slots.findIndex(s => s.skill === null);
@@ -299,186 +358,145 @@
         alert('所有框都已填满，无法填入新技能。');
         return false;
       }
-      // 检查是否已存在 (双重保险)
       if (isSkillAlreadyInSlots(skill)) {
-        alert('抽取的技能已存在于框中，请重试。(理论上抽取时已过滤，此为防护)');
+        alert('抽取的技能已存在于框中，请重试。');
         return false;
       }
-      
       slots[emptyIndex].skill = skill;
+      normalizeSlotOrder();
       renderSlots();
+      // 抽中反馈（按排序后的实际落位闪烁）
+      const landed = slots.findIndex(s => s.skill === skill);
+      const box = slotElements[landed].skillBox;
+      box.classList.remove('just-filled');
+      void box.offsetWidth;
+      box.classList.add('just-filled');
       return true;
     }
-
-    // ---------- 清空指定索引框，并触发前移逻辑 (若未被锁定) ----------
     function clearSlotAndShift(index) {
       if (index < 0 || index >= SLOT_COUNT) return;
-      if (slots[index].locked) return;  // 锁定时不能清空
-
-      // 将该位置置空
+      if (slots[index].locked) return;
+      // 先清空当前槽位：否则收集后段时会把当前项一起带走，点击清空无效
       slots[index].skill = null;
-      
-      // 剪切后方内容至前方：从 index+1 开始，依次将非空技能向前移动
+      const remaining = [];
       for (let i = index + 1; i < SLOT_COUNT; i++) {
-        if (slots[i].skill !== null) {
-          // 把 i 的内容移到前面第一个空位 (即当前i之前的第一个null)
-          // 但逻辑上更清晰：从index开始往后压缩
-          // 简单实现：收集后面所有非空技能，然后从index开始填充，其余置null
-          break; // 我们直接用整体重排方式
-        }
+        if (slots[i].skill !== null) remaining.push({ skill: slots[i].skill, locked: slots[i].locked });
       }
-      
-      // 更稳健：提取从 index 到末尾的所有非空技能，然后从 index 开始填充
-      const remainingSkills = [];
-      for (let i = index; i < SLOT_COUNT; i++) {
-        if (slots[i].skill !== null) {
-          remainingSkills.push(slots[i].skill);
-        }
-      }
-      
-      // 清空 index 及之后所有槽位 (但保留锁定状态)
       for (let i = index; i < SLOT_COUNT; i++) {
         slots[i].skill = null;
+        slots[i].locked = false;
       }
-      
-      // 将技能按原顺序填回 (注意第一个技能是原本 index 位置的内容，已被清掉，所以从 remainingSkills 索引0开始)
-      for (let i = 0; i < remainingSkills.length; i++) {
-        slots[index + i].skill = remainingSkills[i];
+      for (let i = 0; i < remaining.length; i++) {
+        slots[index + i].skill = remaining[i].skill;
+        slots[index + i].locked = remaining[i].locked;
       }
-      
+      normalizeSlotOrder();
       renderSlots();
     }
-
-    // ---------- 重置全部 ----------
     function resetAll() {
       slots = Array(SLOT_COUNT).fill(null).map(() => ({ skill: null, locked: false }));
       renderSlots();
     }
-
-    // ---------- 渲染所有槽位 ----------
-    function renderSlots() {
-      // 如果还没有创建过DOM，先构建骨架
-      if (slotElements.length === 0) {
-        buildSlotDOM();
-      }
-      
-      for (let i = 0; i < SLOT_COUNT; i++) {
-        const slot = slots[i];
-        const elements = slotElements[i];
-        if (!elements) continue;
-        
-        const { lockCell, skillBox } = elements;
-        
-        // 更新锁定样式
-        if (slot.locked) {
-          lockCell.classList.add('locked');
-          lockCell.textContent = '锁';
-        } else {
-          lockCell.classList.remove('locked');
-          lockCell.textContent = '解';
-        }
-        
-        // 更新技能框内容
-        const skill = slot.skill;
-        if (skill) {
-          skillBox.classList.remove('empty');
-          // 显示技能全文本
-          skillBox.innerHTML = `<div class="skill-content">${escapeHtml(skill.fullText)}</div>`;
-        } else {
-          skillBox.classList.add('empty');
-          skillBox.innerHTML = `<div class="skill-content">—— 空 ——</div>`;
-        }
-      }
-    }
-
-    // 简单的转义 (防止XSS, 但技能描述都是安全文本)
     function escapeHtml(text) {
       const div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
     }
+    function renderSlots() {
+      if (slotElements.length === 0) buildSlotDOM();
+      for (let i = 0; i < SLOT_COUNT; i++) {
+        const slot = slots[i];
+        const elements = slotElements[i];
+        if (!elements) continue;
+        const { lockCell, skillBox } = elements;
 
-    // ---------- 构建12个框的DOM ----------
+        if (slot.locked) {
+          lockCell.classList.add('locked');
+          lockCell.innerHTML = ICON_LOCK + '<span class="lock-txt">锁</span>';
+        } else {
+          lockCell.classList.remove('locked');
+          lockCell.innerHTML = ICON_OPEN + '<span class="lock-txt">解</span>';
+        }
+
+        const idx = '<span class="slot-index">' + String(i + 1).padStart(2, '0') + '</span>';
+        const skill = slot.skill;
+        if (skill) {
+          skillBox.classList.remove('empty');
+          const cls = skill.source === 'mo' ? 'mo' : 'shen';
+          skillBox.innerHTML = idx + '<div class="skill-content">' +
+            '<span class="skill-name ' + cls + '">〖' + escapeHtml(skill.name) + '〗</span>' +
+            '<span class="skill-desc">' + escapeHtml(skill.description) + '</span></div>';
+        } else {
+          skillBox.classList.add('empty');
+          skillBox.innerHTML = idx + '<div class="skill-content"><span class="empty-txt">—— 空 ——</span></div>';
+        }
+
+        // 魔区第一行画一条分界线（此时槽位已按神上魔下排好）
+        const row = skillBox.parentNode;
+        if (row) {
+          const prev = i > 0 ? slots[i - 1].skill : null;
+          const isFirstMo = !!skill && skillGroup(skill) === 'mo' && !!prev && skillGroup(prev) === 'shen';
+          row.classList.toggle('split-top', isFirstMo);
+        }
+      }
+    }
     function buildSlotDOM() {
       container.innerHTML = '';
       slotElements = [];
-      
       for (let i = 0; i < SLOT_COUNT; i++) {
         const row = document.createElement('div');
         row.className = 'slot-row';
-        
         const lockCell = document.createElement('div');
         lockCell.className = 'lock-cell';
-        lockCell.textContent = '解';  // 初始
-        
+        lockCell.innerHTML = ICON_OPEN + '<span class="lock-txt">解</span>';
         const skillBox = document.createElement('div');
         skillBox.className = 'skill-box empty';
-        skillBox.innerHTML = `<div class="skill-content">—— 空 ——</div>`;
-        
-        // 锁定格点击：切换锁定状态
+        skillBox.innerHTML = '<span class="slot-index">' + String(i + 1).padStart(2, '0') + '</span><div class="skill-content"><span class="empty-txt">—— 空 ——</span></div>';
+
         lockCell.addEventListener('click', (e) => {
           e.stopPropagation();
           const idx = slotElements.findIndex(el => el.lockCell === lockCell);
           if (idx === -1) return;
-          // 切换锁定
           slots[idx].locked = !slots[idx].locked;
-          renderSlots();  // 刷新样式
+          renderSlots();
         });
-        
-        // 技能框点击：清空逻辑 (若未锁定)
         skillBox.addEventListener('click', (e) => {
           e.stopPropagation();
           const idx = slotElements.findIndex(el => el.skillBox === skillBox);
           if (idx === -1) return;
-          // 如果锁定，不执行清空
           if (slots[idx].locked) return;
-          // 如果当前框没有技能，点击无效果 (可忽略)
           if (slots[idx].skill === null) return;
-          
           clearSlotAndShift(idx);
         });
-        
+
         row.appendChild(lockCell);
         row.appendChild(skillBox);
         container.appendChild(row);
-        
         slotElements.push({ lockCell, skillBox });
       }
     }
-
-    // ---------- 初始化状态 ----------
     function initState() {
       slots = Array(SLOT_COUNT).fill(null).map(() => ({ skill: null, locked: false }));
     }
-
-    // ---------- 绑定事件与启动 ----------
     function bindEvents() {
       document.getElementById('shenBtn').addEventListener('click', () => {
-        const skill = drawRandomSkill(SHEN_SKILLS);
-        if (skill) {
-          fillFirstEmptySlot(skill);
-        }
+        const skill = drawRandomSkill(SHEN_SKILLS, 'shen');
+        if (skill) fillFirstEmptySlot(skill);
       });
-      
       document.getElementById('moBtn').addEventListener('click', () => {
-        const skill = drawRandomSkill(MO_SKILLS);
-        if (skill) {
-          fillFirstEmptySlot(skill);
-        }
+        const skill = drawRandomSkill(MO_SKILLS, 'mo');
+        if (skill) fillFirstEmptySlot(skill);
       });
-      
-      document.getElementById('resetBtn').addEventListener('click', () => {
-        resetAll();
-      });
+      document.getElementById('resetBtn').addEventListener('click', resetAll);
     }
 
-    // 启动一切
     initState();
-    buildSlotDOM();    // 初次构建DOM
-    renderSlots();     // 根据初始slots渲染
+    buildSlotDOM();
+    renderSlots();
     bindEvents();
   })();
 </script>
+
+
 <a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
-</body>
-</html>
+</body></html>
