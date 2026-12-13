@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0806">
+<meta name="color-scheme" content="dark">
+<title>OL 乐蔡文姬 · 辅助工具</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0806;
+  --card-a:#1a140e;--card-b:#120e0a;
+  --line:rgba(201,163,92,.15);--line-2:rgba(201,163,92,.32);
+  --gold:#c9a35c;--gold-2:#f0d9a4;--gold-3:#a9833f;
+  --txt:#ece3d2;--mut:#8b8071;--dim:#5d5346;
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",Georgia,serif;
+  --sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(130% 45% at 50% -6%,rgba(96,70,30,.55),rgba(10,8,6,0) 62%),
+    radial-gradient(80% 40% at 105% 4%,rgba(58,44,24,.4),rgba(10,8,6,0) 60%),
+    var(--bg);
+  background-attachment:fixed;
+  color:var(--txt);font-family:var(--sans);font-size:15px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;min-height:100vh;
+  padding-bottom:104px;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 14px}
+
+/* ── 头部 ── */
+.hd{padding:18px 2px 14px}
+.hd-top{display:flex;align-items:center;gap:9px}
+.nm{
+  font-family:var(--serif);font-size:30px;line-height:1.15;letter-spacing:.16em;font-weight:700;
+  background:linear-gradient(178deg,#f7e7bf 6%,#dcb977 48%,#a9833f 96%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(201,163,92,.22));
+}
+.badge{
+  font-family:var(--sans);font-size:10px;letter-spacing:.16em;color:var(--gold);
+  border:1px solid var(--line-2);border-radius:5px;padding:2px 5px 1px;line-height:1.4;
+  transform:translateY(-2px);
+}
+.sub{
+  margin-top:7px;font-size:11.5px;color:var(--mut);letter-spacing:.14em;
+  display:flex;align-items:center;gap:8px
+}
+.sub .dot{width:3px;height:3px;border-radius:50%;background:var(--gold-3);opacity:.75;flex:none}
+.rule{height:1px;margin-top:14px;
+  background:linear-gradient(90deg,rgba(201,163,92,.55),rgba(201,163,92,.16) 38%,rgba(201,163,92,0))}
+
+/* ── 数据条 ── */
+.stats{
+  display:flex;align-items:stretch;margin-top:2px;
+  border:1px solid var(--line);border-radius:13px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0));
+}
+.stat{flex:1;padding:9px 2px 8px;text-align:center;position:relative}
+.stat+.stat::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:var(--line)}
+.stat b{
+  display:block;font-size:18px;line-height:1.2;color:var(--gold-2);font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em
+}
+.stat span{display:block;font-size:10px;color:var(--dim);letter-spacing:.14em;margin-top:1px}
+.tools{display:flex;align-items:center;gap:6px;padding:0 9px;border-left:1px solid var(--line)}
+.btn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--txt);
+  font-size:14px;padding:9px 14px;border-radius:10px;font-family:inherit;letter-spacing:.06em;cursor:pointer}
+.btn:active{background:rgba(201,163,92,.12)}
+.btn.ghost{background:transparent;color:var(--mut)}
+.btn.sm{font-size:11.5px;padding:5px 9px;border-radius:7px;letter-spacing:.08em}
+
+/* ── 区块标题 ── */
+.sec{margin-top:18px}
+.sec-hd{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.tag{font-size:13px;color:#dfc48d;letter-spacing:.12em;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px}
+.tag::before{content:"";width:3px;height:13px;border-radius:2px;
+  background:linear-gradient(180deg,var(--gold-2),var(--gold-3))}
+.sec-hd .cnt{font-size:11px;color:var(--dim);letter-spacing:.1em}
+
+/* ── 乐谱卡 ── */
+.sc{
+  position:relative;border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(158deg,var(--card-a),var(--card-b));
+  box-shadow:0 10px 26px -20px #000,inset 0 1px 0 rgba(255,255,255,.045);
+  padding:11px 12px 10px;margin-bottom:10px;
+}
+.sc-hd{display:flex;align-items:center;gap:8px;min-height:20px}
+.sc-hd .idx{
+  font-family:var(--serif);font-size:13px;color:var(--gold);letter-spacing:.02em;flex:none;
+  width:17px;text-align:center
+}
+.sc-hd .song{
+  font-size:12.5px;color:#b9aa8e;letter-spacing:.03em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:132px
+}
+.sc-hd .song.empty{color:var(--dim)}
+.sc-hd .pg{margin-left:auto;font-size:12px;color:var(--gold-2);letter-spacing:.04em;
+  font-variant-numeric:tabular-nums}
+.bar{height:3px;border-radius:2px;background:rgba(255,255,255,.055);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:2px;
+  background:linear-gradient(90deg,var(--gold-3),#f2dcaa);transition:width .3s ease}
+.notes{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.n{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  border:1px solid #2b2318;border-radius:9px;min-width:42px;padding:5px 4px 4px;
+  background:#14100b;cursor:pointer;transition:background .16s,border-color .16s,box-shadow .16s;
+}
+.n b{font-size:15.5px;font-weight:600;color:#776c5b;line-height:1.25;letter-spacing:.02em}
+.n i{font-style:normal;font-size:9px;color:#4d453a;line-height:1.3;margin-top:1px}
+.n.on{
+  border-color:rgba(201,163,92,.6);background:linear-gradient(180deg,#3c2f19,#211a10);
+  box-shadow:inset 0 0 0 1px rgba(201,163,92,.1),0 3px 12px -5px rgba(201,163,92,.6)
+}
+.n.on b{color:var(--gold-2);text-shadow:0 0 10px rgba(240,217,164,.45)}
+.n.on i{color:#937c4c}
+.n:active{transform:scale(.96)}
+@keyframes pop{
+  0%{transform:scale(.88);box-shadow:0 0 0 0 rgba(240,217,164,.55)}
+  55%{transform:scale(1.07)}
+  100%{transform:scale(1)}
+}
+.n.pop{animation:pop .36s cubic-bezier(.3,1.4,.5,1)}
+.skl{display:flex;align-items:center;gap:7px;margin-top:10px;padding-top:9px;
+  border-top:1px dashed rgba(201,163,92,.13)}
+.skl .nm3{font-size:13.5px;color:var(--gold-2);letter-spacing:.02em;cursor:pointer}
+.skl .nm3::before{content:"〖";color:rgba(201,163,92,.6)}
+.skl .nm3::after{content:"〗";color:rgba(201,163,92,.6)}
+.skl .who{font-size:11px;color:var(--dim);letter-spacing:.03em}
+.skl .sp{flex:1}
+.mini{
+  appearance:none;border:1px solid rgba(201,163,92,.24);background:rgba(201,163,92,.06);
+  color:#bda98a;border-radius:7px;font-size:11px;padding:3.5px 8px;
+  font-family:inherit;letter-spacing:.06em;cursor:pointer;white-space:nowrap;transition:.14s
+}
+.mini:active{background:rgba(201,163,92,.16);color:var(--gold-2);border-color:var(--line-2)}
+
+/* ── 已获得 ── */
+.glist{display:flex;flex-wrap:wrap;gap:6px}
+.gk{
+  font-size:12px;color:#c8bba4;border:1px solid var(--line);border-radius:7px;padding:4px 8px;
+  background:rgba(255,255,255,.02);cursor:pointer;letter-spacing:.02em
+}
+.gk em{font-style:normal;color:var(--dim);font-size:10.5px;margin-left:4px}
+.gk:active{background:rgba(201,163,92,.12)}
+
+/* ── 折叠区 ── */
+details.fold{
+  border:1px solid var(--line);border-radius:14px;margin-top:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0));
+  padding:0 13px
+}
+details.fold>summary{
+  cursor:pointer;list-style:none;font-size:13px;color:var(--gold);letter-spacing:.1em;
+  padding:13px 0;display:flex;align-items:center;gap:8px
+}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{
+  content:"";width:0;height:0;border-left:5px solid var(--gold-3);
+  border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .2s
+}
+details.fold[open]>summary::before{transform:rotate(90deg)}
+details.fold>summary::after{content:"";flex:1}
+details.fold .body{padding-bottom:14px}
+input[type=text]{
+  appearance:none;width:100%;background:rgba(255,255,255,.035);color:var(--txt);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:14px;
+  font-family:inherit;margin:0 0 4px;transition:.16s
+}
+input[type=text]:focus{outline:none;border-color:var(--line-2);background:rgba(201,163,92,.07)}
+input::placeholder{color:var(--dim)}
+
+/* ── 乐谱库 ── */
+.lib-row{display:flex;gap:11px;align-items:flex-start;padding:10px 0;
+  border-bottom:1px dashed rgba(255,255,255,.05)}
+.lib-row:last-child{border-bottom:0;padding-bottom:2px}
+.lib-row .m{
+  font-family:ui-monospace,Consolas,"SF Mono",monospace;color:var(--gold-2);font-size:12px;
+  letter-spacing:.22em;min-width:58px;padding-top:1px;flex:none
+}
+.lib-row .rt{flex:1;min-width:0}
+.lib-row .sg{font-size:11px;color:var(--dim);margin-bottom:5px;letter-spacing:.04em}
+.skc{
+  display:inline-block;font-size:12px;color:#c8bba4;border:1px solid var(--line);
+  border-radius:6px;padding:2.5px 7px;margin:0 5px 4px 0;background:rgba(255,255,255,.02);cursor:pointer
+}
+.skc:active{background:rgba(201,163,92,.13);color:var(--gold-2)}
+.skc em{font-style:normal;font-size:10.5px;color:#7d7361;margin-left:3px}
+
+/* ── 技能说明 ── */
+.skbox h4{margin:12px 0 5px;font-size:13px;color:var(--gold-2);font-weight:600;letter-spacing:.06em}
+.skbox h4::before{content:"〖";color:rgba(201,163,92,.6)}
+.skbox h4::after{content:"〗";color:rgba(201,163,92,.6)}
+.skbox h4:first-child{margin-top:4px}
+.skbox p{margin:0;font-size:13px;line-height:1.95;color:#c9bca8;letter-spacing:.01em}
+.skbox .tip{
+  font-size:11.5px;color:var(--mut);line-height:1.85;margin-top:12px;padding:9px 11px;
+  border-left:2px solid rgba(201,163,92,.3);background:rgba(201,163,92,.045);border-radius:0 8px 8px 0
+}
+
+/* ── 音符键盘 ── */
+.keys{
+  position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:520px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(7,1fr);gap:7px;
+  padding:9px 11px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(10,8,6,.965);border-top:1px solid var(--line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)
+}
+.keys button{
+  position:relative;appearance:none;border:1px solid rgba(201,163,92,.22);
+  background:linear-gradient(180deg,#2a2115,#161108);color:var(--gold-2);border-radius:11px;
+  padding:9px 0 7px;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 2px 6px -4px #000;
+  transition:transform .1s,background .14s,border-color .14s
+}
+.keys button:active{transform:translateY(1px) scale(.975);
+  background:linear-gradient(180deg,#241c12,#100d07)}
+.keys button .nb{font-size:17px;line-height:1.15;letter-spacing:.02em}
+.keys button .d{font-size:9px;color:#7b7062;line-height:1.35}
+.keys button.hi{border-color:rgba(201,163,92,.52);
+  background:linear-gradient(180deg,#332818,#1c150c)}
+.keys button.hi .d{color:var(--gold)}
+.keys button .bd{
+  position:absolute;top:3px;right:4px;font-style:normal;font-size:9px;line-height:1.45;
+  color:#171104;background:linear-gradient(180deg,#f0d9a4,#c9a35c);border-radius:6px;
+  padding:0 4px;font-variant-numeric:tabular-nums
+}
+
+/* ── 弹层 ── */
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:20;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:520px;margin:0 auto;
+  background:linear-gradient(180deg,#1a1410,#120e0a);
+  border-top:1px solid rgba(201,163,92,.3);border-radius:18px 18px 0 0;
+  padding:10px 18px calc(18px + env(safe-area-inset-bottom));
+  transform:translateY(102%);transition:transform .26s cubic-bezier(.22,.9,.24,1);
+  max-height:82vh;overflow:auto;
+  box-shadow:0 -14px 40px -20px #000
+}
+.sheet.on{transform:translateY(0)}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:rgba(201,163,92,.34);margin:2px auto 14px}
+.sheet h3{margin:0 0 4px;font-size:16px;color:var(--gold-2);letter-spacing:.06em;font-weight:600}
+.sheet .who2{font-size:11.5px;color:var(--dim);margin-bottom:13px;letter-spacing:.08em}
+.sheet p.dsc{margin:0;font-size:14px;line-height:1.95;color:#d6c8b2;letter-spacing:.01em}
+.row{display:flex;gap:9px;margin-top:18px}
+.row .btn{flex:1}
+
+/* ── 提示 ── */
+.toast{
+  position:fixed;left:50%;bottom:108px;transform:translate(-50%,12px);z-index:30;
+  background:rgba(30,23,15,.96);border:1px solid rgba(201,163,92,.34);color:var(--gold-2);
+  border-radius:11px;padding:9px 15px;font-size:12.5px;letter-spacing:.04em;
+  max-width:86vw;text-align:center;opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;backdrop-filter:blur(8px);
+  box-shadow:0 10px 30px -14px #000
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="hd-top">
+      <div class="nm">乐蔡文姬</div>
+      <div class="badge">OL</div>
+    </div>
+    <div class="sub"><span>群</span><i class="dot"></i><span>女</span><i class="dot"></i><span>3 体力</span><i class="dot"></i><span>笳音 · 怀笛 · 辨琴</span></div>
+    <div class="rule"></div>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><b id="stGain">0</b><span>已获得</span></div>
+    <div class="stat"><b id="stHeal">0</b><span>回复</span></div>
+    <div class="stat"><b id="stLit">0</b><span>已点亮</span></div>
+    <div class="tools">
+      <button class="btn sm ghost" id="undo">撤销</button>
+      <button class="btn sm ghost" id="reset">重置</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-hd"><span class="tag">三张乐谱</span></div>
+    <div id="sheets"></div>
+  </div>
+
+  <div class="sec" id="gainedSec" hidden>
+    <div class="sec-hd"><span class="tag">已获得</span><span class="cnt" id="gc"></span></div>
+    <div class="glist" id="gained"></div>
+  </div>
+
+  <details class="fold" id="libFold">
+    <summary>乐谱库 · 40 段旋律</summary>
+    <div class="body">
+      <input type="text" id="q" placeholder="搜索 旋律 / 歌名 / 技能 / 武将">
+      <div id="lib"></div>
+    </div>
+  </details>
+
+  <details class="fold">
+    <summary>技能说明</summary>
+    <div class="body skbox">
+      <h4>笳音</h4>
+      <p>锁定技，游戏开始时，你获得三张乐谱。你的回合开始时，你刷新一张乐谱或摸两张牌，本回合所有角色的牌为“笳音”牌，根据点数取余为：1宫、2商、3角、4清、5徵、6羽、7变。</p>
+      <h4>怀笛</h4>
+      <p>锁定技，你的回合内“笳音”牌进入弃牌堆后，点亮三张乐谱中各一个对应音符，若三张乐谱音符均被点亮，你回复1点体力。一张乐谱全部点亮后，你获得对应技能并刷新乐谱。</p>
+      <h4>辨琴</h4>
+      <p>出牌阶段限一次，你可以令所有角色同时展示一张手牌，然后你弃置其中可以点亮乐谱的牌，获得其余牌。</p>
+      <div class="tip">点数大于 7 则减 7：8 宫 · 9 商 · 10 角 · J 清 · Q 徵 · K 羽。下方键位右上角的小数字，表示这张牌能点亮几张乐谱——辨琴时看它就知道哪些牌必须弃置。</div>
+    </div>
+  </details>
+</div>
+
+<div class="keys" id="keys"></div>
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h3 id="sheetTitle"></h3>
+  <div class="who2" id="sheetWho"></div>
+  <p class="dsc" id="sheetBody"></p>
+  <div class="row"><button class="btn ghost" id="closeSheet">关闭</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MEL = [{"m":"37","song":"朋友的酒","sk":[{"g":"乐曹丕","s":"梁姿","d":"锁定技，你的装备牌只能当【酒】使用，且每回合前X张【酒】无次数限制（X为场上魏势力角色数）。"},{"g":"谋周瑜","s":"醉锋","d":"出牌阶段限X次（X为你的体力上限），你可以弃置一个花色的唯一手牌并选择一名角色，你观看其的手牌并展示其中一张。若弃置牌与展示牌花色相同，你对其造成1点火焰伤害。其可以将此牌当【酒】对你使用。"},{"g":"曹植","s":"酒诗","d":"当你需使用【酒】时，你可以弃置一张♣手牌，视为使用一张【酒】。"},{"g":"界董卓","s":"酒池","d":"你可以将一张♠手牌当【酒】使用。"}]},{"m":"577","song":"","sk":[{"g":"界卧龙诸葛","s":"火计","d":"你可以将一张红色手牌当【火攻】使用。"},{"g":"界李儒","s":"焚城","d":"限定技，出牌阶段，你可以令所有其他角色依次选择一项：1.弃置至少X+1张牌（X为该角色的上家以此法弃置牌的数量）；2.受到你造成的2点火焰伤害。"},{"g":"神周瑜","s":"业炎","d":"限定技，出牌阶段，你可以指定一至三名角色，你分别对这些角色造成至多共计3点火焰伤害；若你对一名角色分配2点或更多的火焰伤害，你须先弃置四张不同花色的手牌并失去3点体力。"},{"g":"界程普","s":"疠火","d":"当你使用普通【杀】时，你可以将此【杀】改为火【杀】，当此【杀】结算结束后，若此【杀】令其他角色进入过濒死状态，你失去1点体力。你使用火【杀】可以多选择一个目标。"}]},{"m":"212","song":"爱的奉献","sk":[{"g":"糜竺","s":"巨贾","d":"锁定技，你的手牌上限+X；游戏开始时，你摸X张牌。（X为你的体力上限）"},{"g":"卫兹","s":"烈节","d":"当你受到伤害后，你可以弃置至多三张牌并摸等量张牌，然后你可以弃置伤害来源至多X张牌（X为你以此法弃置的红色牌数）。"},{"g":"张世平","s":"鸿济","d":"每轮各限一次，一名角色的准备阶段，若其手牌数为全场最少/最多，你可以令其于本回合摸牌/出牌阶段后额外执行一个摸牌/出牌阶段。"}]},{"m":"442","song":"找朋友","sk":[{"g":"赵忠","s":"抵慈","d":"出牌阶段限一次，你可以令一名角色交给你一张手牌，然后其回复1点体力并解除连环状态，其相邻角色进入连环状态。“抵慈”角色下次进入连环状态后，其选择一项：1.交给你一张手牌；2.你对其造成1点雷电伤害。"},{"g":"黄皓","s":"贿生","d":"当你受到其他角色造成的伤害时，你可以选择至少一张牌，令其观看并选择一项：1.获得其中一张，防止此伤害，然后你不能再对其发动此技能；2.弃置等量的牌。"},{"g":"谋张让","s":"蜕生","d":"限定技，准备阶段或当你进入濒死状态时，你可以重置你本局使用过的〖赂存〗牌名，然后选择一项并回复1点体力：1.将所有手牌置为“赂”；2.你随机从弃牌堆中获得游戏轮数张重置前〖赂存〗使用牌名的牌。"}]},{"m":"112","song":"","sk":[{"g":"张宝","s":"咒缚","d":"出牌阶段限一次，你可以将一张手牌置于一名没有“咒”的其他角色的武将牌旁，称为“咒”；当有“咒”的角色判定时，将“咒”作为判定牌；一名角色的回合结束时，你令本回合移除过“咒”的角色各失去1点体力。"},{"g":"张曼成","s":"狂信","d":"锁定技，出牌阶段开始时，你失去任意点体力，摸等量的牌并展示已损失体力值+1张手牌。结束阶段，你调整体力值与上个准备阶段相同。"},{"g":"界张角","s":"雷击","d":"当你使用或打出【闪】时，你可以令一名角色进行判定，若结果为♠，你对其造成2点雷电伤害。"}]},{"m":"121","song":"茉莉花","sk":[{"g":"陈登","s":"丰积","d":"锁定技，回合开始时，若你的手牌数不小于你上个回合结束后的数量，你摸三张牌且你本回合手牌上限等于你的体力上限。"},{"g":"朱桓","s":"平寇","d":"回合结束时，你可以对至多X名其他角色各造成1点伤害（X为你本回合跳过的阶段数），若如此做，你从牌堆中随机获得一张装备牌。"},{"g":"步骘","s":"弘德","d":"当你一次获得或失去至少两张牌后，你可以令一名其他角色摸一张牌。"}]},{"m":"542","song":"","sk":[{"g":"谋袁绍","s":"合讨","d":"当其他角色使用牌指定大于一个目标后，你可以弃置一张与此牌颜色相同的牌，令此牌对其中一个目标生效两次且对其他目标无效。"},{"g":"何进","s":"谋诛","d":"出牌阶段限一次，你可以令一名其他角色交给你一张手牌，若其手牌数小于你，其视为使用一张【杀】或【决斗】。"},{"g":"杨芷","s":"埋祸","d":"当你成为其他角色不因本技能使用的非转化非虚拟【杀】的唯一目标后，若其没有“祸”，你可以令此【杀】对你无效并将之置于其武将牌上，称为“祸”，其下个出牌阶段开始时对你使用此【杀】（有合法性限制和次数限制，不合法则移去之）。当你对其他角色造成伤害后，你移去其“祸”。"}]},{"m":"217","song":"好久不见","sk":[{"g":"周鲂","s":"断发","d":"出牌阶段，你可以弃置任意张黑色牌，然后摸等量的牌（你每阶段以此法弃置的牌数总和不能大于体力上限）。"},{"g":"蒋干","s":"盗书","d":"出牌阶段限一次，你可以选择一名手牌数不少于2的其他角色，该角色从随机三个牌名中选择一个，并将一张牌名不同的手牌伪装成此牌名的牌，然后你观看其伪装后的手牌，并猜测其中伪装过的牌（若为2v2或斗地主，则改为选择一名手牌数不少于2的敌方角色，且你与友方角色同时猜测）。猜中的角色对该角色各造成1点伤害，猜错的角色分别随机弃置两张手牌，若手牌不足则改为失去1点体力。"},{"g":"阚泽","s":"下书","d":"出牌阶段开始时，你可以将所有手牌交给一名其他角色，然后该角色亮出任意数量的手牌（至少一张），令你选择一项：1.获得其亮出的手牌；2.获得其未亮出的手牌。"}]},{"m":"3377","song":"小星星","sk":[{"g":"王荣","s":"吉占","d":"摸牌阶段，你可以改为展示牌堆顶的一张牌，猜测牌堆顶下一张牌点数大于或小于此牌，然后展示之，若猜对则可以继续猜测。最后你获得所有展示的牌。"},{"g":"谯周","s":"星卜","d":"结束阶段，你可以亮出牌堆顶的三张牌，然后你可以根据其中红色牌的数量，令一名你指定的其他角色获得以下效果之一： 3张红色牌：«五星连珠»，其下个回合摸牌阶段额外摸2张牌、出牌阶段可以额外使用一张【杀】； 2张红色牌：«白虹贯日»，其下个回合出牌阶段可使用【杀】的次数-1，并跳过弃牌阶段； 不多于1张红色牌：«荧惑守心»，其下个回合准备阶段弃置一张手牌。"},{"g":"界诸葛亮","s":"观星","d":"准备阶段开始时，你可以观看牌堆顶的X张牌，然后将任意数量的牌置于牌堆顶，将其余的牌置于牌堆底。（X为存活角色数且至多为5）"}]},{"m":"1253","song":"少儿频道主题音乐","sk":[{"g":"董白","s":"黠慧","d":"锁定技，你的黑色牌不计入手牌上限；其他角色获得“连诛”牌或你的黑色牌时，其不能使用、打出、弃置这些牌直到其体力值减少。"},{"g":"孔淑","s":"累卵","d":"你可以将X张牌当一张你本轮未使用过的基本牌使用（X为已连环的角色数且至少为1）。若你以此法失去最后的手牌，你摸两张牌，从本回合弃牌堆中获得一张普通锦囊牌，然后此技能失效，直到你下次受到伤害后。"},{"g":"孙鲁育","s":"魅步","d":"其他角色的出牌阶段开始时，若你在其攻击范围内，你可以弃置一张牌，令其本回合视为拥有〖止息〗。其本回合因〖止息〗弃置牌后，你获得之。"},{"g":"陆郁生","s":"润微","d":"一名角色弃牌阶段开始时，若其已受伤，你可以选择一项：1.令其弃置一张牌，其本回合手牌上限+1；2.令其摸一张牌，其本回合手牌上限-1。"},{"g":"界曹冲","s":"称象","d":"当你受到伤害后，你可以亮出牌堆顶四张牌，获得其中任意数量点数之和不大于13的牌，将其余牌置入弃牌堆。"},{"g":"界夏侯氏","s":"燕语","d":"出牌阶段限两次，你可以弃置一张【杀】并摸一张牌。出牌阶段结束时，你可以令一名其他角色摸X张牌（X为你此回合以此法弃置【杀】的数量的三倍）。"}]},{"m":"6321","song":"指纹","sk":[{"g":"SP刘备","s":"煮酒","d":"你可以将至少X+1张牌当【酒】使用（X为你本回合使用【酒】次数），若不均为♣，此技能本回合失效。"},{"g":"族钟繇","s":"承启","d":"你可以将至少两张手牌当一张你本回合未使用过的基本牌或普通锦囊牌使用，你以此法使用的牌名字数不能大于用于转化的牌名字数之和，若相等，你令一名角色摸一张牌。"},{"g":"界张飞","s":"咆哮","d":"锁定技，出牌阶段，你使用【杀】无次数限制。"},{"g":"界司马懿","s":"反馈","d":"当你受到伤害后，你可以获得伤害来源的一张牌。"}]},{"m":"3563","song":"甜蜜蜜","sk":[{"g":"界步练师","s":"安恤","d":"出牌阶段限一次，你可以令一名其他角色获得另一名其他角色的一张牌。若其获得的不是来自装备区里的牌，你摸一张牌。当其以此法获得牌后，你可以令两者手牌较少的角色摸一张牌。"},{"g":"卞夫人","s":"约俭","d":"结束阶段，你可以将手牌摸至体力值。"},{"g":"族吴苋","s":"贵相","d":"锁定技，你回合内第X个阶段改为出牌阶段（X为你的手牌上限）。"}]},{"m":"5321","song":"我愿意","sk":[{"g":"族荀采","s":"点盏","d":"锁定技，当你每轮首次使用一种花色的牌后，你令此牌唯一目标横置并重铸此花色的所有手牌，若均执行，你摸一张牌。"},{"g":"貂蝉","s":"离间","d":"出牌阶段限一次，你可以弃置一张牌并选择两名其他男性角色，后选择的角色视为对先选择的角色使用了一张不能被【无懈可击】的【决斗】。"},{"g":"族荀粲","s":"蹈节","d":"宗族技，锁定技，当你每回合首次使用非伤害类普通锦囊牌后，你选择一项：1.失去1点体力；2.失去一个锁定技。然后令一名同族角色获得此牌。"}]},{"m":"6356","song":"辣妹子","sk":[{"g":"界黄盖","s":"诈降","d":"锁定技，每当你失去1点体力，你摸三张牌，然后若此时是你的出牌阶段内，则此阶段内你使用【杀】次数上限+1、使用红色【杀】无距离限制且不可被响应。"},{"g":"潘濬","s":"公清","d":"锁定技，当你受到伤害时，若伤害来源的攻击范围小于3，将伤害值改为1；当你受到伤害时，若伤害来源的攻击范围大于3，你令此伤害值+1。"}]},{"m":"6635","song":"大东北我的家乡","sk":[{"g":"蹋顿","s":"乱战","d":"当你造成或受到伤害后，你获得1枚“乱战”标记。当你使用【杀】或黑色普通锦囊牌指定目标后，若目标角色数小于X，你移除一半“乱战”标记（向上取整）。你使用【杀】或黑色普通锦囊牌可以额外指定至多X个目标。（X为“乱战”标记数）"},{"g":"徐荣","s":"杀绝","d":"锁定技，其他角色进入濒死状态时，若其需要超过一张【桃】或【酒】救回，你获得一个“暴戾”标记且获得使其进入濒死状态的牌。"},{"g":"公孙康","s":"颅行","d":"你当前回合获得的牌称为“颅行”牌，可以当【过河拆桥】使用。你弃置其他角色的牌后，若其武将牌上人头数为X，你可以对其造成X点伤害（X为你“颅行”牌数量）。"},{"g":"蒯良&蒯越","s":"荐降","d":"当你成为其他角色使用牌的目标后，你可以令手牌数最少的一名角色摸一张牌。"},{"g":"公孙渊","s":"怀异","d":"出牌阶段限一次，你可以选择一种颜色，展示所有手牌并弃置选择颜色的牌，然后你可以获得至多X名其他角色的各一张牌（X为你以此法弃置的手牌数）。"}]},{"m":"6451","song":"威斯敏斯特钟声","sk":[{"g":"辛宪英","s":"才识","d":"当你每轮首次使用一种类别的牌后，你手牌上限+1。然后若你的手牌上限为全场最大，你可以令一名角色回复1点体力，然后此技能本回合失效。"},{"g":"界张松","s":"强识","d":"出牌阶段开始时，你可以观看一名其他角色的手牌并展示其中一张牌，然后你本阶段使用此类别的牌后可摸一张牌。"},{"g":"SP蔡文姬","s":"默识","d":"结束阶段，你可以视为使用你本回合出牌阶段使用过的第一张基本牌或普通锦囊牌，然后你可以视为使用你本回合出牌阶段使用过的第二张基本牌或普通锦囊牌。"},{"g":"王粲","s":"散文","d":"每回合限一次，当你获得牌时，若你手中有与这些牌牌名相同的牌，你可以展示之并弃置获得的同名牌，然后摸弃牌数两倍数量的牌。"}]},{"m":"1541","song":"See You Again","sk":[{"g":"曹爽","s":"擅专","d":"当你对一名其他角色造成伤害后，若其判定区没有牌，你可以将其一张牌置于其判定区，若此牌不是延时锦囊牌，则红色牌视为【乐不思蜀】，黑色牌视为【兵粮寸断】。结束阶段，若你本回合未造成伤害，你可以摸一张牌。"},{"g":"杨修","s":"啖酪","d":"出牌阶段限一次，你可以摸X张牌，然后将这些牌分配给任意名角色，然后未以此法获得牌的角色可以视为对你使用【杀】（X为存活角色数）。"},{"g":"许攸","s":"成略","d":"转换技，出牌阶段限一次，阳：你可以摸一张牌，然后弃置两张手牌；阴：你可以摸两张牌，然后弃置一张手牌。若如此做，你于此阶段内使用与你以此法弃置的牌花色相同的牌无距离和次数限制。"},{"g":"彭羕","s":"侻失","d":"锁定技，你不能使用【无懈可击】。你使用点数为字母的牌无效并摸一张牌，且下次对手牌数小于你的角色使用牌无距离和次数限制。当你一回合内使用过三张未造成过伤害的伤害类牌后，〖嚣翻〗于此回合内失效。"},{"g":"袁术","s":"庸肆","d":"锁定技，摸牌阶段，你改为摸X张牌（X为场上现存势力数）。出牌阶段结束时，若你本回合没有造成过伤害，你将手牌补至当前体力值；若造成过伤害且大于1点，你本回合手牌上限改为已损失体力值。"}]},{"m":"1142","song":"","sk":[{"g":"张燕","s":"狼蹈","d":"当你使用【杀】指定唯一目标时，你可以与其同时选择一项，令此【杀】：伤害值+1/目标数+1/不能被响应。若未杀死角色，你移除此次被选择的项。"},{"g":"牵招","s":"款塞","d":"每回合限一次，当一张牌指定目标后，若目标数不小于你的体力值，你可以令其中一个目标选择一项：1.交给你一张牌；2.你回复1点体力。"},{"g":"界公孙瓒","s":"义从","d":"锁定技，只要你的体力值大于2点，你计算与其他角色的距离时始终-1；只要你的体力值为2点或更低，其他角色计算与你的距离时始终+1。"}]},{"m":"2346","song":"关羽之歌","sk":[{"g":"界关羽","s":"义绝","d":"出牌阶段限一次，你可以弃置一张牌，然后令一名其他角色展示一张手牌。若此牌为：黑色，其本回合非锁定技失效且不能使用或打出手牌，你本回合对其使用的♥【杀】伤害+1；红色，你获得之，然后你可以令其回复1点体力。"},{"g":"周仓","s":"忠勇","d":"当你于出牌阶段内使用【杀】结算结束后，若没有目标角色使用【闪】响应过此【杀】，你可以重新获得此【杀】，否则你可以选择：1.获得响应此【杀】的【闪】，然后你可以将此【杀】交给另一名其他角色；2.将响应此【杀】的【闪】交给另一名其他角色，然后你本阶段使用【杀】的次数上限+1，你本阶段使用的下一张【杀】基础伤害值+1。你不能使用本回合通过〖忠勇〗获得的牌。"},{"g":"孙乾","s":"说盟","d":"出牌阶段结束时，你可以与一名角色拼点，若你赢，视为你使用【无中生有】；若你没赢，视为其对你使用【过河拆桥】。"}]},{"m":"11123","song":"游戏人间","sk":[{"g":"鲍信","s":"毅谋","d":"当至你距离1以内的角色受到伤害后，你可以选择一项：1.令其从牌堆获得一张【杀】；2.令其将一张手牌交给另一名角色，摸一张牌。"},{"g":"界李典","s":"恂恂","d":"摸牌阶段开始时，你可以观看牌堆顶的四张牌，将其中两张牌以任意顺序置于牌堆顶，其余以任意顺序置于牌堆底。"},{"g":"吕虔","s":"威虏","d":"锁定技，当你受到其他角色造成的伤害后，伤害来源在你下回合出牌阶段开始时失去体力至1，此阶段结束时其回复以此法失去的体力值。"}]},{"m":"77765","song":"只对你有感觉","sk":[{"g":"黄月英","s":"集智","d":"当你使用非转化的普通锦囊牌时，你可摸一张牌。"},{"g":"大乔&小乔","s":"星舞","d":"弃牌阶段开始时，你可以将一张牌置于你的武将牌上，称为“星舞”，然后你可移去三张“星舞”或翻面并弃置两张手牌，选择一名其他角色，弃置其装备区里的所有牌，若其为男性/女性角色，你对其造成2/1点伤害。"},{"g":"SP孙尚香","s":"良助","d":"出牌阶段限一次，你可以获得一名其他角色的一张手牌（此牌不计入手牌上限），然后你令你本阶段发动〖结姻〗的目标选择一项：1.移动场上一张牌；2.摸两张牌。"}]},{"m":"36635","song":"姐就是女王","sk":[{"g":"界郭皇后","s":"矫诏","d":"出牌阶段每名角色限一次，你可以展示一名距离1以内的角色一张手牌，并声明一个基本牌或普通锦囊牌牌名，你下次对其发动此技能前，其可以将之当声明的牌使用（不能对其或本轮已成为过“矫诏”牌目标的角色使用）。"},{"g":"孙鲁班","s":"骄矜","d":"当你受到其他角色造成的伤害时，你可以弃置一张装备牌，防止此伤害并获得造成伤害的牌。"},{"g":"何太后","s":"鸩毒","d":"一名角色的出牌阶段开始时，你可以弃置一张手牌。若如此做，该角色视为使用一张【酒】，然后若该角色不为你，你对其造成1点伤害。"}]},{"m":"41441","song":"","sk":[{"g":"陈群","s":"品第","d":"出牌阶段每名角色限一次，你可以弃置一张本阶段未以此法弃置类型的牌并选择一名角色，令其摸X张牌或弃置X张牌（X为本回合此技能发动次数）。若其已受伤，横置或重置你的武将牌。"},{"g":"界荀彧","s":"节命","d":"当你受到1点伤害后，你可以令一名角色将手牌补至X张（X为其体力上限且最多为5）。"},{"g":"界典韦","s":"强袭","d":"出牌阶段限一次，你可以失去1点体力或弃置一张武器牌，并选择你攻击范围内的一名其他角色，对其造成1点伤害。"},{"g":"荀攸","s":"奇策","d":"出牌阶段限一次，你可以将所有的手牌当任意普通锦囊牌使用。"}]},{"m":"54242","song":"琵琶曲","sk":[{"g":"谋周瑜","s":"顾曲","d":"锁定技，你的回合内：被展示过的手牌称为“阙”；手牌中有“阙”的其他角色只能使用“阙”；“阙”只能因〖醉锋〗转化；当有“阙”被使用后，你摸两张牌。"},{"g":"界蔡文姬","s":"悲歌","d":"当一名角色受到【杀】造成的伤害后，你可以弃置一张牌，然后令其进行判定，若结果为：♥，其回复1点体力；♦，其摸两张牌；♣，伤害来源弃置两张牌；♠，伤害来源翻面。"},{"g":"嵇康","s":"清弦","d":"出牌阶段限一次，你可以选择至多X名其他角色并弃置等量的牌（X为你的体力值），若这些角色装备区内的牌数：小于你，其回复1点体力；大于你，其失去1点体力；等于你，其摸一张牌。若你选择的目标数等于X，你摸一张牌。"},{"g":"神周瑜","s":"琴音","d":"弃牌阶段结束时，若你此阶段弃置过至少两张手牌，你可以选择：1.令所有角色各回复1点体力；2.令所有角色各失去1点体力。"},{"g":"阮瑀","s":"妙弦","d":"每回合限一次，你可以将手牌中的唯一黑色牌当任意一张普通锦囊牌使用；当你使用手牌中的唯一红色牌时，你摸一张牌。"}]},{"m":"54542","song":"恭喜发财","sk":[{"g":"吕伯奢","s":"东道","d":"转换技，阳：农民回合结束后，你可以令地主执行一个额外回合；阴：农民回合结束后，其可以执行一个额外回合。（仅斗地主模式生效）"},{"g":"刘巴","s":"铸币","d":"出牌阶段限X次，你可以令一名角色重铸一张牌，以此法摸的牌称为“币”；有“币”的角色的结束阶段，其观看牌堆底的五张牌，然后可以用任意“币”交换其中等量张牌（X为你的体力上限）。"},{"g":"界鲁肃","s":"好施","d":"摸牌阶段，你可以多摸两张牌，然后若你的手牌数大于5，你将半数（向下取整）手牌交给手牌牌最少的一名其他角色。"}]},{"m":"24424","song":"成都","sk":[{"g":"张嶷","s":"怃戎","d":"出牌阶段限一次，你可以与一名其他角色谋弈，根据双方选择的结果： 镇压-反抗，你对其造成1点伤害，然后你摸一张牌。 镇压-归顺，你获得其一张牌，然后交给其两张牌。 安抚-反抗，你受到1点伤害，然后你摸一张牌。 安抚-归顺，其交给你两张牌，若其牌数不足两张，则改为跳过其下一个摸牌阶段。"},{"g":"王平","s":"飞军","d":"出牌阶段限一次，你可以弃置一张牌，然后选择一项：1.令一名手牌数大于你的角色交给你一张牌；2.令一名装备区里牌数大于你的角色弃置一张装备区里的牌。"},{"g":"张翼","s":"殿军","d":"锁定技，结束阶段结束时，你受到1点伤害并执行一个额外的出牌阶段。"}]},{"m":"35656","song":"铁血丹心","sk":[{"g":"黄承彦","s":"观虚","d":"出牌阶段限一次，你可以观看一名其他角色的手牌，然后你可以用其中一张牌交换牌堆顶的五张牌中的一张。若如此做，你弃置其手牌中三张相同花色的牌。"},{"g":"司马徽","s":"称好","d":"当一名角色受到属性伤害后，若其受到此伤害前处于“连环状态”且是此伤害传导的起点，你可以观看牌堆顶的X张牌并将这些牌分配给任意角色（X为横置角色数+1）。"}]},{"m":"12351","song":"","sk":[{"g":"杜袭","s":"避凶","d":"锁定技，弃牌阶段结束时，若你于此阶段内弃置过手牌，直到你的下回合开始之前，你不是其他角色使用的与这些牌花色相同的牌的合法目标。"},{"g":"李傕","s":"狼袭","d":"准备阶段，你可以对一名体力值不大于你的其他角色随机造成0~2点伤害。"},{"g":"杜预","s":"三陈","d":"觉醒技，结束阶段，若你已有3个“武库”，你增加1点体力上限，回复1点体力，然后获得技能〖灭吴〗。"},{"g":"界马超","s":"铁骑","d":"当你指定【杀】的目标后，你可以进行判定：若结果为红色，该角色不能使用【闪】响应此【杀】。"}]},{"m":"32431","song":"听妈妈的话","sk":[{"g":"界吴国太","s":"补益","d":"当一名角色进入濒死状态时，你可以展示该角色一张手牌，若不为基本牌，则其弃置此牌并回复1点体力。"},{"g":"张昌蒲","s":"省身","d":"当你受到伤害后，你可以摸随机1~2张牌且令下一次发动〖严教〗亮出的牌数+X（X为你已损失体力值，至多亮出十张）。"},{"g":"丁尚涴","s":"讽言","d":"锁定技，当你受到其他角色造成的伤害后，或当你响应其他角色使用的牌后，你选择一项：1.你摸一张牌并交给其一张牌；2.其摸一张牌并弃置两张牌。"}]},{"m":"43245","song":"兄弟抱一下","sk":[{"g":"曹丕","s":"放逐","d":"当你受到伤害后，你可以令一名其他角色翻面，然后其摸X张牌（X为你已损失的体力值）。"},{"g":"袁谭&袁尚","s":"内伐","d":"出牌阶段开始时，你可以摸两张牌或获得场上一张牌，然后弃置一张牌。若弃置的牌：是基本牌，你本回合不能使用非基本牌，本阶段使用【杀】次数上限+X，目标上限+1；不是基本牌，你本回合不能使用基本牌，使用普通锦囊牌的目标+1或-1，前两次使用装备牌时摸X张牌（X为发动技能时手牌中因本技能不能使用的牌且至多为5）。"},{"g":"刘琦","s":"屯江","d":"结束阶段，若你于本回合出牌阶段内未使用牌指定过其他角色为目标，你可以摸X张牌（X为存活的其他角色数）。"}]},{"m":"23421","song":"九万字DJ","sk":[{"g":"界魏延","s":"奇谋","d":"限定技，出牌阶段，你可以失去任意点体力，直到回合结束，你计算与其他角色的距离-X，且你可以多使用X张【杀】（X为你以此法失去的体力）。"},{"g":"界魏延","s":"狂骨","d":"锁定技，当你对距离1以内的一名角色造成1点伤害后，你回复1点体力。"}]},{"m":"12452","song":"千年等一回","sk":[{"g":"朱治","s":"安国","d":"游戏开始时，你令一名其他角色获得“安国”标记；拥有“安国”标记的角色的手牌上限等于其体力上限；出牌阶段开始时，若场上有拥有“安国”标记的角色，你可以将“安国”标记移动给一名本局游戏未获得过此标记的角色；当你受到伤害时，若场上有拥有“安国”标记的角色、伤害来源没有“安国”标记、此次伤害的伤害值不小于你的体力值，防止此伤害；当拥有“安国”标记的角色进入濒死状态时，其移去“安国”标记并将体力值回复至1点，然后你选择：1.若你的体力值大于1，你失去体力至1点；2.若你的体力上限大于1，你将体力上限减至1。若如此做，其获得1点“护甲”。"},{"g":"谋孙坚","s":"虎烈","d":"每回合各限一次，当你使用【杀】或【决斗】指定唯一目标后，你可以令此牌伤害+1。此牌结算后，若未造成伤害，你可以令目标角色视为对你使用一张【杀】。"},{"g":"界孙策","s":"魂姿","d":"觉醒技，准备阶段，若你的体力值为1，你减1点体力上限，然后获得〖英姿〗和〖英魂〗。"}]},{"m":"21645","song":"可惜不是你","sk":[{"g":"冯方女","s":"垂涕","d":"每回合限一次，当你或装备区有“宝梳”的角色的一张牌因弃置而置入弃牌堆后，你可以使用之（有次数限制）。"},{"g":"滕芳兰","s":"落宠","d":"准备阶段或当你每回合首次受到伤害后，你可以选择一项，令一名角色：1.回复1点体力；2.失去1点体力；3.弃置两张牌；4.摸两张牌。每轮每项限一次，每轮对每名角色限一次。"},{"g":"张春华","s":"伤逝","d":"当你的手牌数小于你已损失的体力值时，你可以将手牌补至已损失体力值。"},{"g":"甄姬","s":"洛神","d":"准备阶段开始时，你可以进行判定：若结果为黑色，判定牌生效后你获得之，然后你可以重复此流程。"}]},{"m":"455422","song":"老司机带带我","sk":[{"g":"谋祝融","s":"刃掣","d":"出牌阶段限X次，你可以弃置X张牌并令至多X名其他角色各弃置一张牌（X为本回合弃牌堆中【杀】的数量且至少为1）。每有角色因此弃置牌不为【杀】，你便摸一张牌。"},{"g":"吕凯","s":"闭境","d":"结束阶段，你可以选择一张手牌标记为“闭境”。若你于回合外失去“闭境”牌，当前回合角色的弃牌阶段开始时，其需弃置两张牌。你的准备阶段，你弃置手牌中的“闭境”牌。"},{"g":"界孟获","s":"祸首","d":"锁定技，【南蛮入侵】对你无效；当其他角色使用【南蛮入侵】指定目标后，你代替其成为此牌造成的伤害的来源。"}]},{"m":"663565","song":"","sk":[{"g":"谋华雄","s":"扬威","d":"出牌阶段限一次，你可以摸两张牌且本阶段获得“威”标记，然后此技能失效直到下个回合的结束阶段。 “威”标记效果：使用【杀】的次数上限+1、使用【杀】无距离限制且无视防具牌。"},{"g":"潘淑","s":"威仪","d":"每名角色限一次，当一名角色受到伤害后，若其体力值：1.不小于你，你可以令其失去1点体力；2.不大于你，你可以令其回复1点体力。"},{"g":"谋关羽","s":"威临","d":"每回合限一次，你可以将一张牌当任意一种【杀】或【酒】使用。此牌指定目标后，你令其所有与此牌颜色相同的手牌均视为【杀】直到回合结束。"}]},{"m":"637655","song":"","sk":[{"g":"界简雍","s":"巧说","d":"出牌阶段限一次，你可以与一名角色拼点。若你赢，本阶段你使用下一张基本牌或普通锦囊牌可以多选择或少选择一个目标（无距离限制）；若你没赢，本阶段你不能使用锦囊牌。"},{"g":"秦宓","s":"专对","d":"当你使用【杀】指定目标后，你可以与其拼点，若你赢，其不能响应此【杀】；当你成为【杀】的目标后，你可以与使用者拼点，若你赢，此【杀】对你无效。"},{"g":"SP贾诩","s":"间书","d":"限定技，出牌阶段，你可以交给一名其他角色一张黑色手牌，并选择另一名角色，然后令这两名角色拼点：赢的角色弃置两张牌，没赢的角色失去1点体力。"}]},{"m":"661653","song":"套马杆","sk":[{"g":"步度根","s":"寇钞","d":"每轮每项限一次，你可以将一张牌当【杀】/【火攻】/【过河拆桥】使用，然后将此项改为最后不因使用而置入弃牌堆的基本牌或普通锦囊牌，然后若所有项均为基本牌，将所有项改为【顺手牵羊】。"},{"g":"轲比能","s":"平端","d":"出牌阶段限一次，你可以令一名角色依次执行：1.使用一张基本牌；2.重铸一张锦囊牌；3.令你获得其装备区一张牌。其每执行一项便摸一张牌。"}]},{"m":"671317","song":"三国杀","sk":[{"g":"界孙权","s":"制衡","d":"出牌阶段限一次，你可以弃置任意张牌，然后摸等量的牌。"},{"g":"界刘备","s":"仁德","d":"出牌阶段，你可以将至少一张手牌任意分配给其他角色。你于本阶段内以此法给出的手牌首次达到两张或更多后，你回复1点体力。"},{"g":"界曹操","s":"奸雄","d":"当你受到伤害后，你可以获得对你造成伤害的牌。"}]},{"m":"234443","song":"父亲","sk":[{"g":"曹嵩","s":"礼赂","d":"摸牌阶段，你可以放弃摸牌，改为将手牌摸至体力上限（最多摸至5张），并将至少一张手牌交给一名其他角色；若你交出的牌数大于上次以此法交出的牌数，你增加1点体力上限并回复1点体力。"},{"g":"丁原","s":"慈孝","d":"准备阶段，若场上没有“义子”，你可以令一名其他角色获得一个“义子”标记；若场上有“义子”标记，你可以弃置一张牌移动“义子”标记。拥有“义子”标记的角色获得技能〖叛弑〗。"},{"g":"谋董卓","s":"凶逆","d":"出牌阶段开始时，你可以弃置一张牌，所有其他角色需弃置一张花色相同的牌，否则你对其造成1点伤害。"},{"g":"孙坚","s":"英魂","d":"准备阶段，若你已受伤，你可以选择一名其他角色并选择一项：1.令其摸X张牌，然后弃置一张牌；2.令其摸一张牌，然后弃置X张牌（X为你已损失的体力值）。"}]},{"m":"3365656","song":"阳光开朗大男孩","sk":[{"g":"界徐盛","s":"破军","d":"当你使用【杀】指定一个目标后，你可以将其至多X张牌扣置于该角色的武将牌旁（X为其体力值），若如此做，当前回合结束时，该角色获得这些牌；当你使用【杀】对手牌数与装备区里的牌数均不大于你的目标角色造成伤害时，此伤害+1。"}]}];
+const NOTE = ['', '宫', '商', '角', '清', '徵', '羽', '变'];
+const KEY = 'lcwj-ol';
+const $ = id => document.getElementById(id);
+
+const S = { sheets: [], gained: [], heal: 0, undo: [] };
+let toastTimer = null;
+let POP = [];
+
+/* ---------- 基础 ---------- */
+function melOf(m){ return MEL.find(x => x.m === m); }
+function mkSheet(m){ return { m: m, lit: new Array(m.length).fill(false), si: 0 }; }
+function fresh(exclude){
+  const used = new Set(exclude);
+  const pool = MEL.filter(x => !used.has(x.m)).map(x => x.m);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function initSheets(){
+  const a = fresh([]), b = fresh([a]), c = fresh([a, b]);
+  return [mkSheet(a), mkSheet(b), mkSheet(c)];
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({sheets: S.sheets, gained: S.gained, heal: S.heal})); }catch(e){}
+}
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return false;
+    const d = JSON.parse(raw);
+    if(!Array.isArray(d.sheets) || d.sheets.length !== 3) return false;
+    S.sheets = d.sheets.filter(sh => sh && melOf(sh.m));
+    if(S.sheets.length !== 3) return false;
+    S.gained = d.gained || [];
+    S.heal = d.heal || 0;
+    return true;
+  }catch(e){ return false; }
+}
+function snap(){
+  S.undo.push(JSON.stringify({sheets: S.sheets, gained: S.gained, heal: S.heal}));
+  if(S.undo.length > 60) S.undo.shift();
+}
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 1900);
+}
+
+/* ---------- 点亮 ---------- */
+function canLight(sheet, n){
+  return sheet.m.split('').some((d, i) => (+d === n) && !sheet.lit[i]);
+}
+function countFor(n){ return S.sheets.filter(sh => canLight(sh, n)).length; }
+
+function applyNote(n){
+  snap();
+  let hit = 0;
+  POP = [];
+  S.sheets.forEach((sh, si) => {
+    const idx = sh.m.split('').findIndex((d, i) => (+d === n) && !sh.lit[i]);
+    if(idx > -1){ sh.lit[idx] = true; hit++; POP.push(si + '-' + idx); }
+  });
+  let msg = NOTE[n] + ' 点亮 ' + hit + ' 张';
+  if(hit === 3){ S.heal++; msg += ' · 回复1点'; }
+
+  const done = [];
+  S.sheets.forEach((sh, i) => {
+    const mel = melOf(sh.m);
+    if(!mel){ const others = S.sheets.filter((_, k) => k !== i).map(o => o.m); S.sheets[i] = mkSheet(fresh(others)); return; }
+    if(sh.lit.every(Boolean)){
+      const sk = mel.sk[sh.si % mel.sk.length];
+      S.gained.push({s: sk.s, g: sk.g, d: sk.d});
+      done.push(sk.s);
+      const others = S.sheets.filter((_, k) => k !== i).map(o => o.m);
+      S.sheets[i] = mkSheet(fresh(others));
+    }
+  });
+  if(done.length) msg += ' · 获得〖' + done.join('〗〖') + '〗';
+  render(); save();
+  POP = [];
+  toast(msg);
+}
+
+/* ---------- 渲染 ---------- */
+function renderSheets(){
+  const box = $('sheets');
+  box.innerHTML = '';
+  S.sheets.forEach((sh, i) => {
+    const mel = melOf(sh.m);
+    const litN = sh.lit.filter(Boolean).length;
+
+    const card = document.createElement('div');
+    card.className = 'sc';
+
+    const hd = document.createElement('div');
+    hd.className = 'sc-hd';
+    hd.innerHTML = '<span class="idx">' + '①②③'[i] + '</span>' +
+      '<span class="song' + (mel.song ? '' : ' empty') + '">' + (mel.song || '无曲名') + '</span>' +
+      '<span class="pg">' + litN + '/' + sh.m.length + '</span>';
+    const bs = document.createElement('button');
+    bs.className = 'mini'; bs.textContent = '换谱';
+    bs.onclick = () => { snap();
+      const others = S.sheets.filter((_, k) => k !== i).map(o => o.m);
+      S.sheets[i] = mkSheet(fresh(others)); render(); save();
+      toast('乐谱已刷新'); };
+    hd.appendChild(bs);
+    card.appendChild(hd);
+
+    const bar = document.createElement('div');
+    bar.className = 'bar';
+    const fill = document.createElement('i');
+    fill.style.width = Math.round(litN / sh.m.length * 100) + '%';
+    bar.appendChild(fill);
+    card.appendChild(bar);
+
+    const ns = document.createElement('div');
+    ns.className = 'notes';
+    sh.m.split('').forEach((d, j) => {
+      const chip = document.createElement('div');
+      chip.className = 'n' + (sh.lit[j] ? ' on' : '') + (POP.indexOf(i + '-' + j) > -1 ? ' pop' : '');
+      chip.innerHTML = '<b>' + NOTE[+d] + '</b><i>' + d + '</i>';
+      chip.onclick = () => { snap(); sh.lit[j] = !sh.lit[j]; render(); save(); };
+      ns.appendChild(chip);
+    });
+    card.appendChild(ns);
+
+    const skl = document.createElement('div');
+    skl.className = 'skl';
+    const sk = mel.sk[sh.si % mel.sk.length];
+    const nm = document.createElement('span');
+    nm.className = 'nm3'; nm.textContent = sk.s;
+    nm.onclick = () => openSkill(sk);
+    const who = document.createElement('span');
+    who.className = 'who'; who.textContent = sk.g;
+    const sw = document.createElement('button');
+    sw.className = 'mini'; sw.textContent = '换技';
+    sw.onclick = () => { snap(); sh.si = (sh.si + 1) % mel.sk.length; render(); save(); };
+    skl.appendChild(nm); skl.appendChild(who);
+    const sp = document.createElement('span'); sp.className = 'sp'; skl.appendChild(sp);
+    skl.appendChild(sw);
+    card.appendChild(skl);
+
+    box.appendChild(card);
+  });
+}
+
+function renderGained(){
+  const sec = $('gainedSec'), box = $('gained');
+  const list = S.gained.slice().reverse();
+  sec.hidden = list.length === 0;
+  $('gc').textContent = list.length ? '共 ' + list.length + ' 个' : '';
+  box.innerHTML = '';
+  list.forEach(it => {
+    const b = document.createElement('span');
+    b.className = 'gk';
+    b.innerHTML = '〖' + it.s + '〗<em>' + it.g + '</em>';
+    b.onclick = () => openSkill(it);
+    box.appendChild(b);
+  });
+}
+
+function renderKeys(){
+  const box = $('keys');
+  box.innerHTML = '';
+  for(let n = 1; n <= 7; n++){
+    const b = document.createElement('button');
+    const c = countFor(n);
+    if(c) b.className = 'hi';
+    b.innerHTML = '<span class="nb">' + NOTE[n] + '</span><span class="d">' + n + '</span>' +
+      (c ? '<i class="bd">' + c + '</i>' : '');
+    b.onclick = () => applyNote(n);
+    box.appendChild(b);
+  }
+}
+
+function renderLib(){
+  const q = $('q').value.trim().toLowerCase();
+  const box = $('lib');
+  box.innerHTML = '';
+  MEL.forEach(mel => {
+    const txt = (mel.m + ' ' + mel.song + ' ' + mel.sk.map(s => s.s + s.g).join('')).toLowerCase();
+    if(q && txt.indexOf(q) === -1) return;
+    const row = document.createElement('div');
+    row.className = 'lib-row';
+    const m = document.createElement('div');
+    m.className = 'm'; m.textContent = mel.m;
+    const rt = document.createElement('div');
+    rt.className = 'rt';
+    if(mel.song){
+      const sg = document.createElement('div');
+      sg.className = 'sg'; sg.textContent = mel.song;
+      rt.appendChild(sg);
+    }
+    mel.sk.forEach(sk => {
+      const c = document.createElement('span');
+      c.className = 'skc';
+      c.innerHTML = '〖' + sk.s + '〗<em>' + sk.g + '</em>';
+      c.onclick = () => openSkill(sk);
+      rt.appendChild(c);
+    });
+    row.appendChild(m); row.appendChild(rt);
+    box.appendChild(row);
+  });
+}
+
+function renderStat(){
+  const litTotal = S.sheets.reduce((a, sh) => a + sh.lit.filter(Boolean).length, 0);
+  $('stGain').textContent = S.gained.length;
+  $('stHeal').textContent = S.heal;
+  $('stLit').textContent = litTotal;
+}
+
+function render(){ renderSheets(); renderGained(); renderKeys(); renderStat(); }
+
+/* ---------- 弹层 ---------- */
+function openSkill(sk){
+  $('sheetTitle').textContent = '〖' + sk.s + '〗';
+  $('sheetWho').textContent = sk.g || '';
+  $('sheetBody').textContent = sk.d || '（暂无描述）';
+  $('mask').classList.add('on');
+  $('sheet').classList.add('on');
+}
+function closeSheet(){
+  $('mask').classList.remove('on');
+  $('sheet').classList.remove('on');
+}
+
+/* ---------- 事件 ---------- */
+$('undo').onclick = () => {
+  if(!S.undo.length){ toast('没有可撤销的操作'); return; }
+  const d = JSON.parse(S.undo.pop());
+  S.sheets = d.sheets; S.gained = d.gained; S.heal = d.heal;
+  render(); save(); toast('已撤销');
+};
+$('reset').onclick = () => {
+  snap();
+  S.sheets = initSheets(); S.gained = []; S.heal = 0;
+  render(); save(); toast('已重置');
+};
+$('mask').onclick = closeSheet;
+$('closeSheet').onclick = closeSheet;
+$('q').oninput = renderLib;
+$('libFold').ontoggle = () => { if($('libFold').open && !$('lib').childElementCount) renderLib(); };
+
+/* ---------- 启动 ---------- */
+if(!load()) S.sheets = initSheets();
+render();
+renderLib();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>
