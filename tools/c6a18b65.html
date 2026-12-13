@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#080b10">
+<title>大汉荣光·诸葛亮</title>
+<style>
+/* ===== 基础 ===== */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080b10; --panel:#111925; --panel2:#16202d;
+  --line:rgba(255,255,255,.07); --line2:rgba(255,255,255,.04);
+  --text:#e9eff7; --dim:#8b9aab; --dim2:#63707f;
+  --gold:#dcb97a; --gold-dim:rgba(220,185,122,.35);
+  --jade:#7cc3a5; --red:#c96a62;
+  --r:16px; --shadow:0 12px 34px rgba(0,0,0,.5);
+}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 460px at 50% -180px, rgba(124,195,165,.10), transparent 65%),
+    radial-gradient(700px 380px at 92% 4%, rgba(220,185,122,.07), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:16px;line-height:1.6;
+  padding-bottom:calc(18px + env(safe-area-inset-bottom));
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(8,11,16,.84);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line2);
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px;
+}
+.tb{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:11px}
+.seal{
+  flex:0 0 auto;width:36px;height:36px;border-radius:9px;
+  border:1px solid rgba(220,185,122,.45);
+  background:linear-gradient(158deg,rgba(220,185,122,.20),rgba(220,185,122,.03));
+  color:var(--gold);font-family:"Songti SC","Noto Serif SC",serif;
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+.tb-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;line-height:1.22}
+.tb-name{font-family:"Songti SC","Noto Serif SC",serif;font-size:16.5px;font-weight:700;letter-spacing:.6px}
+.tb-sub{font-size:10.5px;color:var(--dim2);letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-act{flex:0 0 auto;display:flex;gap:6px}
+.icon-btn{
+  padding:7px 12px;border:1px solid rgba(255,255,255,.11);border-radius:10px;
+  font-size:12px;color:#c2cfdd;
+  background:linear-gradient(180deg,#212d3b,#161f29);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 1px 4px rgba(0,0,0,.4);
+  transition:transform .08s,filter .12s;
+}
+.icon-btn:active{transform:translateY(1px);filter:brightness(.9)}
+
+/* ===== 卡片 ===== */
+.card{
+  position:relative;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--r);
+  margin-top:10px;box-shadow:var(--shadow);overflow:hidden;
+}
+.card::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);pointer-events:none}
+.card-hd{display:flex;align-items:center;gap:9px;padding:12px 14px 10px}
+.card-hd h2{margin:0;font-size:12.5px;font-weight:600;letter-spacing:2.5px;color:var(--dim)}
+.card-hd .line{flex:1 1 auto;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.xh-btn{margin-left:8px;padding:6px 12px;border-radius:9px;font-size:11.5px;letter-spacing:.3px;white-space:nowrap;
+  border:1px solid rgba(220,185,122,.42);color:#ebd5a9;
+  background:linear-gradient(180deg,rgba(220,185,122,.24),rgba(220,185,122,.08));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 1px 3px rgba(0,0,0,.4)}
+.xh-btn:active{background:rgba(220,185,122,.24)}
+
+/* ===== 控制台 ===== */
+.panel{
+  margin-top:10px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  background:linear-gradient(180deg,#182231,#101823);
+  box-shadow:var(--shadow);position:relative;
+}
+.panel::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);pointer-events:none}
+.row-stats{display:grid;grid-template-columns:1.55fr 1fr 1fr 1fr}
+.cell{padding:10px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.cell+.cell{border-left:1px solid var(--line2)}
+.cell.hu{background:radial-gradient(130% 130% at 50% -20%,rgba(220,185,122,.13),transparent 72%)}
+.lbl{font-size:10px;color:var(--dim2);letter-spacing:1.6px}
+.num{
+  font-family:"Songti SC","Noto Serif SC",serif;font-size:22px;font-weight:700;line-height:1.1;
+  color:#e6eef8;font-feature-settings:"tnum";letter-spacing:.5px;
+}
+.cell.hu .num{color:var(--gold)}
+.cell.free .num{color:var(--jade)}
+.numrow{display:flex;align-items:center;gap:5px}
+.step{
+  width:24px;height:24px;border-radius:50%;font-size:14px;font-weight:600;
+  border:1px solid rgba(220,185,122,.34);color:#e8cf9f;
+  background:linear-gradient(180deg,rgba(220,185,122,.20),rgba(220,185,122,.06));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 1px 3px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;line-height:1;
+  transition:transform .08s,filter .12s;
+}
+.step:active{transform:translateY(1px);filter:brightness(.9)}
+.row-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:2px 9px 0}
+.act{
+  min-height:56px;padding:8px 2px;border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(180deg,#22303f,#17212d);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 2px 6px rgba(0,0,0,.35);
+  transition:transform .08s,box-shadow .12s,filter .12s;
+}
+.act:hover{filter:brightness(1.08)}
+.act:active{
+  transform:translateY(1px);
+  background:linear-gradient(180deg,#18232f,#111a24);
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.55);
+}
+.act .t{font-size:13px;font-weight:600;letter-spacing:-.1px;white-space:nowrap;color:#e9eff7}
+.act .s{font-size:9.5px;color:#7d8b9b;white-space:nowrap;letter-spacing:0}
+.act.gold{border-color:rgba(220,185,122,.34);background:linear-gradient(180deg,rgba(220,185,122,.20),rgba(220,185,122,.055));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 2px 8px rgba(0,0,0,.4)}
+.act.gold .t{color:#f0d9ad}
+.act.gold .s{color:#a4906a}
+.act.jade{border-color:rgba(124,195,165,.32);background:linear-gradient(180deg,rgba(124,195,165,.18),rgba(124,195,165,.05));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 2px 8px rgba(0,0,0,.4)}
+.act.jade .t{color:#a9e2cb}
+.act.jade .s{color:#6f9a8b}
+.act[disabled]{
+  border-color:var(--line2);
+  background:rgba(255,255,255,.018);
+  box-shadow:none;
+}
+.act[disabled] .t{color:#5b6877}
+.act[disabled] .s{color:#48535f}
+
+/* ===== 追踪 ===== */
+.track-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:9px 10px 11px;margin-top:9px;border-top:1px solid var(--line2)}
+.tkp{display:flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.025)}
+.tkp.off{opacity:.55}
+.tkp.off .tbtn{display:none}
+.tkp.off .tv{font-size:12px;font-weight:400;color:var(--dim2);font-family:inherit}
+.tkp .tn{font-size:12px;color:#e5cd9f;letter-spacing:.6px;white-space:nowrap}
+.tkp .tv{flex:1;text-align:right;font-family:"Songti SC","Noto Serif SC",serif;font-size:16px;font-weight:700;color:#eaf2fb;font-feature-settings:"tnum"}
+.tkp .tbtn{font-size:11.5px;padding:5px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.12);
+  background:linear-gradient(180deg,#253242,#18222e);color:#d3dee9;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09), 0 1px 3px rgba(0,0,0,.35);transition:transform .08s}
+.tkp .tbtn:active{transform:translateY(1px);filter:brightness(.9)}
+.tkp .tbtn.on{border-color:rgba(124,195,165,.5);background:linear-gradient(180deg,rgba(124,195,165,.28),rgba(124,195,165,.12));color:#c7f0e0}
+
+/* ===== 技能 ===== */
+.skill{margin-top:10px}
+.sk-hd{display:flex;align-items:center;gap:9px;padding:12px 15px;cursor:pointer;user-select:none}
+.sk-name{
+  position:relative;padding-left:11px;
+  font-family:"Songti SC","Noto Serif SC",serif;font-size:17.5px;font-weight:700;
+  color:var(--gold);letter-spacing:1.5px;line-height:1.2;
+}
+.sk-name::before{
+  content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);
+  width:2px;height:15px;border-radius:2px;
+  background:linear-gradient(180deg,var(--gold),rgba(220,185,122,.15));
+}
+.sk-tag{font-size:10px;color:var(--dim2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;letter-spacing:.5px;white-space:nowrap}
+.sk-arrow{margin-left:auto;color:var(--dim2);font-size:10px;transition:transform .22s ease}
+.skill[data-open="0"] .sk-arrow{transform:rotate(-90deg)}
+.sk-bd{padding:0 15px 14px;border-top:1px solid var(--line2);margin-top:-1px}
+.skill[data-open="0"] .sk-bd{display:none}
+.sk-text{font-size:14.6px;color:#dbe6f2;line-height:1.78;margin:12px 0 0}
+.sk-text b{color:#e8cd97;font-weight:600}
+.sk-text em{font-style:normal;color:var(--jade);font-weight:600}
+.sk-quote{padding-left:11px;border-left:2px solid rgba(220,185,122,.28);color:#c6d4e3}
+.notes{margin:10px 0 0;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--line2)}
+.notes p{margin:0 0 5px;font-size:12.4px;color:var(--dim);position:relative;padding-left:13px;line-height:1.62}
+.notes p:last-child{margin-bottom:0}
+.notes p::before{content:"·";color:var(--jade);position:absolute;left:2px;top:0}
+.notes p b{color:#cdd9e6;font-weight:600}
+
+/* ===== 已获得战法 ===== */
+.owned-list{padding:0 10px 12px;display:flex;flex-direction:column;gap:7px}
+.ow{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;
+  background:rgba(255,255,255,.028);border:1px solid var(--line2);transition:border-color .18s,background .18s;
+}
+.ow .ow-n{flex:1 1 auto;min-width:0;font-size:14.6px;font-weight:600;display:flex;align-items:center;gap:6px;letter-spacing:.2px}
+.ow .ow-d{font-size:11px;color:var(--dim2);margin-top:2px;font-weight:400;line-height:1.45;
+  overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ow .badge{
+  flex:0 0 auto;width:29px;height:29px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-family:"Songti SC","Noto Serif SC",serif;font-size:14.5px;font-weight:700;
+  border:1px solid rgba(220,185,122,.28);background:rgba(220,185,122,.10);color:var(--gold);
+  font-feature-settings:"tnum";
+}
+.ow .badge.x{width:auto;min-width:29px;padding:0 6px;border-color:rgba(124,195,165,.35);background:rgba(124,195,165,.10);color:#9ad9c1;font-size:10px;font-family:inherit;letter-spacing:.5px;white-space:nowrap}
+.ow .del{flex:0 0 auto;width:29px;height:29px;border-radius:9px;color:#74828f;font-size:12px;
+  border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,#1e2937,#161f29);
+  display:flex;align-items:center;justify-content:center}
+.ow .del:active{transform:translateY(1px);filter:brightness(.9)}
+.ow .del:active{background:rgba(201,106,98,.16);color:#e3a19a;border-color:rgba(201,106,98,.3)}
+.ow .del.armed{
+  width:auto;padding:0 10px;font-size:11px;letter-spacing:.3px;
+  color:#f0b3ac;border-color:rgba(201,106,98,.55);
+  background:linear-gradient(180deg,rgba(201,106,98,.34),rgba(201,106,98,.16));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.ow.sel{border-color:rgba(220,185,122,.55);background:rgba(220,185,122,.10)}
+.ow .chk{flex:0 0 auto;width:19px;height:19px;border-radius:6px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent}
+.ow.sel .chk{border-color:var(--gold);background:var(--gold);color:#1a1408}
+.empty{padding:14px 12px 16px;text-align:center;font-size:12.5px;color:var(--dim2)}
+
+/* ===== 兴汉条 ===== */
+.xh-bar{margin:0 10px 12px;padding:10px 11px;border-radius:12px;border:1px dashed rgba(220,185,122,.32);background:rgba(220,185,122,.055)}
+.xh-bar p{margin:0 0 9px;font-size:12.4px;color:#eedfbe;line-height:1.6}
+.xh-bar .row{display:flex;gap:7px;align-items:center}
+.xh-bar .row .mini{flex:1}
+.mini{
+  padding:9px 6px;border-radius:11px;font-size:12.5px;
+  border:1px solid rgba(255,255,255,.11);
+  background:linear-gradient(180deg,#212d3b,#161f29);color:#cfdae7;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 1px 3px rgba(0,0,0,.35);
+  transition:transform .08s,filter .12s;
+}
+.mini:active{transform:translateY(1px);filter:brightness(.9)}
+.mini.on{border-color:rgba(124,195,165,.5);background:linear-gradient(180deg,rgba(124,195,165,.30),rgba(124,195,165,.12));color:#c7f0e0}
+
+/* ===== 弹层 ===== */
+.mask{position:fixed;inset:0;background:rgba(3,5,8,.7);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .24s;z-index:50}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:51;
+  background:linear-gradient(180deg,#151f2b,#0c131b);
+  border-top:1px solid rgba(220,185,122,.2);
+  border-radius:20px 20px 0 0;
+  transform:translateY(103%);transition:transform .28s cubic-bezier(.22,.8,.3,1);
+  height:86vh;max-height:86vh;display:flex;flex-direction:column;
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -20px 60px rgba(0,0,0,.65);
+}
+.sheet.on{transform:translateY(0)}
+.sheet::before{content:"";width:36px;height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin:8px auto 0;flex:0 0 auto}
+.sh-hd{display:flex;align-items:center;gap:10px;padding:10px 16px 11px;border-bottom:1px solid var(--line2)}
+.sh-hd h3{margin:0;font-size:16px;font-family:"Songti SC","Noto Serif SC",serif;letter-spacing:1.5px}
+.sh-hd .sub{font-size:11px;color:var(--dim2);margin-top:1px}
+.sh-close{margin-left:auto;width:32px;height:32px;border-radius:10px;color:#b6c3d1;font-size:12px;
+  border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,#212d3b,#161f29);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 1px 3px rgba(0,0,0,.35);
+  display:flex;align-items:center;justify-content:center}
+.sh-close:active{transform:translateY(1px);filter:brightness(.9)}
+.sh-tools{padding:10px 14px 2px;display:flex;flex-direction:column;gap:8px}
+.search{
+  width:100%;padding:10px 12px;border-radius:11px;font-size:14px;
+  border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--text);outline:none;
+}
+.search::placeholder{color:#55616f}
+.search:focus{border-color:rgba(220,185,122,.35)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:20px;font-size:12px;color:#a9b6c4;
+  border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,#1e2937,#151e28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 1px 3px rgba(0,0,0,.3)}
+.chip:active{transform:translateY(1px)}
+.chip.on{border-color:rgba(124,195,165,.55);background:linear-gradient(180deg,rgba(124,195,165,.32),rgba(124,195,165,.14));color:#c7f0e0}
+.sh-list{flex:1 1 0;min-height:90px;overflow-y:auto;padding:8px 12px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.it{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid var(--line2);background:rgba(255,255,255,.025);margin-bottom:7px;transition:border-color .16s,background .16s}
+.it .it-b{
+  flex:0 0 auto;width:29px;height:29px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-family:"Songti SC",serif;font-size:14.5px;font-weight:700;
+  border:1px solid rgba(220,185,122,.28);background:rgba(220,185,122,.10);color:var(--gold);font-feature-settings:"tnum";
+}
+.it .it-m{flex:1 1 auto;min-width:0}
+.it .it-n{font-size:14.4px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;letter-spacing:.2px}
+.it .it-tag{font-size:9.5px;font-weight:400;color:var(--dim2);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.it .it-d{font-size:11.8px;color:var(--dim);margin-top:2px;line-height:1.55}
+.it .it-go{
+  flex:0 0 auto;align-self:center;padding:7px 13px;border-radius:10px;font-size:12.5px;white-space:nowrap;
+  border:1px solid rgba(124,195,165,.42);color:#b9ead8;
+  background:linear-gradient(180deg,rgba(124,195,165,.26),rgba(124,195,165,.10));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 1px 3px rgba(0,0,0,.35);
+  transition:transform .08s,filter .12s;
+}
+.it .it-go:active{transform:translateY(1px);filter:brightness(.9)}
+.it.sel{border-color:rgba(220,185,122,.5);background:rgba(220,185,122,.09)}
+.it.sel .it-go{background:linear-gradient(180deg,#f0d399,#d9b072);color:#1a1408;border-color:#e2c084;font-weight:600;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 2px 6px rgba(0,0,0,.45)}
+.it.na{opacity:.35}
+.it.na .it-go{background:rgba(255,255,255,.02);color:#55616f;border-color:var(--line2);box-shadow:none}
+.sh-foot{padding:10px 16px;border-top:1px solid var(--line2);display:flex;gap:8px;align-items:center;background:rgba(6,9,13,.55)}
+.sh-foot .info{flex:1 1 auto;font-size:12px;color:var(--dim)}
+.big-btn{padding:11px 18px;border-radius:12px;font-size:14px;font-weight:600;color:#c7f0e0;
+  border:1px solid rgba(124,195,165,.5);
+  background:linear-gradient(180deg,rgba(124,195,165,.30),rgba(124,195,165,.12));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 2px 6px rgba(0,0,0,.4);transition:transform .08s,filter .12s}
+.big-btn:active{transform:translateY(1px);filter:brightness(.92)}
+.big-btn.gold{border-color:rgba(220,185,122,.45);background:rgba(220,185,122,.16);color:#f0dcb6}
+.big-btn[disabled]{opacity:.35;pointer-events:none}
+
+/* ===== 首轮六选三 ===== */
+.firstbar{display:none;margin:9px 14px 0;padding:0;align-items:center;gap:7px;justify-content:flex-end}
+.firstbar.on{display:flex}
+.firstbar .fb-txt{flex:1 1 100px;font-size:11.5px;color:#e7d4ad;line-height:1.5}
+.firstbar button{padding:6px 11px;border-radius:9px;font-size:11.5px;letter-spacing:.2px;color:#c3cfdb;
+  border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,#212d3b,#161f29);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 1px 3px rgba(0,0,0,.35)}
+.firstbar button:active{transform:translateY(1px);filter:brightness(.9)}
+.grp-hd{display:flex;align-items:center;gap:8px;margin:10px 2px 6px;font-size:11px;color:var(--dim2);letter-spacing:1.2px}
+.grp-hd .ln{flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.reroll{flex:0 0 auto;width:30px;height:30px;border-radius:9px;color:#b6c3d1;font-size:13px;align-self:center;
+  border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,#212d3b,#161f29);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.reroll:active{transform:translateY(1px);filter:brightness(.9)}
+.reroll:active{background:rgba(255,255,255,.1)}
+.add-row{display:flex;gap:6px;padding:8px 12px 10px;flex-wrap:wrap;background:#0d141c;border-top:1px solid var(--line2)}
+.add-row input,.add-row select{
+  padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:var(--text);font-size:13px;outline:none;min-width:0;
+}
+.add-row input.nm{flex:1 1 120px}
+.add-row input.ds{flex:1 1 100%}
+.add-row select{flex:0 0 88px}
+.add-row .add{flex:0 0 auto;padding:9px 14px;border-radius:10px;font-size:13px;color:#cfdae7;
+  border:1px solid rgba(255,255,255,.11);background:linear-gradient(180deg,#212d3b,#161f29);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.add-row .add:active{transform:translateY(1px);filter:brightness(.9)}
+.list-hint{padding:2px 14px 0;font-size:11px;color:var(--dim2);line-height:1.6}
+
+/* ===== toast ===== */
+#toast{
+  position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+  background:rgba(20,29,40,.96);border:1px solid rgba(220,185,122,.25);
+  color:#f2e4ca;padding:8px 15px;border-radius:22px;
+  opacity:0;pointer-events:none;transition:all .22s;max-width:86vw;text-align:center;
+  box-shadow:0 10px 28px rgba(0,0,0,.55);backdrop-filter:blur(10px);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;z-index:90;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+body.sheet-open #toast{bottom:calc(76px + env(safe-area-inset-bottom))}
+
+
+@media (max-width:380px){
+  .num{font-size:20px}
+  .step{width:22px;height:22px;font-size:13px}
+  .act .t{font-size:13.5px}
+  .act{min-height:52px;padding:7px 3px}
+  .act .t{font-size:12.5px}
+  .act .s{font-size:9px}
+  .sk-name{font-size:16.5px}
+  .cell{padding:9px 2px 8px}
+  .row-btns{gap:7px}
+  .track-row{margin-top:8px;padding:8px 10px 10px}
+  .card{margin-top:8px}
+  .ow{padding:7px 9px}
+  .ow .ow-n{font-size:14px}
+  .ow .ow-d{font-size:10.6px}
+  .owned-list{gap:6px;padding:0 9px 10px}
+  .sk-hd{padding:10px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb">
+    <div class="seal">漢</div>
+    <div class="tb-txt">
+      <span class="tb-name">大汉荣光 · 诸葛亮</span>
+      <span class="tb-sub">OL 限时地主 · 蜀 3 体力</span>
+    </div>
+    <div class="tb-act">
+      <button class="icon-btn" id="undoBtn" type="button">撤回</button>
+      <button class="icon-btn" id="resetBtn" type="button">重置</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===== 控制台 ===== -->
+  <section class="panel" aria-label="控制台">
+    <div class="row-stats">
+      <div class="cell hu">
+        <span class="lbl">虎符</span>
+        <div class="numrow">
+          <button class="step" id="huMinus" type="button" aria-label="虎符减一">−</button>
+          <span class="num" id="huVal">0</span>
+          <button class="step" id="huPlus" type="button" aria-label="虎符加一">＋</button>
+        </div>
+      </div>
+      <div class="cell"><span class="lbl">轮次</span><span class="num" id="roundVal">1</span></div>
+      <div class="cell"><span class="lbl">战法</span><span class="num" id="ownedVal">0</span></div>
+      <div class="cell free"><span class="lbl">免费</span><span class="num" id="freeVal">0</span></div>
+    </div>
+
+    <div class="row-btns">
+      <button class="act" id="btnTurnEnd" type="button"><span class="t">回合结束</span><span class="s">虎符+1</span></button>
+      <button class="act" id="btnNextRound" type="button"><span class="t">新一轮</span><span class="s">东风清零</span></button>
+      <button class="act gold" id="btnFirst" type="button"><span class="t">首轮六选三</span><span class="s">免费</span></button>
+      <button class="act jade" id="btnBuy" type="button"><span class="t">抽取战法</span><span class="s">花虎符</span></button>
+    </div>
+
+    <div class="track-row">
+      <div class="tkp off" id="tkDf">
+        <span class="tn">东风</span><span class="tv" id="dfVal">—</span>
+        <button class="tbtn" id="dfAdd" type="button">+1</button>
+      </div>
+      <div class="tkp off" id="tkQq">
+        <span class="tn">巧器</span><span class="tv" id="qqVal">—</span>
+        <button class="tbtn" id="qqToggle" type="button">标记</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 已获得战法 ===== -->
+  <section class="card">
+    <div class="card-hd"><h2>已获得战法</h2><span class="line"></span><span style="font-size:11px;color:var(--dim2)" id="ownedTip"></span></div>
+    <div class="xh-bar" id="xhBar" style="display:none">
+      <p id="xhInfo">选择要失去的战法（可多选）</p>
+      <div class="row">
+        <button class="mini" id="xhCancel" type="button">取消</button>
+        <button class="mini on" id="xhConfirm" type="button">确认发动</button>
+      </div>
+    </div>
+    <div class="owned-list" id="ownedList"></div>
+  </section>
+
+  <!-- ===== 技能 ===== -->
+  <section class="card skill" data-open="0">
+    <div class="sk-hd" data-toggle="1">
+      <span class="sk-name">讲武</span>
+      <span class="sk-tag">锁定技</span>
+      <span class="sk-arrow">▾</span>
+    </div>
+    <div class="sk-bd">
+      <p class="sk-text">首轮开始时，你从随机给出的六个战法（1/2/3 费各两个）中选择三个<b>价值各不相同</b>的“战法”获得。之后你可<em>随时</em>进行一次消耗“虎符”的“战法”购买（同样六选一）。每回合结束时，你获得 <b>1 枚“虎符”</b>。</p>
+    </div>
+  </section>
+
+  <section class="card skill" data-open="0">
+    <div class="sk-hd" data-toggle="1">
+      <span class="sk-name">兴汉</span>
+      <span class="sk-tag">限定技</span>
+      <span class="sk-arrow">▾</span>
+    </div>
+    <div class="sk-bd">
+      <p class="sk-text">出牌阶段，你可以<b>失去任意个“战法”</b>，然后你购买的<b>下等量个“战法”不消耗虎符</b>，且你依次获得以下等量个专属“战法”：<em>“东风”、“巧器”</em>。</p>
+      <p class="sk-text" style="padding-left:10px;border-left:2px solid rgba(220,182,113,.35)">
+        “东风”：锁定技，当你造成属性伤害后，本轮你造成的属性伤害 <b>+1</b>。<br>
+        “巧器”：锁定技，你每回合使用的首张普通锦囊牌 <b>额外结算一次</b>。
+      </p>
+      <div class="notes"><p>失去 1 个→得【东风】；2 个→【东风】+【巧器】；更多只加免费抽取次数。</p></div>
+    </div>
+  </section>
+
+
+</main>
+
+<!-- ===== 弹层 ===== -->
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="sh-hd">
+    <div>
+      <h3 id="shTitle">战法库</h3>
+      <div class="sub" id="shSub">选择要获得的战法</div>
+    </div>
+    <button class="sh-close" id="shClose" type="button">✕</button>
+  </div>
+
+    <div class="firstbar" id="firstBar">
+    <button id="firstRerollAll" type="button">重新发牌</button>
+    <button id="firstToList" type="button">从全库挑</button>
+  </div>
+
+  <div class="list-hint" id="listHint">从全库点选登记</div>
+
+  <div class="sh-tools">
+    <input class="search" id="shSearch" type="search" placeholder="搜索战法名 / 效果" autocomplete="off">
+    <div class="chips" id="shChips">
+      <button class="chip on" data-v="0" type="button">全部</button>
+      <button class="chip" data-v="1" type="button">1 虎符</button>
+      <button class="chip" data-v="2" type="button">2 虎符</button>
+      <button class="chip" data-v="3" type="button">3 虎符</button>
+      <button class="chip" data-v="4" type="button">4 虎符</button>
+    </div>
+  </div>
+
+  <div class="sh-list" id="shList"></div>
+
+  <div class="add-row" id="addRow">
+    <input class="nm" id="addName" type="text" placeholder="自定义战法名" maxlength="12">
+    <select id="addVal">
+      <option value="1">1 费</option>
+      <option value="2">2 费</option>
+      <option value="3">3 费</option>
+      <option value="4">4 费</option>
+    </select>
+    <button class="add" id="addBtn" type="button">加入库</button>
+    <input class="ds" id="addDesc" type="text" placeholder="效果（可留空）" maxlength="40">
+  </div>
+
+  <div class="sh-foot">
+    <div class="info" id="shInfo">共 0 条</div>
+    <button class="big-btn" id="shAction" type="button">确定</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const POOL = [
+  /* ---- 价值 1 ---- */
+  {n:'搏命',v:1,d:'手牌上限-2，出杀次数+1'},
+  {n:'远击技',v:1,d:'造成伤害时，若距离大于1，此伤害+1'},
+  {n:'重击技',v:1,d:'一次对敌方造成≥3点伤害时，摸1张牌'},
+  {n:'潜龙',v:1,d:'每个已解锁的空技能槽，出杀次数+2'},
+  {n:'手到擒来',v:1,d:'每回合使用第7张牌后，摸1张牌'},
+  {n:'多多益善',v:1,d:'每回合第5次摸牌后，摸1张牌'},
+  {n:'筹备',v:1,d:'游戏开始时，获得1张随机手牌'},
+  {n:'双刃',v:1,d:'每轮首张【杀】至多额外选择1个目标'},
+  {n:'二连击',v:1,d:'出牌阶段，出杀次数+1'},
+  {n:'铸刀',v:1,d:'使用【杀】后，可重铸1张牌'},
+  {n:'三板斧',v:1,d:'每第3张【杀】伤害+1'},
+  {n:'虎骨酒',v:1,d:'每回合可额外使用1次【酒】'},
+  {n:'雷火势Ⅰ',v:1,d:'每回合首张属性【杀】伤害+1'},
+  {n:'关刀之脊',v:1,d:'方片【杀】无距离限制'},
+  {n:'狂暴',v:1,d:'体力值≤2时，造成的伤害+1'},
+  {n:'皮囊',v:1,d:'手牌上限+1'},
+  {n:'藏桃户',v:1,d:'【桃】不计入手牌上限'},
+  {n:'铁布衫',v:1,d:'游戏开始时，获得1点护甲'},
+  {n:'一鼓作气',v:1,d:'游戏开始时，获得1点护甲'},
+  {n:'粮草储备',v:1,d:'游戏开始时，回复1点体力'},
+  {n:'体魄Ⅳ',v:1,d:'体力上限+1，并回复等量体力'},
+  {n:'急行军',v:1,d:'摸牌阶段，摸牌数+1'},
+  {n:'稳定体质',v:1,d:'体力上限固定为7，无法被改变'},
+  {n:'稳定后勤',v:1,d:'摸牌阶段摸牌数固定为5'},
+  {n:'稳定进攻',v:1,d:'回合内出杀次数固定为5'},
+  {n:'无限',v:1,d:'技能槽+1（上限不变）'},
+  {n:'近身术',v:1,d:'与其他角色的距离始终为1'},
+  {n:'牢固装备',v:1,d:'装备不能被其他角色弃置'},
+  {n:'血战Ⅲ',v:1,d:'体力上限-3，每轮开始时回复1点体力'},
+  {n:'愈战愈勇Ⅲ',v:1,d:'从第7轮开始，【杀】伤害+1'},
+  {n:'战斗学习Ⅱ',v:1,d:'从第4轮开始，出杀次数+1'},
+  {n:'战斗学习Ⅲ',v:1,d:'从第7轮开始，出杀次数+1'},
+  {n:'远谋Ⅰ',v:1,d:'第3轮你的回合开始时，回复2点体力'},
+  {n:'远谋Ⅲ',v:1,d:'第2轮你的回合开始时，回复2点体力'},
+  {n:'及时雨',v:1,d:'回合外失去最后一张手牌后，摸2张'},
+  {n:'妙技Ⅰ',v:1,d:'每回合首张锦囊造成的伤害+1'},
+  {n:'妙技Ⅱ',v:1,d:'每回合前2张锦囊造成的伤害+1'},
+  {n:'内讧',v:1,d:'敌方互相造成伤害时，伤害+1'},
+  {n:'弱袭',v:1,d:'手牌数小于体力值时，伤害+1'},
+  {n:'随军辎重',v:1,d:'手牌上限+3'},
+  {n:'兵反',v:1,d:'判定【兵粮寸断】时，判定效果反转'},
+  {n:'乐转',v:1,d:'判定【乐不思蜀】时，判定效果反转'},
+  {n:'涤净',v:1,d:'获得时，可指定移出身上的一个战法'},
+  {n:'化甲',v:1,d:'无防具时，进入战斗装备随机防具'},
+  {n:'化刃',v:1,d:'无武器时，进入战斗装备随机武器（不带出）'},
+  {n:'应急策略',v:1,d:'回合外成为敌方锦囊唯一目标，弃来源2张'},
+  {n:'有备无患',v:1,d:'游戏开始时，获得1张随机手牌'},
+  {n:'未雨绸缪',v:1,d:'仅首领战，随机获得2张初始手牌'},
+  {n:'招募后勤',v:1,d:'初始手牌-2，摸牌数+1'},
+  {n:'布阵Ⅱ',v:1,d:'从第5轮开始，摸牌数+1'},
+  {n:'布阵Ⅲ',v:1,d:'从第7轮开始，摸牌数+1'},
+  {n:'体魄Ⅴ',v:1,d:'体力上限+1，并回复等量体力'},
+  {n:'狂暴Ⅲ',v:1,d:'体力值≤3时，摸牌数+1'},
+
+  /* ---- 价值 2 ---- */
+  {n:'搬运',v:2,d:'回合开始时，获得随机敌方1张手牌'},
+  {n:'博闻Ⅰ',v:2,d:'回合开始时，从牌堆获得1张随机锦囊'},
+  {n:'草船借箭',v:2,d:'【无懈可击】获得被抵消的锦囊牌'},
+  {n:'单挑王',v:2,d:'你使用【决斗】可指定任意个目标'},
+  {n:'拂衣去杀',v:2,d:'回合开始时，获得1张【杀】'},
+  {n:'拂衣去火',v:2,d:'回合开始时，获得1张【火攻】'},
+  {n:'拂衣去闪',v:2,d:'回合开始时，获得1张【闪】'},
+  {n:'酣战',v:2,d:'与你【决斗】的角色需打出2张【杀】'},
+  {n:'妙手空空',v:2,d:'你使用【顺手牵羊】无距离限制'},
+  {n:'巧取豪夺',v:2,d:'因【借刀杀人】使用的【杀】伤害+1'},
+  {n:'虚焰',v:2,d:'【火攻】的弃置改为展示'},
+  {n:'蓄力箭',v:2,d:'【万箭齐发】需2张【闪】才能响应'},
+  {n:'眼线',v:2,d:'对目标使用【过河拆桥】时，其手牌可见'},
+  {n:'二生三',v:2,d:'【无中生有】额外摸1张牌'},
+  {n:'反刺',v:2,d:'每回合首次受伤后，对全体敌方各1点'},
+  {n:'衡锋Ⅰ',v:2,d:'回合内首次伤害+1，回合外首次受伤+1'},
+  {n:'精于谋略',v:2,d:'手牌数小于4时，【杀】伤害+1'},
+  {n:'雷鸣',v:2,d:'所有角色判定阶段都要进行一次【闪电】判定'},
+  {n:'雷震Ⅰ',v:2,d:'战斗开始时，全场各受1点雷属性伤害'},
+  {n:'烈变Ⅱ',v:2,d:'从第4轮开始，锦囊和技能伤害+1'},
+  {n:'谋命',v:2,d:'每轮锦囊首次伤害改为降低等量体力上限'},
+  {n:'双掠',v:2,d:'你使用的【顺手牵羊】额外结算一次'},
+  {n:'搜刮Ⅱ',v:2,d:'击杀角色后，回复2点体力'},
+  {n:'体魄',v:2,d:'体力上限+1，并回复等量体力'},
+  {n:'体魄Ⅰ',v:2,d:'体力上限+1，并回复等量体力'},
+  {n:'铁布衫Ⅱ',v:2,d:'游戏开始时，获得2点护甲'},
+  {n:'稳定士气',v:2,d:'你的所有伤害值固定为2'},
+  {n:'血战Ⅰ',v:2,d:'体力上限-1，每轮开始时回复1点体力'},
+  {n:'应急方案',v:2,d:'回合外成为敌方基本牌唯一目标，弃来源1张'},
+  {n:'应急战术',v:2,d:'回合外成为敌方锦囊唯一目标，弃来源1张'},
+  {n:'远谋Ⅱ',v:2,d:'第3轮你的回合开始时，回复3点体力'},
+  {n:'增寿Ⅰ',v:2,d:'体力上限+1（不改变当前体力）'},
+  {n:'战斗学习',v:2,d:'从第3轮开始，出杀次数+1'},
+  {n:'后发先至',v:2,d:'摸牌阶段摸牌-1；回合结束时摸3张'},
+  {n:'锦囊计',v:2,d:'手牌上限+X（X为本回合摸牌数的一半）'},
+  {n:'神龙摆尾',v:2,d:'每摸9张牌，对随机敌方造成1点伤害'},
+  {n:'手到擒来Ⅱ',v:2,d:'每回合使用第5张牌后，摸1张牌'},
+  {n:'未雨绸缪Ⅱ',v:2,d:'仅首领战，随机获得3张初始手牌'},
+  {n:'筹备Ⅱ',v:2,d:'游戏开始时，获得2张随机手牌'},
+  {n:'策定天下',v:2,d:'出牌阶段限一次，锦囊造成伤害后摸1张'},
+  {n:'厚实Ⅰ',v:2,d:'每轮你受到的首次伤害-1'},
+  {n:'断粮草Ⅰ',v:2,d:'敌方摸牌数-1（最低为2）'},
+  {n:'胆量剥夺',v:2,d:'敌方的出杀次数-1（最低为1）'},
+  {n:'传承',v:2,d:'开局时，三选一获得一次稀有技能'},
+
+  /* ---- 价值 3 ---- */
+  {n:'拔刀术',v:3,d:'若上一轮你未造成伤害，本轮造成的伤害+1'},
+  {n:'兵权在握',v:3,d:'自己自然回合获得的虎符数+1'},
+  {n:'运筹帷幄',v:3,d:'技能槽上限+1'},
+  {n:'铸刀Ⅱ',v:3,d:'使用【杀】后，可重铸至多2张牌'},
+  {n:'醉拳',v:3,d:'【酒】【杀】不能被抵消'},
+  {n:'愈战愈勇',v:3,d:'从第3轮开始，【杀】伤害+1'},
+  {n:'当头一棒',v:3,d:'每轮你的首张【杀】伤害+1'},
+  {n:'横江锁',v:3,d:'【铁索连环】能指定任意个目标'},
+  {n:'技艺Ⅰ',v:3,d:'技能直接造成的伤害+1'},
+  {n:'绝对无懈',v:3,d:'其他角色无法响应你的【无懈可击】'},
+  {n:'强取豪夺',v:3,d:'你使用【顺手牵羊】时目标手牌可见'},
+  {n:'木牛流马',v:3,d:'摸牌阶段摸牌+2，手牌上限-1'},
+  {n:'弱反馈',v:3,d:'受到1点伤害后，摸1张牌'},
+  {n:'双刃Ⅱ',v:3,d:'每轮首张【杀】至多额外选择2个目标'},
+  {n:'剔甲术',v:3,d:'对护甲造成双倍伤害'},
+  {n:'体魄Ⅱ',v:3,d:'体力上限+2，并回复等量体力'},
+  {n:'铁布衫Ⅲ',v:3,d:'游戏开始时，获得4点护甲'},
+  {n:'卧薪尝胆',v:3,d:'回合外每受1次伤害，下回合出杀次数+1'},
+  {n:'削命',v:3,d:'每轮【杀】首次伤害改为降低等量体力上限'},
+  {n:'药理',v:3,d:'回复体力时，额外回复1点'},
+  {n:'勇战Ⅲ',v:3,d:'脱离濒死时，对所有敌方各3点伤害'},
+  {n:'远谋Ⅲ',v:3,d:'第2轮你的回合开始时，回复2点体力'},
+  {n:'淬血Ⅱ',v:3,d:'每轮【杀】首次造成伤害后，摸2张牌'},
+  {n:'筹备Ⅲ',v:3,d:'游戏开始时，获得3张随机手牌'},
+  {n:'手到擒来Ⅲ',v:3,d:'每回合使用第6张牌后，摸2张牌'},
+  {n:'策定天下Ⅱ',v:3,d:'出牌阶段限一次，锦囊造成伤害后摸2张'},
+  {n:'拂衣去桃',v:3,d:'回合开始时，获得1张【桃】'},
+  {n:'拂衣去拆',v:3,d:'回合开始时，获得1张【过河拆桥】'},
+  {n:'拂衣去顺',v:3,d:'回合开始时，获得1张【顺手牵羊】'},
+  {n:'拂衣去决',v:3,d:'回合开始时，获得1张【决斗】'},
+  {n:'拂衣去锁',v:3,d:'回合开始时，获得1张【铁索连环】'},
+  {n:'好身法',v:3,d:'【闪】不计入手牌上限'},
+  {n:'护甲Ⅰ',v:3,d:'每轮开始时，获得1点护甲'},
+  {n:'厚实Ⅱ',v:3,d:'每轮前2次受到的伤害-1'},
+  {n:'狂暴Ⅱ',v:3,d:'体力值≤3时，造成的伤害+1'},
+  {n:'神龙摆尾Ⅱ',v:3,d:'每摸6张牌，对随机敌方造成1点伤害'},
+  {n:'趁其不备',v:3,d:'【过河拆桥】时至多弃置目标2张牌'},
+  {n:'士气剥夺',v:3,d:'敌方体力上限-1（最低为1）'},
+  {n:'噬血Ⅰ',v:3,d:'回复体力后，摸1张牌'},
+  {n:'未雨绸缪Ⅲ',v:3,d:'仅首领战，随机获得4张初始手牌'},
+  {n:'招募后勤Ⅲ',v:3,d:'初始手牌-2，摸牌数+2'},
+  {n:'援助Ⅱ',v:3,d:'回合结束时，摸2张牌'},
+
+  /* ---- 价值 4 ---- */
+  {n:'拔刀术Ⅱ',v:4,d:'若上一轮造成的伤害小于3，本轮伤害+1'},
+  {n:'兵权在握Ⅱ',v:4,d:'每个自然回合获得的虎符数+1'},
+  {n:'博闻Ⅲ',v:4,d:'回合开始时，获得3张随机锦囊'},
+  {n:'阴阳术法',v:4,d:'敌方无法响应你的伤害锦囊牌'},
+  {n:'应急战略',v:4,d:'回合外成为敌方用牌唯一目标，弃来源1张'},
+  {n:'勇战Ⅱ',v:4,d:'脱离濒死时，对所有敌方各2点伤害'},
+  {n:'援助Ⅲ',v:4,d:'回合结束时，摸3张牌'},
+  {n:'增寿Ⅱ',v:4,d:'体力上限+2（不改变当前体力）'},
+  {n:'铁布衫Ⅳ',v:4,d:'游戏开始时，获得6点护甲'},
+  {n:'三连击',v:4,d:'出牌阶段，出杀次数+2'},
+  {n:'偷袭',v:4,d:'黑桃【杀】无次数限制'},
+  {n:'三板斧Ⅱ',v:4,d:'每第3张【杀】伤害+2'},
+  {n:'关公刃',v:4,d:'红桃【杀】伤害+1'},
+  {n:'虎骨酒Ⅱ',v:4,d:'每回合可额外使用2次【酒】'},
+  {n:'雷火势Ⅱ',v:4,d:'每回合首张属性【杀】伤害+2'},
+  {n:'技艺Ⅱ',v:4,d:'技能直接造成的伤害+2'},
+  {n:'技艺Ⅲ',v:4,d:'技能直接造成的伤害+3'},
+  {n:'当头一棒Ⅱ',v:4,d:'每轮你的首张【杀】伤害+2'},
+  {n:'趁其不备Ⅱ',v:4,d:'【过河拆桥】时至多弃置目标3张牌'},
+  {n:'拂衣去万箭',v:4,d:'回合开始时，获得1张【万箭齐发】'},
+  {n:'拂衣去南蛮',v:4,d:'回合开始时，获得1张【南蛮入侵】'},
+  {n:'算无遗策',v:4,d:'目标无法响应你的普通锦囊牌'},
+  {n:'隔山打牛',v:4,d:'你造成的伤害无视护甲'},
+  {n:'逆袭',v:4,d:'对体力上限高于你的目标伤害+1'},
+  {n:'蓄势',v:4,d:'本回合没出杀，则下回合杀伤害+1'},
+  {n:'血刃',v:4,d:'回复体力后，对随机敌方造成1点伤害'},
+  {n:'药理Ⅱ',v:4,d:'每回合首次回复体力时，额外回复2点'},
+  {n:'偏转甲',v:4,d:'每次受到伤害后，对随机敌方造成1点'},
+  {n:'荆棘甲',v:4,d:'每次受到伤害后，对伤害来源造成1点'},
+  {n:'皮囊Ⅲ',v:4,d:'手牌上限+5'},
+  {n:'护甲Ⅱ',v:4,d:'每轮开始时，获得2点护甲'},
+  {n:'体魄Ⅲ',v:4,d:'体力上限+3，并回复等量体力'},
+  {n:'摸牌Ⅱ',v:4,d:'摸牌阶段，摸牌数+2'},
+  {n:'多多益善Ⅲ',v:4,d:'每回合第3次摸牌后，摸2张牌'}
+];
+
+const EXCLUSIVE = {
+  '东风': {n:'东风', v:0, d:'锁定技，当你造成属性伤害后，本轮你造成的属性伤害+1。', x:1},
+  '巧器': {n:'巧器', v:0, d:'锁定技，你每回合使用的首张普通锦囊牌额外结算一次。', x:1}
+};
+
+/* =========================================================
+   状态
+   ========================================================= */
+const KEY = 'han_zhugeliang_tool_v1';
+const DEF = {
+  hu: 0, round: 1, owned: [], free: 0,
+  df: 0, qq: false, qqUsed: false,
+  firstPick: false, xh: false,
+  xhMode: false, custom: [], hist: []
+};
+let S = load();
+let sheetMode = null;      // 'first' 首轮六选三 | 'draw' 抽取战法
+let listMode = false;      // 弹层内是否切换为全库列表
+let filterV = 0, keyword = '';
+let picks = [];            // 槽位选择 [{idx,n,v,d}]
+let firstSlots = [];       // 六个候选
+let xhSel = new Set();     // 兴汉待失去
+let delArm = null;         // 待确认删除的战法 uid
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEF));
+    const o = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(DEF)), o, {hist:[], xhMode:false});
+  }catch(e){ return JSON.parse(JSON.stringify(DEF)); }
+}
+function save(){
+  const {hist, ...rest} = S;
+  try{ localStorage.setItem(KEY, JSON.stringify(rest)); }catch(e){}
+}
+function uid(){ return Math.random().toString(36).slice(2, 9); }
+function snap(){
+  const {hist, ...rest} = S;
+  S.hist.push(JSON.stringify(rest));
+  if(S.hist.length > 40) S.hist.shift();
+}
+function undo(){
+  if(!S.hist.length){ toast('没有可撤回的操作'); return; }
+  const prev = JSON.parse(S.hist.pop());
+  const h = S.hist;
+  S = Object.assign(JSON.parse(JSON.stringify(DEF)), prev, {hist:h, xhMode:false});
+  picks = []; xhSel.clear(); delArm = null; save(); renderAll(); closeSheet();
+  toast('已撤回上一步');
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  document.body.classList.toggle('sheet-open', document.getElementById('mask').classList.contains('on'));
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=> t.classList.remove('on'), 1800);
+}
+const isEx = it => !!it.x;
+
+/* =========================================================
+   渲染
+   ========================================================= */
+function renderAll(){
+  document.getElementById('huVal').textContent = S.hu;
+  document.getElementById('roundVal').textContent = S.round;
+  document.getElementById('ownedVal').textContent = S.owned.length;
+  document.getElementById('freeVal').textContent = S.free;
+  document.getElementById('undoBtn').style.opacity = S.hist.length ? 1 : .45;
+
+  renderOwned();
+  renderTrack();
+
+  const xb = document.getElementById('xhBtn');
+  if(xb){
+    if(S.xhMode){ xb.disabled = true; xb.textContent = '选择中'; xb.style.opacity = .45; }
+    else if(S.xh){ xb.disabled = true; xb.textContent = '兴汉已发动'; xb.style.opacity = .45; }
+    else { xb.disabled = false; xb.textContent = '发动兴汉'; xb.style.opacity = 1; }
+  }
+
+  const firstBtn = document.getElementById('btnFirst');
+  if(S.firstPick){
+    firstBtn.classList.remove('gold'); firstBtn.disabled = true;
+    firstBtn.innerHTML = '<span class="t">首轮已完成</span><span class="s">已拿三个</span>';
+  }else{
+    firstBtn.disabled = false; firstBtn.classList.add('gold');
+    firstBtn.innerHTML = '<span class="t">首轮六选三</span><span class="s">免费</span>';
+  }
+
+  const buyBtn = document.getElementById('btnBuy');
+  const canDraw = S.firstPick && (S.free > 0 || S.hu > 0);
+  buyBtn.disabled = !canDraw;
+  buyBtn.innerHTML = '<span class="t">抽取战法</span><span class="s">' +
+    (S.free > 0 ? '免费 · 剩' + S.free : (S.hu > 0 ? '虎符 ' + S.hu : '暂无虎符')) + '</span>';
+}
+
+function renderOwned(){
+  const box = document.getElementById('ownedList');
+  document.getElementById('ownedTip').textContent = '';
+  const bar = document.getElementById('xhBar');
+  bar.style.display = S.xhMode ? 'flex' : 'none';
+  bar.style.flexDirection = 'column';
+  if(S.xhMode){
+    const n = xhSel.size;
+    document.getElementById('xhInfo').innerHTML = '已选 <b>' + n + '</b> 个 · 之后 <b>' + n + '</b> 次抽取免费' + (n>=2?'，并获得【东风】【巧器】':n===1?'，并获得【东风】':'');
+    const cf = document.getElementById('xhConfirm');
+    cf.textContent = n ? '确认发动（' + n + '）' : '确认发动';
+    cf.disabled = n === 0;
+  }
+
+  if(!S.owned.length){
+    box.innerHTML = '<div class="empty">暂无战法</div>';
+    return;
+  }
+  box.innerHTML = S.owned.map(o=>{
+    const sel = S.xhMode && xhSel.has(o.uid);
+    const badge = isEx(o)
+      ? '<span class="badge x">专属</span>'
+      : '<span class="badge">' + o.v + '</span>';
+    const chk = S.xhMode ? '<span class="chk">✓</span>' : '';
+    const del = S.xhMode ? '' : (delArm === o.uid
+      ? '<button class="del armed" data-del="' + o.uid + '" type="button">移除</button>'
+      : '<button class="del" data-del="' + o.uid + '" type="button">✕</button>');
+    return '<div class="ow ' + (sel?'sel':'') + '" data-uid="' + o.uid + '">' + chk + badge +
+      '<div class="ow-n"><div style="min-width:0"><span>' + esc(o.n) + '</span>' +
+      (o.d ? '<div class="ow-d"><span>' + esc(o.d) + '</span></div>' : '') +
+      '</div></div>' + del + '</div>';
+  }).join('');
+}
+
+function renderTrack(){
+  const dfOn = S.owned.some(o=>o.n==='东风');
+  const qqOn = S.owned.some(o=>o.n==='巧器');
+  document.getElementById('tkDf').classList.toggle('off', !dfOn);
+  document.getElementById('tkQq').classList.toggle('off', !qqOn);
+  document.getElementById('dfVal').textContent = dfOn ? S.df + ' 层' : '未获得';
+  document.getElementById('dfAdd').disabled = !dfOn;
+  document.getElementById('qqVal').textContent = !qqOn ? '未获得' : (S.qqUsed ? '已用' : '未用');
+  const qb = document.getElementById('qqToggle');
+  qb.classList.toggle('on', qqOn && !S.qqUsed);
+  qb.disabled = !qqOn;
+  qb.textContent = S.qqUsed ? '撤销' : '标记';
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* =========================================================
+   基础动作
+   ========================================================= */
+function turnEnd(){
+  snap(); S.hu += 1; S.qqUsed = false;
+  save(); renderAll();
+  toast('虎符 +1（共 ' + S.hu + '）');
+}
+function nextRound(){
+  snap(); S.round += 1; S.df = 0; S.qqUsed = false;
+  save(); renderAll();
+  toast('第 ' + S.round + ' 轮 · 东风已清零');
+}
+
+/* =========================================================
+   抽取（首轮六选三 / 战法六选一）
+   ========================================================= */
+function poolAll(){
+  return POOL.concat(S.custom.map(c=>({n:c.n, v:c.v, d:c.d, cu:1})));
+}
+function genSlots(){
+  firstSlots = [];
+  [1,2,3].forEach(v=>{
+    const cands = poolAll().filter(x=> x.v === v);
+    const used = new Set();
+    for(let i=0;i<2;i++){
+      let plate = cands.filter(x=> !used.has(x.n));
+      if(!plate.length) plate = cands;
+      const pk = plate[Math.floor(Math.random()*plate.length)];
+      used.add(pk.n);
+      firstSlots.push({n:pk.n, v:pk.v, d:pk.d || ''});
+    }
+  });
+}
+function affordable(v){ return S.free > 0 || S.hu >= v; }
+
+function openSheet(mode){
+  sheetMode = mode; listMode = false;
+  picks = []; keyword = ''; filterV = 0;
+  document.getElementById('shSearch').value = '';
+  document.querySelectorAll('#shChips .chip').forEach(c=>c.classList.toggle('on', c.dataset.v === '0'));
+  genSlots();
+
+  const isFirst = mode === 'first';
+  document.getElementById('shTitle').textContent = isFirst ? '首轮六选三' : '抽取战法';
+  document.getElementById('shSub').textContent = isFirst
+    ? '1 / 2 / 3 费各两个 · 免费'
+    : (S.free>0 ? '六选一 · 兴汉免费（剩 ' + S.free + ' 次）' : '六选一 · 虎符 ' + S.hu + ' 枚');
+  document.getElementById('firstBar').classList.add('on');
+  
+  document.getElementById('firstToList').textContent = '从全库挑';
+  document.getElementById('addRow').style.display = 'none';
+  document.querySelector('.sh-tools').style.display = 'none';
+  document.getElementById('listHint').style.display = 'none';
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('sheet').classList.add('on');
+  renderSlots();
+}
+function closeSheet(){
+  document.getElementById('mask').classList.remove('on');
+  document.getElementById('sheet').classList.remove('on');
+  sheetMode = null; picks = []; listMode = false;
+}
+
+function renderSlots(){
+  const isFirst = sheetMode === 'first';
+  let html = '';
+  [1,2,3].forEach(v=>{
+    html += '<div class="grp-hd"><span>' + v + ' 费</span><span class="ln"></span><span>' +
+      (isFirst ? '' : (v + ' 虎符')) + '</span></div>';
+    firstSlots.forEach((sl, idx)=>{
+      if(sl.v !== v) return;
+      const picked = picks.some(p=>p.idx === idx);
+      const okPrice = isFirst || affordable(sl.v);
+      const na = !picked && !okPrice;
+      html += '<div class="it ' + (picked?'sel':'') + ' ' + (na?'na':'') + '" data-slot="' + idx + '">' +
+        '<span class="it-b">' + sl.v + '</span>' +
+        '<div class="it-m"><div class="it-n"><span>' + esc(sl.n) + '</span></div>' +
+        '<div class="it-d">' + esc(sl.d || '（无描述）') + '</div></div>' +
+        '<button class="reroll" data-rr="' + idx + '" type="button">↻</button>' +
+        '<button class="it-go" type="button">' + (picked ? '已选' : (okPrice ? '选择' : '虎符不足')) + '</button></div>';
+    });
+  });
+  document.getElementById('shList').innerHTML = html;
+
+  const info = document.getElementById('shInfo');
+  const act = document.getElementById('shAction');
+  if(isFirst){
+    info.innerHTML = '已选 <b>' + picks.length + '/3</b>';
+    act.disabled = picks.length !== 3;
+    act.textContent = '确定获得（' + picks.length + '/3）';
+  }else{
+    const p = picks[0];
+    if(p){
+      info.innerHTML = S.free > 0 ? '已选 <b>【' + esc(p.n) + '】</b> · 兴汉免费' : '已选 <b>【' + esc(p.n) + '】</b> · 需 ' + p.v + ' 虎符';
+      act.disabled = false;
+      act.textContent = S.free > 0 ? '确认抽取（免费）' : '确认抽取（' + p.v + ' 虎符）';
+    }else{
+      info.innerHTML = '';
+      act.disabled = true;
+      act.textContent = '抽取';
+    }
+  }
+}
+
+function pickSlot(idx){
+  const sl = firstSlots[idx];
+  if(!sl) return;
+  const isFirst = sheetMode === 'first';
+  const on = picks.findIndex(p=> p.idx === idx);
+  if(on >= 0){ picks.splice(on,1); renderSlots(); return; }
+  if(!isFirst && !affordable(sl.v)){ toast('虎符不足（需 ' + sl.v + '）'); return; }
+  if(isFirst){
+    const same = picks.findIndex(p=> p.v === sl.v);
+    if(same >= 0) picks.splice(same,1);
+    if(picks.length >= 3){ toast('只能拿三个'); return; }
+  }else{
+    picks = [];
+  }
+  picks.push({idx:idx, n:sl.n, v:sl.v, d:sl.d});
+  renderSlots();
+}
+
+function confirmSlots(){
+  if(!picks.length) return;
+  if(sheetMode === 'first'){
+    if(picks.length !== 3){ toast('每组各拿一个'); return; }
+    snap();
+    picks.forEach(p=>{
+      S.owned.push({n:p.n, v:p.v, d:p.d || '', x:0, uid:uid()});
+    });
+    S.firstPick = true;
+    save(); renderAll(); closeSheet();
+    toast('已获得 3 个战法');
+    return;
+  }
+  // 抽取战法：花虎符
+  const item = picks[0];
+  const useFree = S.free > 0;
+  if(!useFree && S.hu < item.v){ toast('虎符不足（需 ' + item.v + '）'); return; }
+  snap();
+  if(useFree){ S.free -= 1; } else { S.hu -= item.v; }
+  S.owned.push({n:item.n, v:item.v, d:item.d || '', x:0, uid:uid()});
+  save(); renderAll(); closeSheet();
+  toast(useFree ? '免费获得【' + item.n + '】' : '获得【' + item.n + '】· 扣 ' + item.v + ' 虎符');
+}
+
+/* ---- 全库列表（抽取结果不在六个里时手动登记） ---- */
+function renderList(){
+  const isFirst = sheetMode === 'first';
+  const usedVals = picks.map(p=>p.v);
+  let list = poolAll();
+  if(filterV) list = list.filter(x=>x.v === filterV);
+  if(keyword){
+    const k = keyword.toLowerCase();
+    list = list.filter(x=> (x.n + (x.d||'')).toLowerCase().includes(k));
+  }
+  list = list.slice().sort((a,b)=> a.v - b.v || a.n.localeCompare(b.n, 'zh'));
+
+  const box = document.getElementById('shList');
+  if(!list.length){
+    box.innerHTML = '<div class="empty">没有匹配的战法，可在下方自定义添加。</div>';
+  }else{
+    box.innerHTML = list.map(x=>{
+      const picked = picks.some(p=>p.n === x.n);
+      let na = false;
+      if(isFirst){
+        if(!picked && picks.length >= 3) na = true;
+        if(!picked && usedVals.includes(x.v)) na = true;
+      }
+      const canPay = isFirst ? true : affordable(x.v);
+      const go = picked ? '已选' : (!canPay ? '虎符不足' : (isFirst ? '选择' : '获得'));
+      const tag = x.cu ? '<span class="it-tag">自定义</span>' : '';
+      return '<div class="it ' + (picked?'sel':'') + ' ' + (na?'na':'') + '" data-name="' + esc(x.n) + '">' +
+        '<span class="it-b">' + (x.v||'—') + '</span>' +
+        '<div class="it-m"><div class="it-n"><span>' + esc(x.n) + '</span>' + tag + '</div>' +
+        '<div class="it-d">' + esc(x.d || '（无描述）') + '</div></div>' +
+        '<button class="it-go" type="button">' + go + '</button></div>';
+    }).join('');
+  }
+  const info = document.getElementById('shInfo');
+  const act = document.getElementById('shAction');
+  if(isFirst){
+    const distinct = new Set(picks.map(p=>p.v)).size;
+    info.innerHTML = '已选 <b>' + picks.length + '/3</b>' + (picks.length===3 ? '' : ' · 价值需各不相同');
+    act.disabled = picks.length !== 3 || distinct !== 3;
+    act.textContent = '确定获得（' + picks.length + '/3）';
+  }else{
+    info.innerHTML = '共 ' + list.length + ' 条' + (S.free>0 ? ' · 兴汉免费' : ' · 虎符 ' + S.hu);
+    act.disabled = false;
+    act.textContent = '关闭';
+  }
+}
+
+function pickListItem(name){
+  const item = poolAll().find(x=>x.n === name);
+  if(!item) return;
+  if(sheetMode === 'first'){
+    const idx = picks.findIndex(p=>p.n === name);
+    if(idx >= 0){ picks.splice(idx,1); renderList(); return; }
+    if(picks.length >= 3){ toast('只能选三个'); return; }
+    if(picks.some(p=>p.v === item.v)){ toast('价值 ' + item.v + ' 已经选过了'); return; }
+    picks.push({idx:-1, n:item.n, v:item.v, d:item.d});
+    renderList();
+    return;
+  }
+  // 抽取模式：手动登记即结算
+  const useFree = S.free > 0;
+  if(!useFree && S.hu < item.v){ toast('虎符不足（需 ' + item.v + '）'); return; }
+  snap();
+  if(useFree){ S.free -= 1; } else { S.hu -= item.v; }
+  S.owned.push({n:item.n, v:item.v, d:item.d || '', x:0, uid:uid()});
+  save(); renderAll(); closeSheet();
+  toast(useFree ? '免费登记【' + item.n + '】' : '登记【' + item.n + '】· 扣 ' + item.v + ' 虎符');
+}
+
+/* =========================================================
+   兴汉
+   ========================================================= */
+function startXinghan(){
+  if(S.xh){ toast('兴汉已经发动过了'); return; }
+  if(!S.owned.length){ toast('没有战法可失去'); return; }
+  S.xhMode = true; xhSel.clear(); delArm = null;
+  renderAll();
+  document.getElementById('ownedList').scrollIntoView({behavior:'smooth', block:'center'});
+  toast('点选要失去的战法');
+}
+function confirmXinghan(){
+  const n = xhSel.size;
+  if(!n){ toast('至少选一个'); return; }
+  snap();
+  S.owned = S.owned.filter(o=>!xhSel.has(o.uid));
+  S.free += n;
+  S.xh = true;
+  const gain = [];
+  if(!S.owned.some(o=>o.n==='东风')){ S.owned.push(Object.assign({uid:uid()}, EXCLUSIVE['东风'])); gain.push('东风'); }
+  if(n >= 2 && !S.owned.some(o=>o.n==='巧器')){ S.owned.push(Object.assign({uid:uid()}, EXCLUSIVE['巧器'])); gain.push('巧器'); }
+  S.xhMode = false; xhSel.clear(); delArm = null;
+  save(); renderAll();
+  toast('失去 ' + n + ' 个 · 免费抽取 +' + n + (gain.length ? ' · 获得【' + gain.join('】【') + '】' : ''));
+}
+
+/* =========================================================
+   事件
+   ========================================================= */
+document.getElementById('huPlus').onclick = ()=>{ snap(); S.hu += 1; save(); renderAll(); };
+document.getElementById('huMinus').onclick = ()=>{ if(S.hu<=0) return; snap(); S.hu -= 1; save(); renderAll(); };
+document.getElementById('btnTurnEnd').onclick = turnEnd;
+document.getElementById('btnNextRound').onclick = nextRound;
+document.getElementById('btnFirst').onclick = ()=>{ if(!S.firstPick) openSheet('first'); };
+document.getElementById('btnBuy').onclick = ()=>{
+  if(!S.firstPick){ toast('请先完成首轮六选三'); return; }
+  if(S.free <= 0 && S.hu <= 0){ toast('虎符不足，先攒虎符'); return; }
+  openSheet('draw');
+};
+
+document.getElementById('dfAdd').onclick = ()=>{
+  if(!S.owned.some(o=>o.n==='东风')){ toast('尚未获得【东风】'); return; }
+  snap(); S.df += 1; save(); renderAll();
+  toast('本轮属性伤害 +' + S.df);
+};
+document.getElementById('qqToggle').onclick = ()=>{
+  if(!S.owned.some(o=>o.n==='巧器')){ toast('尚未获得【巧器】'); return; }
+  snap(); S.qqUsed = !S.qqUsed; save(); renderAll();
+};
+
+document.getElementById('ownedList').onclick = (e)=>{
+  const del = e.target.closest('[data-del]');
+  if(del){
+    const id = del.dataset.del;
+    const it = S.owned.find(o=>o.uid===id);
+    if(!it) return;
+    if(delArm !== id){
+      delArm = id; renderOwned(); toast('再点一次移除【' + it.n + '】');
+      return;
+    }
+    delArm = null;
+    snap(); S.owned = S.owned.filter(o=>o.uid!==id); save(); renderAll();
+    toast('已移除【' + it.n + '】');
+    return;
+  }
+  const row = e.target.closest('.ow');
+  if(!row || !S.xhMode) return;
+  const id = row.dataset.uid;
+  if(xhSel.has(id)) xhSel.delete(id); else xhSel.add(id);
+  renderOwned();
+};
+document.addEventListener('click', (e)=>{
+  if(delArm && !e.target.closest('[data-del]')){
+    delArm = null;
+    if(!S.xhMode) renderOwned();
+  }
+}, true);
+
+document.getElementById('xhConfirm').onclick = confirmXinghan;
+document.getElementById('xhCancel').onclick = ()=>{ S.xhMode = false; xhSel.clear(); renderAll(); };
+
+document.querySelectorAll('.sk-hd').forEach(h=>{
+  h.onclick = ()=>{ const c = h.parentElement; c.dataset.open = c.dataset.open === '1' ? '0' : '1'; };
+});
+
+document.getElementById('mask').onclick = closeSheet;
+document.getElementById('shClose').onclick = closeSheet;
+document.getElementById('shSearch').oninput = (e)=>{ keyword = e.target.value.trim(); renderList(); };
+document.getElementById('shChips').onclick = (e)=>{
+  const c = e.target.closest('.chip'); if(!c) return;
+  document.querySelectorAll('#shChips .chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on'); filterV = Number(c.dataset.v); renderList();
+};
+
+document.getElementById('shList').onclick = (e)=>{
+  const rr = e.target.closest('[data-rr]');
+  if(rr){
+    const idx = Number(rr.dataset.rr);
+    const cur = firstSlots[idx];
+    const plate = poolAll().filter(x=> x.v === cur.v && !firstSlots.some(t=> t.n === x.n));
+    if(!plate.length){ toast('这个费用没有别的战法可换'); return; }
+    const pk = plate[Math.floor(Math.random()*plate.length)];
+    firstSlots[idx] = {n:pk.n, v:pk.v, d:pk.d || ''};
+    picks = picks.filter(p=> p.idx !== idx);
+    renderSlots();
+    return;
+  }
+  const slot = e.target.closest('[data-slot]');
+  if(slot){ pickSlot(Number(slot.dataset.slot)); return; }
+  const row = e.target.closest('.it'); if(!row) return;
+  if(row.classList.contains('na')){ toast('这个现在不能选'); return; }
+  pickListItem(row.dataset.name);
+};
+
+document.getElementById('firstRerollAll').onclick = ()=>{
+  genSlots(); picks = []; renderSlots(); toast('已重新发牌');
+};
+document.getElementById('firstToList').onclick = ()=>{
+  listMode = !listMode;
+  picks = [];
+  document.getElementById('firstToList').textContent = listMode ? '返回六选一' : '从全库挑';
+  document.querySelector('.sh-tools').style.display = listMode ? 'flex' : 'none';
+  document.getElementById('listHint').style.display = listMode ? 'block' : 'none';
+  document.getElementById('listHint').textContent = '直接从全库点选登记';
+  if(listMode) renderList(); else renderSlots();
+};
+
+document.getElementById('shAction').onclick = ()=>{
+  if(sheetMode === 'first' || !listMode){ confirmSlots(); }
+  else closeSheet();
+};
+
+document.getElementById('addBtn').onclick = ()=>{
+  const n = document.getElementById('addName').value.trim();
+  const v = Number(document.getElementById('addVal').value);
+  const d = document.getElementById('addDesc').value.trim();
+  if(!n){ toast('先填战法名'); return; }
+  if(poolAll().some(x=>x.n === n)){ toast('库里已有同名战法'); return; }
+  snap();
+  S.custom.push({n:n, v:v, d:d});
+  document.getElementById('addName').value = '';
+  document.getElementById('addDesc').value = '';
+  save(); renderAll();
+  if(listMode) renderList();
+  toast('已加入战法库：' + n);
+};
+
+/* 兴汉入口按钮 */
+(function injectXinghanBtn(){
+  const hd = document.getElementById('ownedTip').parentElement;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '发动兴汉';
+  btn.id = 'xhBtn';
+  btn.className = 'xh-btn';
+  btn.onclick = startXinghan;
+  hd.insertBefore(btn, document.getElementById('ownedTip'));
+})();
+
+document.getElementById('undoBtn').onclick = undo;
+let resetArmAt = 0;
+document.getElementById('resetBtn').onclick = ()=>{
+  const rb = document.getElementById('resetBtn');
+  if(Date.now() - resetArmAt > 2500){
+    resetArmAt = Date.now(); rb.textContent = '确认重置'; toast('再点一次重置本局');
+    setTimeout(()=>{ if(Date.now() - resetArmAt >= 2400){ rb.textContent = '重置'; resetArmAt = 0; } }, 2500);
+    return;
+  }
+  resetArmAt = 0; rb.textContent = '重置';
+  const custom = S.custom;
+  S = Object.assign(JSON.parse(JSON.stringify(DEF)), {custom:custom});
+  picks = []; xhSel.clear(); save(); renderAll(); closeSheet();
+  toast('已重置');
+};
+
+renderAll();
+
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>

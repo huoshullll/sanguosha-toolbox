@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101216">
+<title>鏖战 · 残局辅助</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a20; --panel2:#1e222a; --line:#2a2f39;
+    --text:#e9e7e2; --dim:#8a929f; --red:#c2503f; --redbg:#241715;
+    --jade:#3f7d6a; --wz:#4b7bb5; --shu:#c85a45; --wu:#3f8a63; --qun:#9c8349; --ye:#7a5fa8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+    font-size:16px; line-height:1.5;
+    padding:14px 12px calc(28px + env(safe-area-inset-bottom));
+  }
+  main{max-width:560px;margin:0 auto}
+  .top{display:flex;align-items:baseline;gap:8px;margin:2px 2px 12px}
+  .top h1{
+    font-family:"Songti SC","STSong","SimSun",serif;
+    font-size:21px;font-weight:600;letter-spacing:3px;margin:0;
+  }
+  .top span{font-size:12px;color:var(--dim);letter-spacing:1px}
+
+  /* 状态横幅 */
+  .banner{
+    border-radius:14px;padding:14px 16px;margin-bottom:12px;
+    background:linear-gradient(180deg,#1a1d24,#16191f);
+    border:1px solid var(--line);position:relative;overflow:hidden;
+  }
+  .banner:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#3a404b}
+  .banner.on{background:linear-gradient(180deg,#2b1a17,#1c1413);border-color:#4a2b25}
+  .banner.on:before{background:var(--red)}
+  .banner.wait:before{background:var(--qun)}
+  .b-head{display:flex;align-items:center;gap:8px}
+  .b-state{font-family:"Songti SC","STSong",serif;font-size:23px;font-weight:700;letter-spacing:2px}
+  .banner.on .b-state{color:#e8795f}
+  .banner.wait .b-state{color:#c9a55e}
+  .b-reason{font-size:13px;color:var(--dim);margin-top:5px}
+  .b-peach{font-size:14px;margin-top:9px;padding-top:9px;border-top:1px dashed #333944;color:#cfcbc4}
+  .b-peach b{color:#e8795f;font-weight:600}
+  .lock{
+    margin-left:auto;font-size:12px;padding:5px 10px;border-radius:20px;
+    border:1px solid #3a404b;background:#20242c;color:var(--dim);cursor:pointer;
+  }
+  .lock.on{border-color:#5d342b;background:#33201c;color:#e8795f}
+
+  /* 卡片 */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin-bottom:12px}
+  .card h2{
+    font-size:12px;font-weight:600;letter-spacing:2px;color:var(--dim);
+    margin:0 0 10px;display:flex;align-items:center;gap:7px;
+  }
+  .card h2:before{content:"";width:3px;height:12px;background:#4a5160;border-radius:2px}
+  .hint{font-size:12px;color:#6f7784;line-height:1.55;margin-top:8px}
+
+  /* 可收起卡片头 */
+  .card-hd{
+    width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;padding:0;
+    margin:0 0 10px;color:var(--dim);font-family:inherit;cursor:pointer;text-align:left;
+  }
+  .card-hd .t{font-size:12px;font-weight:600;letter-spacing:2px;display:flex;align-items:center;gap:7px}
+  .card-hd .t:before{content:"";width:3px;height:12px;background:#4a5160;border-radius:2px}
+  .card-hd .sum{margin-left:auto;font-size:12px;color:#9aa2ae;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card-hd .arw{flex:0 0 auto;font-size:11px;color:#6f7784;transition:transform .18s}
+  .card.collapsed .card-hd{margin-bottom:0}
+  .card.collapsed .card-hd .arw{transform:rotate(-90deg)}
+  .card.collapsed .card-bd{display:none}
+
+  /* 总人数 */
+  .segs{display:flex;flex-wrap:wrap;gap:7px}
+  .seg{
+    flex:0 0 auto;min-width:44px;height:38px;padding:0 10px;border-radius:9px;
+    background:var(--panel2);border:1px solid var(--line);color:#c2c7cf;
+    font-size:15px;font-family:inherit;cursor:pointer;
+  }
+  .seg.on{background:#2f2a22;border-color:#7a6238;color:#e6cf9a;font-weight:600}
+
+  /* 座位 */
+  .seats{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .seat{display:flex;align-items:center;gap:5px;background:var(--panel2);border:1px solid #262b34;border-radius:10px;padding:5px 6px}
+
+  /* 标记说明 */
+  .mk-item{padding:11px 0;border-top:1px dashed #262b34}
+  .mk-item:first-child{border-top:none;padding-top:2px}
+  .mk-hd{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .mk-name{font-family:"Songti SC","STSong",serif;font-size:17px;font-weight:700;color:#e6cf9a;letter-spacing:1px}
+  .mk-tag{font-size:11px;padding:2px 7px;border-radius:20px;background:#2b2419;border:1px solid #7a6238;color:#c9b07a}
+  .mk-line{font-size:13.5px;color:#a9b0bb;line-height:1.65;margin-top:3px}
+  .mk-line b{color:#d9d6cf;font-weight:600;margin-right:6px}
+  .mk-line em{font-style:normal;color:#e8795f}
+  .hint em{font-style:normal;color:#c9a55e}
+  .seat.dead{opacity:.42}
+  .no{
+    flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid #343a45;
+    background:#232831;color:#d3d7de;font-size:14px;font-family:inherit;cursor:pointer;
+  }
+  .no.x{background:#2b1c1a;border-color:#4a2b25;color:#b8695a;font-size:13px}
+  .fbtn{
+    flex:1 1 0;min-width:0;height:30px;border-radius:8px;border:1px solid #343a45;
+    background:#1a1e25;color:#9aa2ae;font-size:14px;font-family:inherit;cursor:pointer;
+    padding:0;transition:background .12s,color .12s,border-color .12s;
+  }
+  .fbtn.on{color:#0f1115;font-weight:700;border-color:transparent}
+  .fbtn.on[data-f="魏"]{background:var(--wz)}
+  .fbtn.on[data-f="蜀"]{background:var(--shu)}
+  .fbtn.on[data-f="吴"]{background:var(--wu)}
+  .fbtn.on[data-f="群"]{background:var(--qun)}
+  .fbtn.on[data-f="野"]{background:var(--ye);color:#fff}
+
+  /* 势力计数 */
+  .tally{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{font-size:12px;padding:3px 9px;border-radius:20px;background:#20242c;border:1px solid #2f3540;color:#a9b0bb}
+  .chip.dup{border-color:#5d342b;color:#e8795f;background:#2a1b18}
+
+  /* 模式切换 */
+  .tabs{display:flex;gap:6px;margin-bottom:10px}
+  .tab{flex:1;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:#a4abb6;font-size:14px;font-family:inherit;cursor:pointer}
+  .tab.on{background:#2f2a22;border-color:#7a6238;color:#e6cf9a;font-weight:600}
+  .peach{font-size:15px;line-height:1.7}
+  .peach .big{font-size:17px;font-weight:700;color:#e8795f}
+  .peach ul{margin:6px 0 0;padding-left:18px;color:#b9bec7;font-size:13.5px;line-height:1.65}
+
+  /* 事件 */
+  .ev-tip{display:none;font-size:12.5px;color:#c9a55e;margin:-2px 0 9px}
+  .ev-tip.show{display:block}
+  .ev-now{
+    border:1px solid #333a46;border-radius:11px;padding:12px 13px;background:#1b1f27;
+    min-height:74px;display:flex;flex-direction:column;justify-content:center;
+  }
+  .ev-name{font-family:"Songti SC","STSong",serif;font-size:20px;font-weight:700;letter-spacing:2px;color:#e6cf9a}
+  .ev-text{font-size:13.5px;color:#b9bec7;margin-top:5px;line-height:1.6}
+  .ev-empty{font-size:13.5px;color:#6f7784}
+  .row{display:flex;gap:8px;margin-top:10px}
+  .btn{
+    flex:1;height:42px;border-radius:10px;border:1px solid #4a5160;background:#252a33;
+    color:#e3e1dc;font-size:15px;font-family:inherit;cursor:pointer;font-weight:600;
+  }
+  .btn:active{transform:scale(.985)}
+  .btn.main{background:#33201c;border-color:#5d342b;color:#e8795f}
+  .btn.ghost{background:#1a1e25;border-color:#2f3540;color:#98a0ac;font-weight:400}
+  .btn:disabled{opacity:.4;cursor:default}
+  .ev-log{margin-top:10px;font-size:13px;color:#8a929f}
+  .ev-log div{padding:3px 0;border-bottom:1px dashed #262b34}
+  .ev-log div:last-child{border:none}
+
+  /* 规则 */
+  details{border-top:1px solid #242932;padding:10px 0}
+  details:first-of-type{border-top:none;padding-top:0}
+  summary{font-size:14.5px;font-weight:600;color:#d5d2cb;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary:before{content:"+";color:#6f7784;width:12px;font-weight:400}
+  details[open] summary:before{content:"–"}
+  details p{margin:8px 0 0;font-size:13.5px;color:#a9b0bb;line-height:1.7;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>鏖战</h1><span>残局判定 · 桃用法 · 事件牌</span></div>
+
+  <div class="banner" id="banner">
+    <div class="b-head">
+      <div class="b-state" id="bState">未进入鏖战</div>
+      <button class="lock" id="lockBtn">本局已锁定</button>
+    </div>
+    <div class="b-reason" id="bReason">—</div>
+    <div class="b-peach" id="bPeach">—</div>
+  </div>
+
+  <div class="card" id="setupCard">
+    <button class="card-hd" id="setupToggle" data-collapse="setupCard" aria-expanded="true">
+      <span class="t">战场设定</span>
+      <span class="sum" id="setupSum"></span>
+      <span class="arw">▾</span>
+    </button>
+    <div class="card-bd">
+      <div class="segs" id="totalSegs"></div>
+      <div class="seats" id="seats"></div>
+      <div class="tally" id="tally"></div>
+      <div class="hint">阈值：7 人及以上局为存活 ≤4 人，少于 7 人局为 ≤3 人。点号位切换「阵亡」，点势力标记身份；野心家之间互不同势力，不计入同势力判定。</div>
+    </div>
+  </div>
+
+  <div class="card" id="markCard">
+    <button class="card-hd" data-collapse="markCard" aria-expanded="true">
+      <span class="t">标记说明</span>
+      <span class="sum">先驱 · 阴阳鱼 · 珠联璧合</span>
+      <span class="arw">▾</span>
+    </button>
+    <div class="card-bd">
+      <div class="hint" style="margin:0 0 4px">新国战把三件事做成了标记：拿到时<em>不立刻生效</em>，可以留到想要的时机再弃掉。旧版国战没有标记，满足条件就直接结算。</div>
+
+      <div class="mk-item">
+        <div class="mk-hd"><span class="mk-name">先驱</span><span class="mk-tag">全局只有一枚</span></div>
+        <div class="mk-line"><b>怎么来</b>本局第一个亮出武将牌（明置）的角色获得。</div>
+        <div class="mk-line"><b>怎么用</b>出牌阶段弃掉：把手牌补到 4 张，并且观看一名其他角色的一张武将牌。</div>
+      </div>
+
+      <div class="mk-item">
+        <div class="mk-hd"><span class="mk-name">阴阳鱼</span><span class="mk-tag">半血标记</span></div>
+        <div class="mk-line"><b>怎么来</b>两张武将牌全部亮出时，体力合计多出半颗阴阳鱼（半血）的角色获得。</div>
+        <div class="mk-line"><b>怎么用</b>二选一：出牌阶段弃掉摸 1 张牌；或弃牌阶段弃掉，本回合手牌上限 +2。</div>
+      </div>
+
+      <div class="mk-item">
+        <div class="mk-hd"><span class="mk-name">珠联璧合</span><span class="mk-tag">配对组合专属</span></div>
+        <div class="mk-line"><b>怎么来</b>两张武将牌正好是「珠联璧合」配对，并且全部亮出时获得。</div>
+        <div class="mk-line"><b>怎么用</b>二选一：需要【桃】时弃掉，视为使用一张【桃】<em>（鏖战中照样能回血）</em>；或出牌阶段弃掉摸 2 张牌。</div>
+      </div>
+
+      <div class="hint">这三枚标记都在自己手里，不会被【顺手牵羊】、【过河拆桥】拿走。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>【桃】的用法</h2>
+    <div class="tabs">
+      <button class="tab on" data-mode="std">标准版</button>
+      <button class="tab" data-mode="jb">九变篇</button>
+    </div>
+    <div class="peach" id="peachBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>事件牌 · 九变篇</h2>
+    <div class="ev-tip" id="evTip"></div>
+    <div class="ev-now" id="evNow"><span class="ev-empty">每轮开始翻一张，效果持续本轮</span></div>
+    <div class="row">
+      <button class="btn main" id="drawBtn">翻一张</button>
+      <button class="btn ghost" id="shuffleBtn">重洗牌堆</button>
+    </div>
+    <div class="ev-log" id="evLog"></div>
+  </div>
+
+  <div class="card">
+    <h2>规则速查</h2>
+    <details open>
+      <summary>开启条件</summary>
+      <p>仅剩 ≤4 名角色时（总人数少于 7 人时为 ≤3 名），若此时全场没有超过一名势力相同的角色，则从新的回合开始进入鏖战，并持续到本局结束。</p>
+    </details>
+    <details>
+      <summary>不会取消</summary>
+      <p>进入鏖战后，即使之后又出现两名及以上同势力角色，鏖战也不会中止，一直持续到游戏结束。</p>
+    </details>
+    <details>
+      <summary>【桃】受限范围</summary>
+      <p>受限的只是手牌中未转化的【桃】：不能用于回复体力。技能、锦囊（如桃园结义）、标记（如珠联璧合）的回复不受影响，【酒】也照常使用。</p>
+    </details>
+    <details>
+      <summary>两种版本差异</summary>
+      <p>标准版：未转化的【桃】只能当【杀】或【闪】使用或打出。九变篇起：改为只能当【酒】使用，并加入鏖战事件牌。</p>
+    </details>
+    <details>
+      <summary>事件牌规则</summary>
+      <p>鏖战期间每轮开始时翻开事件牌堆顶一张，效果于本轮内生效；牌堆全部翻开后重新洗混。未加入九变篇时不使用事件牌（也没有「赋礼」）。</p>
+    </details>
+  </div>
+
+  </main>
+
+<script>
+(function(){
+  var FACTIONS = ['魏','蜀','吴','群','野'];
+  var EVENTS = [
+    {n:'不进则退', t:'一名角色的回合结束时，若其于本回合内未造成过伤害，其失去 1 点体力。'},
+    {n:'胜者为王', t:'当有角色死亡时，杀死其的角色于本局游戏内摸牌阶段额定摸牌数 +3。'},
+    {n:'激励',     t:'所有角色使用【杀】无次数和距离限制。'},
+    {n:'祸起',     t:'所有角色受到的伤害 +1。'},
+    {n:'落石',     t:'翻开此牌时，所有有势力的角色依次变更副将。'},
+    {n:'赋礼',     t:'一名角色可以跳过其摸牌阶段，然后获得弃牌堆中至多两张奇珍牌。'}
+  ];
+
+  var S = { total:7, seats:[], locked:false, mode:'std', deck:[], log:[], cur:null };
+
+  function resetSeats(){
+    S.seats = [];
+    for(var i=0;i<S.total;i++) S.seats.push({f:null, dead:false});
+  }
+
+  /* ---------- 判定 ---------- */
+  function threshold(total){ return total >= 7 ? 4 : 3; }
+
+  function analyze(){
+    var alive = 0, unknown = 0, counts = {}, maxF = 0, maxName = '';
+    S.seats.forEach(function(s){
+      if(s.dead) return;
+      alive++;
+      if(!s.f){ unknown++; return; }
+      if(s.f === '野') return;            // 野心家各自独立势力
+      counts[s.f] = (counts[s.f]||0) + 1;
+      if(counts[s.f] > maxF){ maxF = counts[s.f]; maxName = s.f; }
+    });
+    var thr = threshold(S.total);
+    var state;                              // 'on' | 'off' | 'wait'
+    if(S.locked){ state = 'on'; }
+    else if(maxF >= 2){ state = 'off'; }
+    else if(alive > thr){ state = 'off'; }
+    else if(unknown > 0){ state = 'wait'; }
+    else { state = 'on'; }
+    return {alive:alive, unknown:unknown, counts:counts, maxF:maxF, maxName:maxName, thr:thr, state:state};
+  }
+
+  /* ---------- 渲染：状态 ---------- */
+  function renderBanner(){
+    var a = analyze();
+    var banner = document.getElementById('banner');
+    var st = document.getElementById('bState');
+    var rs = document.getElementById('bReason');
+    var pc = document.getElementById('bPeach');
+    banner.className = 'banner' + (a.state==='on' ? ' on' : a.state==='wait' ? ' wait' : '');
+
+    if(a.state === 'on'){
+      st.textContent = '鏖战中';
+      if(S.locked && !(a.alive<=a.thr && a.unknown===0 && a.maxF<2)){
+        rs.textContent = '手动锁定：鏖战一旦开启便持续到本局结束，场上再出现同势力也不取消。';
+      }else{
+        rs.textContent = '存活 ' + a.alive + ' 人 ≤ ' + a.thr + ' 人（' + S.total + ' 人局），且全场没有超过一名势力相同的角色。';
+      }
+    }else if(a.state === 'wait'){
+      st.textContent = '待判定';
+      rs.textContent = '存活 ' + a.alive + ' 人已达到阈值，但还有 ' + a.unknown + ' 名存活角色未标势力，补齐后才能确定是否进入鏖战。';
+    }else{
+      st.textContent = '未进入鏖战';
+      if(a.maxF >= 2){
+        rs.textContent = '场上有 ' + a.maxF + ' 名「' + a.maxName + '」势力角色，存在同势力，不满足开启条件（存活 ' + a.alive + ' 人）。';
+      }else if(a.alive > a.thr){
+        rs.textContent = '存活 ' + a.alive + ' 人，尚未降到 ' + a.thr + ' 人（' + S.total + ' 人局）。';
+      }else{
+        rs.textContent = '—';
+      }
+    }
+
+    pc.innerHTML = S.mode === 'jb'
+      ? '【桃】只能当 <b>【酒】</b> 使用，不能回复体力'
+      : '【桃】只能当 <b>【杀】</b> 或 <b>【闪】</b> 使用、打出，不能回复体力';
+  }
+
+  /* ---------- 渲染：总人数 ---------- */
+  function renderTotals(){
+    var box = document.getElementById('totalSegs');
+    box.innerHTML = '';
+    for(var n=4;n<=8;n++){
+      (function(n){
+        var b = document.createElement('button');
+        b.className = 'seg' + (S.total===n ? ' on' : '');
+        b.textContent = n + ' 人';
+        b.onclick = function(){
+          S.total = n;
+          resetSeats();
+          renderAll();
+        };
+        box.appendChild(b);
+      })(n);
+    }
+  }
+
+  /* ---------- 渲染：座位 ---------- */
+  function renderSeats(){
+    var box = document.getElementById('seats');
+    box.innerHTML = '';
+    S.seats.forEach(function(s, i){
+      var row = document.createElement('div');
+      row.className = 'seat' + (s.dead ? ' dead' : '');
+
+      var no = document.createElement('button');
+      no.className = 'no' + (s.dead ? ' x' : '');
+      no.textContent = s.dead ? '阵' : (i+1);
+      no.onclick = function(){
+        s.dead = !s.dead;
+        if(s.dead) s.f = null;
+        renderAll();
+      };
+      row.appendChild(no);
+
+      FACTIONS.forEach(function(f){
+        var b = document.createElement('button');
+        b.className = 'fbtn' + (s.f===f ? ' on' : '');
+        b.setAttribute('data-f', f);
+        b.textContent = f;
+        b.onclick = function(){
+          if(s.dead) s.dead = false;
+          s.f = (s.f===f) ? null : f;
+          renderAll();
+        };
+        row.appendChild(b);
+      });
+      box.appendChild(row);
+    });
+  }
+
+  /* ---------- 渲染：势力计数 ---------- */
+  function renderTally(){
+    var a = analyze();
+    var box = document.getElementById('tally');
+    box.innerHTML = '';
+    var any = false;
+    FACTIONS.forEach(function(f){
+      if(f==='野') return;
+      var c = a.counts[f] || 0;
+      if(!c) return;
+      any = true;
+      var d = document.createElement('span');
+      d.className = 'chip' + (c>=2 ? ' dup' : '');
+      d.textContent = f + ' × ' + c;
+      box.appendChild(d);
+    });
+    var yeCount = S.seats.filter(function(s){ return !s.dead && s.f==='野'; }).length;
+    if(yeCount){
+      var d2 = document.createElement('span');
+      d2.className = 'chip';
+      d2.textContent = '野心家 × ' + yeCount + '（互不同势力）';
+      box.appendChild(d2);
+    }
+    if(!any && !yeCount){
+      var d3 = document.createElement('span');
+      d3.className = 'chip';
+      d3.textContent = '尚未标记势力';
+      box.appendChild(d3);
+    }
+  }
+
+  /* ---------- 渲染：桃 ---------- */
+  function renderPeach(){
+    var box = document.getElementById('peachBox');
+    if(S.mode === 'std'){
+      box.innerHTML = '<div class="big">手牌【桃】当【杀】或【闪】使用、打出</div>'
+        + '<ul><li>不能用于回复体力（含濒死求桃时打出手牌【桃】回血）</li>'
+        + '<li>技能、锦囊、标记的回复照常生效</li>'
+        + '<li>【酒】可正常使用与回复</li></ul>';
+    }else{
+      box.innerHTML = '<div class="big">手牌【桃】只能当【酒】使用</div>'
+        + '<ul><li>九变篇起以此为官方口径，标准版仍为当【杀】/【闪】</li>'
+        + '<li>当【酒】使用后按【酒】结算，不是回血</li>'
+        + '<li>技能、锦囊、标记的回复不受影响</li></ul>';
+    }
+  }
+
+  /* ---------- 事件牌 ---------- */
+  function shuffleDeck(){
+    S.deck = EVENTS.map(function(e){ return e; });
+    for(var i=S.deck.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var t = S.deck[i]; S.deck[i] = S.deck[j]; S.deck[j] = t;
+    }
+    S.cur = null;
+    S.log = [];
+    renderEvents();
+  }
+
+  function drawEvent(){
+    if(!S.deck.length) return;
+    var e = S.deck.shift();
+    S.cur = e;
+    S.log.unshift(e);
+    renderEvents();
+  }
+
+  function renderEvents(){
+    var tip = document.getElementById('evTip');
+    if(S.mode === 'std'){
+      tip.textContent = '事件牌为九变篇专属，标准版不使用；切到「九变篇」再抽。';
+      tip.classList.add('show');
+    }else{
+      tip.textContent = '';
+      tip.classList.remove('show');
+    }
+    var now = document.getElementById('evNow');
+    if(S.cur){
+      now.innerHTML = '<div class="ev-name">' + S.cur.n + '</div><div class="ev-text">' + S.cur.t + '</div>';
+    }else{
+      now.innerHTML = '<span class="ev-empty">每轮开始翻一张，效果持续本轮 · 剩余 ' + S.deck.length + ' / ' + EVENTS.length + '</span>';
+    }
+    var db = document.getElementById('drawBtn');
+    db.disabled = S.deck.length === 0;
+    db.textContent = S.deck.length ? ('翻一张（剩 ' + S.deck.length + '）') : '牌堆已空';
+
+    var log = document.getElementById('evLog');
+    if(!S.log.length){ log.innerHTML = ''; return; }
+    var html = '';
+    for(var i=0;i<S.log.length;i++){
+      html += '<div>第 ' + (S.log.length - i) + ' 张 · ' + S.log[i].n + '</div>';
+    }
+    log.innerHTML = html;
+  }
+
+  /* ---------- 折叠摘要 ---------- */
+  function renderSetupSum(){
+    var a = analyze();
+    var parts = [];
+    ['魏','蜀','吴','群'].forEach(function(f){ if(a.counts[f]) parts.push(f + a.counts[f]); });
+    var ye = S.seats.filter(function(s){ return !s.dead && s.f === '野'; }).length;
+    if(ye) parts.push('野' + ye);
+    document.getElementById('setupSum').textContent = parts.length
+      ? (S.total + ' 人局 · 存活 ' + a.alive + ' · ' + parts.join(' '))
+      : (S.total + ' 人局 · 存活 ' + a.alive);
+  }
+
+  /* ---------- 总渲染 ---------- */
+  function renderAll(){
+    renderTotals();
+    renderSeats();
+    renderTally();
+    renderBanner();
+    renderPeach();
+    renderSetupSum();
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-collapse]'), function(btn){
+    btn.onclick = function(){
+      var card = document.getElementById(btn.getAttribute('data-collapse'));
+      card.classList.toggle('collapsed');
+      btn.setAttribute('aria-expanded', card.classList.contains('collapsed') ? 'false' : 'true');
+    };
+  });
+
+  document.getElementById('lockBtn').onclick = function(){
+    S.locked = !S.locked;
+    this.className = 'lock' + (S.locked ? ' on' : '');
+    this.textContent = S.locked ? '已锁定（点击取消）' : '本局已锁定';
+    renderBanner();
+  };
+
+  Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(t){
+    t.onclick = function(){
+      S.mode = t.getAttribute('data-mode');
+      Array.prototype.forEach.call(document.querySelectorAll('.tab'), function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      renderBanner();
+      renderPeach();
+      renderEvents();
+    };
+  });
+
+  document.getElementById('drawBtn').onclick = drawEvent;
+  document.getElementById('shuffleBtn').onclick = shuffleDeck;
+
+  /* 初始化 */
+  resetSeats();
+  shuffleDeck();
+  renderAll();
+})();
+</script>
+<a id="__tb_backbar" href="../index.html" aria-label="返回工具列表" style="position:fixed;left:12px;top:calc(10px + env(safe-area-inset-top));z-index:2147483647;display:inline-flex;align-items:center;gap:4px;padding:8px 13px;border-radius:999px;background:rgba(24,20,14,.85);border:1px solid rgba(214,178,96,.55);color:#e9cb7b;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 3px 12px rgba(0,0,0,.4);-webkit-tap-highlight-color:transparent;font:600 13px/1 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;white-space:nowrap">← 返回</a><script id="__tb_chrome_js">(function(){var b=document.getElementById('__tb_backbar');if(!b)return;function hitTop(){var r=b.getBoundingClientRect(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode())){var t=(n.textContent||'').trim();if(!t)continue;if(n.parentElement&&n.parentElement.closest('#__tb_backbar'))continue;var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(q.width<5||q.height<5||q.top>170)continue;if(!(q.right<r.left||q.left>r.right||q.bottom<r.top||q.top>r.bottom))return true;}}return false;}var A='12px',T='calc(10px + env(safe-area-inset-top))',B='calc(16px + env(safe-area-inset-bottom))';var spots=[[A,'auto',T,'auto'],['auto',A,T,'auto'],['auto',A,'auto',B],[A,'auto','auto',B]];for(var i=0;i<spots.length;i++){b.style.left=spots[i][0];b.style.right=spots[i][1];b.style.top=spots[i][2];b.style.bottom=spots[i][3];if(i>=2||!hitTop())break;}})();</script>
+</body>
+</html>
